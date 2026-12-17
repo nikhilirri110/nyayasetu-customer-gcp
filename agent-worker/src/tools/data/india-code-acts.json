@@ -1,0 +1,68 @@
+[
+  {
+    "name": "Indian Penal Code, 1860",
+    "aliases": ["IPC", "Indian Penal Code", "Penal Code 1860"],
+    "handle": "12850",
+    "actid": "AC_CEN_5_23_00037_186045_1523266765688",
+    "repealedBy": "Bharatiya Nyaya Sanhita, 2023",
+    "supersededFrom": "1 July 2024"
+  },
+  {
+    "name": "Code of Criminal Procedure, 1973",
+    "aliases": ["CrPC", "Criminal Procedure Code", "Code of Criminal Procedure"],
+    "handle": "15247",
+    "actid": "AC_CEN_5_23_000010_197402_1517807320555",
+    "repealedBy": "Bharatiya Nagarik Suraksha Sanhita, 2023",
+    "supersededFrom": "1 July 2024"
+  },
+  {
+    "name": "Indian Evidence Act, 1872",
+    "aliases": ["Evidence Act", "Indian Evidence Act"],
+    "handle": "12846",
+    "actid": "AC_CEN_3_20_00034_187201_1523268871700",
+    "repealedBy": "Bharatiya Sakshya Adhiniyam, 2023",
+    "supersededFrom": "1 July 2024"
+  },
+  {
+    "name": "Motor Vehicles Act, 1988",
+    "aliases": ["MV Act", "Motor Vehicles Act"],
+    "handle": "1798",
+    "actid": "AC_CEN_30_42_00009_198859_1517807326286"
+  },
+  {
+    "name": "Indian Contract Act, 1872",
+    "aliases": ["Contract Act", "Indian Contract Act"],
+    "handle": "2187",
+    "actid": "AC_CEN_3_20_00035_187209_1523268996428"
+  },
+  {
+    "name": "Consumer Protection Act, 2019",
+    "aliases": ["Consumer Protection Act", "CPA 2019"],
+    "handle": "15256",
+    "actid": "AC_CEN_21_44_00007_201935_1596441164903"
+  },
+  {
+    "name": "Bharatiya Nyaya Sanhita, 2023",
+    "aliases": ["BNS", "Bharatiya Nyaya Sanhita"],
+    "handle": "20062",
+    "actid": "AC_CEN_5_23_00048_2023-45_1719292564123",
+    "replaces": "Indian Penal Code, 1860",
+    "supersededFrom": "1 July 2024"
+  },
+  {
+    "name": "Bharatiya Nagarik Suraksha Sanhita, 2023",
+    "aliases": ["BNSS", "Bharatiya Nagarik Suraksha Sanhita"],
+    "handle": "20099",
+    "actid": "AC_CEN_5_23_00049_202346_1719552320687",
+    "replaces": "Code of Criminal Procedure, 1973",
+    "supersededFrom": "1 July 2024"
+  },
+  {
+    "name": "Bharatiya Sakshya Adhiniyam, 2023",
+    "aliases": ["BSA", "Bharatiya Sakshya Adhiniyam"],
+    "handle": "20063",
+    "actid": "AC_CEN_5_23_00049_2023-47_1719292804654",
+    "replaces": "Indian Evidence Act, 1872",
+    "supersededFrom": "1 July 2024"
+  }
+]

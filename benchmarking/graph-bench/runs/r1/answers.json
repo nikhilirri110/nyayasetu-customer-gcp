@@ -1,0 +1,975 @@
+{
+  "run": "r1",
+  "matter": "u6biqq988vlrz4d",
+  "case": "NTSB HWY18MH010, Tempe AZ, March 18 2018",
+  "started": "2026-10-01T00:18:15.264Z",
+  "questions_sha256": "e9d956e2d43ef158bfd2f30665d28bbe796542209ad571fd7936d77be7ba20fc",
+  "answer_model": "claude-sonnet-5",
+  "graph": {
+    "built_at": "",
+    "stats": null,
+    "cost_usd": 0
+  },
+  "modes": [
+    "off"
+  ],
+  "finished": "2026-10-01T00:27:04.265Z",
+  "answers": [
+    {
+      "qid": "q03",
+      "category": "lookup",
+      "mode": "off",
+      "used_mode": "off",
+      "answer": "**Toxicology on the pedestrian showed positive results for methamphetamine and marijuana.**\n\nThe preliminary report states: \"Toxicology test results for the pedestrian were positive for methamphetamine and marijuana\" [P2].\n\nThe Human Performance Group Factual Report gives more precise, independent lab values. Investigators had the Maricopa Medical Examiner's office send blood samples to the FAA's Bioaeronautical Sciences Research Laboratory for independent analysis. That analysis \"did not detect alcohol, but detected methamphetamine at 2.126 ug/ml in blood and at 6.0204 ug/g in liver, its metabolite amphetamine at 0.25 ug...\" [P3] — the passage is cut off there in the record, so I can't quote any further figures (for example, a specific THC/marijuana concentration) beyond what's shown.\n\nLisa's view: these are quantitative lab values from an independent federal lab, not just a field positive/negative, so they carry some evidentiary weight. Civil defense counsel would likely use them to argue comparative fault or contributory negligence. But the excerpt I have doesn't include the full toxicology breakdown or any clinical/behavioral correlation to impairment, so I can't say more about degree of impairment without that additional text from the record.",
+      "citations": [
+        {
+          "key": "P2",
+          "source": "q5wyfw2nam4o6vr",
+          "label": "NTSB Preliminary Report ¶4",
+          "locator": "¶4",
+          "quote": "Page 4 of 4\nfrom the vehicle operator, responding officers from the Tempe Police Department stated that the vehicle\noperator showed no signs of impairment at the time of the crash.\nThe NTSB continues to gather information on the pedestrian and is seeking information from anyone\nwho might be aware of her activities before the crash. Those with information should contact the NTSB\nby email at witness@ntsb.gov. Toxicology test results for the pedestrian were positive for\nmethamphetamine and marijuana.\nAll aspects of the crash remain under investigation as the NTSB determines the probable cause, wi",
+          "start": 7458,
+          "end": 8311,
+          "verified": true
+        },
+        {
+          "key": "P3",
+          "source": "8ei9nw8kjn67105",
+          "label": "Human Performance Group Factual Report ¶16",
+          "locator": "¶16",
+          "quote": "Tempe, AZ –Human Performance Factua l Pa ge 16 of 21\n2.2. Pre-Crash Activities\nBecause she was homeless, and because there was a lack of cooperation from those who\nknew her, the NTSB was unable to determine with certainty the pedestrian’s activities prior to the\ncrash. Her path in the seconds prior to the crash was recorded by Uber ATG’s SDS, which showed\nthe pedestrian stepping from the paved center median pathway and into northbound Mill Avenue\nwhen the SDV was 272-feet away (4.3 seconds prior to impact). At this distance, the SDV would\nhave cleared the Red Mountain Freeway underpass. The pe",
+          "start": 41057,
+          "end": 44258,
+          "verified": true
+        }
+      ],
+      "trail": [],
+      "timings": {
+        "context_ms": 168,
+        "research_ms": 0,
+        "answer_ms": 17017,
+        "total_ms": 17185
+      },
+      "cost": {
+        "answer": 1.3104479999999998,
+        "research": 0,
+        "total": 1.3104479999999998
+      },
+      "tokens_in": 323756,
+      "tokens_out": 1112,
+      "model": "claude-sonnet-5"
+    },
+    {
+      "qid": "q02",
+      "category": "lookup",
+      "mode": "off",
+      "used_mode": "off",
+      "answer": "Based on the record, there isn't a single clean \"first detection\" timestamp, but here's what the passages establish:\n\n**Classification history [P10]:** The self-driving system never correctly classified her as a pedestrian. It \"initially classified her as an other object which are not assigned goals\" [P10]. As the system tracked her, it \"changed the classification of the pedestrian several times, alternating between vehicle, bicycle, and an other\" [P10]. The system never settled on \"pedestrian\" as a correct classification, because, per [P10], \"the system design did not include a consideration for jaywalking pedestrians,\" and she was crossing N. Mill Avenue \"at a location without a crosswalk.\"\n\n**When it recognized a problem [P10]:** The record gives a specific trigger point, not a first-detection timestamp: \"Only when the ADS determined that the object's currently detected location was on the path of the ATG vehicle, 1.2 seconds before impact, the system recognized an emergency situation, an imminent collision\" [P10].\n\n**Visibility timeline, separate from system classification [P5]:** \"The pedestrian was visible on the video clip for about 2 seconds prior to the collision. Her shoes were the first objects to become visible, followed by the wheel rims of the bicycle she was pushing besides her\" [P5]. This describes when she became visible on camera, not necessarily when the ADS first registered her as a tracked object.\n\n**What's missing:** The passages I have do not state the exact moment the ADS first detected or began tracking the object that turned out to be her, nor timestamps for each of the \"several times\" the classification changed. I'd need the fuller Vehicle Automation Report timeline (or the Human Performance Group report's underlying data table) to pin that down precisely.\n\nLisa's view: the shifting classification (alternating among vehicle, bicycle, and other, never pedestrian) is likely to matter for both prongs of the objective: for the operator's criminal exposure, it bears on what the system itself \"knew\" and when versus what a human operator should have independently perceived; for Uber ATG's civil liability, it points to a design gap, the system's lack of any jaywalking-pedestrian classification, per [P10].",
+      "citations": [
+        {
+          "key": "P5",
+          "source": "8ei9nw8kjn67105",
+          "label": "Human Performance Group Factual Report ¶8",
+          "locator": "¶8",
+          "quote": "Tempe, AZ –Human Performance Factua l Pa ge 8 of 21\nroadway, she had 0.5 seconds to perceive and react to the presence of the pedestrian. According to\ndata supplied by Uber ATG of the SDS data, the VO initiated an evasive maneuver with the\nsteering wheel 0.02 seconds prior to impact, and initiated braking 0.72 seconds after impact.\nThe pedestrian was visible on the video clip for about 2 seconds prior to the collision. Her\nshoes were the first objects to become visible, followed by the wheel rims of the bicycle she was\npushing besides her. About a second before the collision, the pedestrian is",
+          "start": 18676,
+          "end": 22127,
+          "verified": true
+        },
+        {
+          "key": "P10",
+          "source": "882ghp91b7vxgek",
+          "label": "Vehicle Automation Report ¶12",
+          "locator": "¶12",
+          "quote": "Tempe, AZ – Vehicle Automation Report Page 12 of 16\nclassified her as a pedestrian—or predicted correctly her goal as a jaywalking pedestrian or a\ncyclist—because she was crossing the N. Mill Avenue at a location without a crosswalk; the system\ndesign did not include a consideration for jaywalking pedestrians. Instead, the system had initially\nclassified her as an other object which are not assigned goals. As the ADS changed the\nclassification of the pedestrian several times—alternating between vehicle, bicycle, and an other—\nthe system was unable to correctly predict the path of the detected ",
+          "start": 25612,
+          "end": 27263,
+          "verified": true
+        }
+      ],
+      "trail": [],
+      "timings": {
+        "context_ms": 193,
+        "research_ms": 0,
+        "answer_ms": 24724,
+        "total_ms": 24917
+      },
+      "cost": {
+        "answer": 0.991971,
+        "research": 0,
+        "total": 0.991971
+      },
+      "tokens_in": 241932,
+      "tokens_out": 1949,
+      "model": "claude-sonnet-5"
+    },
+    {
+      "qid": "q01",
+      "category": "lookup",
+      "mode": "off",
+      "used_mode": "off",
+      "answer": "**Speed at impact:** \"At the time of the impact with the pedestrian, the SUV was traveling at 39 mph; one second later, the speed was reduced to only 36 mph\" [P9].\n\n**Speed limit question:** The passages in the record don't state the posted speed limit on N. Mill Avenue as a specific figure. The closest data point is from the sensor timeline: about 9.9 seconds before impact, \"Vehicle begins to accelerate from 35 mph due to an increased speed limit,\" and the vehicle reached 44-45 mph roughly 5-5.6 seconds before impact, before decelerating to 39 mph by the moment of impact [P7].\n\nLisa's view: this sequence (accelerating to 44-45 mph \"due to an increased speed limit,\" then being at 39 mph at impact) suggests the posted limit on that stretch was likely around 45 mph, which would put the impact speed *under*, not over, the limit. But that is an inference from the acceleration note, not a stated figure, so I can't confirm the actual posted limit or give a definitive over/under conclusion from what's in the record. You'd need the Vehicle Automation Report's fuller roadway/speed-limit discussion or the underlying police crash report to confirm the posted limit at that location.",
+      "citations": [
+        {
+          "key": "P7",
+          "source": "882ghp91b7vxgek",
+          "label": "Vehicle Automation Report ¶10",
+          "locator": "¶10",
+          "quote": "Tempe, AZ – Vehicle Automation Report Page 10 of 16\nAdditionally, at the request of NTSB investigators, ATG provided a playback of sensor\nand vehicle dynamics information showing the events leading up to the crash. The investigators\nexamined the output from the sensor systems to create a timeline of the events (see Table 1). Data\npertaining to the operator’s interaction with the HMI is presented in section 1.8.\nTable 1. Selected parameters recorded by the ADS.\nTime (s)\nrelative to\nimpact\nSpeed\n(mph)\nClassification and Path\nPredictiona Other Events / Detailsb\n- 9.9 35 Vehicle begins to accelera",
+          "start": 20144,
+          "end": 22954,
+          "verified": true
+        },
+        {
+          "key": "P9",
+          "source": "nqra715c1xdj9zg",
+          "label": "Vehicle Factors Group Factual Report ¶9",
+          "locator": "¶9",
+          "quote": "Tempe, AZ – Vehicle Factors Factual Report Page 9 of 12\nreversible retractor (ERR) in the front seats, which tenses seat belts, keeping an occupant closer to\nthe seat, in anticipation of a crash. The ASDM module controls and records the activation of Volvo\nADAS.\nData provided by Volvo showed that the SRS road runoff functionality detected a potential\nroadway departure which triggered ERR to tense the driver’s seat belt. The activation of the ERR\nwas detected by the ASDM which triggered the ASDM incident recorder.18\nComparing Volvo recorder data to data from Uber ADS and the forward-facing vide",
+          "start": 16711,
+          "end": 19771,
+          "verified": true
+        }
+      ],
+      "trail": [],
+      "timings": {
+        "context_ms": 187,
+        "research_ms": 0,
+        "answer_ms": 92183,
+        "total_ms": 92370
+      },
+      "cost": {
+        "answer": 1.3857902000000002,
+        "research": 0,
+        "total": 1.3857902000000002
+      },
+      "tokens_in": 324423,
+      "tokens_out": 813,
+      "model": "claude-sonnet-5"
+    },
+    {
+      "qid": "q04",
+      "category": "cross_document",
+      "mode": "off",
+      "used_mode": "off",
+      "answer": "**Short answer: it holds up only partially, and the physical/video evidence in the record cuts against the clean version of the story.**\n\nWhat the record documents, independent of her statement:\n\n- The Human Performance Group report describes her looking at a **\"lower center console area, near her right knee\"** — not where the tablet itself is mounted. It explicitly notes this is the location of **\"a slot... where a cell phone could be placed, located under the Uber ATG-mounted tablet computer,\"** and that at 9:17 p.m. she \"appeared to reach toward an item\" in that spot, \"out of sight of the dashcam\" [P1].\n- Over a tabulated 27-minute window, she glanced down at that same spot **204 times** (166 while the vehicle was moving), and her eyes were off the roadway roughly **32% of the driving time** [P1].\n\nSet against her interview statement (that her personal phone was in her purse and her ATG/business phone was on the passenger seat connected to a USB cord \"plugged in all the way back\") [P8], there's tension on two fronts:\n\n1. **Location of the glances.** The investigators place the behavior at the phone-slot location near her knee, not up at the tablet. If she was genuinely engaged with the Uber tablet, the natural expectation would be glances toward where the tablet is mounted on the console, not repeated downward glances toward a phone-sized slot described separately from the tablet. The record doesn't harmonize these two descriptions for you, it's Lisa's view that the overlap is at minimum ambiguous and, on its face, more consistent with phone-related activity than tablet monitoring.\n2. **\"Phones put away.\"** Her own account has her personal phone in her purse (arguably \"away\") but her **business phone sitting on the passenger seat, cabled in** [P8], not stowed in a way that would prevent her from handling it, and physically closer to the console area where the glances were tabulated. \"Put away\" as a characterization is in some tension with \"on the seat next to her.\"\n\nA gap worth flagging rather than resolving on this record: the Human Performance report notes her **business phone's call/text records were unavailable** for the days leading to the crash [P3]. That means the record cannot independently confirm or rule out phone use via that phone's data, the glance/video evidence is really all that's doing the work here, and it doesn't speak to tablet vs. phone with certainty either.\n\n**Bottom line (Lisa's view):** Her \"watching the tablet, phones away\" account is not directly contradicted by hard phone-usage data (none exists for the business phone), but it sits uneasily next to (a) the investigators' description of a phone-slot location for the glances, (b) the sheer frequency/duration of the downward glances, and (c) her own admission that the business phone was within reach on the seat. If she testifies to this version, cross-examination has real material to work with from [P1] and [P8] alone. I would want the actual video stills/exhibit referenced in [P1] (the dashcam frame showing the reach toward the console) to assess the tablet-vs-phone-slot geometry more precisely before going further.",
+      "citations": [
+        {
+          "key": "P1",
+          "source": "8ei9nw8kjn67105",
+          "label": "Human Performance Group Factual Report ¶7",
+          "locator": "¶7",
+          "quote": "Tempe, AZ –Human Performance Factua l Pa ge 7 of 21\nwith a black case. She exited the facility and parked in the adjoining lot, where she then focused\nmost of her attention on the center console of the SDV, where an Uber ATG-installed tablet\ncomputer was mounted. At 9:17 p .m., the VO appeared to reach toward an item in the lower center\nconsole area, near her right knee, out of sight of the dashcam. As shown in figure 1, the SDV was\nequipped with a slot in the lower console area where a cell phone could be placed, located under\nthe Uber ATG-mounted tablet computer. The vehicle exited the parki",
+          "start": 16268,
+          "end": 18674,
+          "verified": true
+        },
+        {
+          "key": "P3",
+          "source": "8ei9nw8kjn67105",
+          "label": "Human Performance Group Factual Report ¶5",
+          "locator": "¶5",
+          "quote": "Tempe, AZ –Human Performance Factua l Pa ge 5 of 21\nAccording to Uber ATG, the VO was assigned the 4 p.m. – 2:30 a .m. shift. In the month\nprior to the crash, the driver worked sporadically, and her work times never matched her assigned\nshift schedule (See Table 2).\nDates Work Times Total (HH:MM)\nFebruary 16 - 17, 2018 8:59 p.m. - 3 a.m. 6:01\nFebruary 18, 2018 12:44 a .m. - 3:33 a .m. 2:49\nFebruary 23 - 24, 2018 10:15 p.m. - 3:30 a .m. 5:15\nMarch 2 - 3, 2018 10:45 p.m. - 3:30 a .m. 4:45\nMarch 4 - 5, 2018 11:15 p.m. - 3:30 a .m. 3:40\nMarch 12 - 13, 2018 11:00 p.m. - 3:00 a .m. 4:00\nMarch 17 - 1",
+          "start": 11535,
+          "end": 14092,
+          "verified": true
+        },
+        {
+          "key": "P8",
+          "source": "2w4ya3xtq7avxih",
+          "label": "Vehicle Operator Interview §5",
+          "locator": "§5",
+          "quote": "j . She stated that it may take 5-10 seconds for the Autonomy button to disappear over the\nlabeling buttons\nk. Ms. Vasquez stated that she had placed her personal phone in her purse behind her prior\nto driving the vehicle. Her ATG phone (company provided phone) was on the front\npassenger seat next to the laptop. It was connected to a USB cord that is plugged in \"all\nthe way back\"\n7. About the XC90\na. According to the Ms. Vasquez, the ATG vehicles do react to incidents w ith hard braking.\nb. She also stated that the vehicles never warned her if they were about to automatically\ndisengage.\nc. Acc",
+          "start": 12349,
+          "end": 13650,
+          "verified": true
+        }
+      ],
+      "trail": [],
+      "timings": {
+        "context_ms": 31,
+        "research_ms": 0,
+        "answer_ms": 102037,
+        "total_ms": 102068
+      },
+      "cost": {
+        "answer": 0.079596,
+        "research": 0,
+        "total": 0.079596
+      },
+      "tokens_in": 10409,
+      "tokens_out": 1290,
+      "model": "claude-sonnet-5"
+    },
+    {
+      "qid": "q05",
+      "category": "cross_document",
+      "mode": "off",
+      "used_mode": "off",
+      "answer": "**What the system was designed to do:** Per the NTSB Preliminary Report, the self-driving system (SDS) \"determined an emergency braking maneuver would be needed to mitigate a collision\" about 1.3 seconds before impact [P3]. The record states \"all aspects of the self-driving system were operating normally at the time of the crash, and that there were no faults or diagnostic messages\" [P3]. Critically, [P3] does not say the SDS itself applied the brakes — it only says the system \"determined\" braking was needed. What actually occurred, per [P3], is that \"the vehicle operator intervened less than a second before impact by engaging the steering wheel,\" and the operator \"began braking less than a second after the impact\" (i.e., after the crash). The passages here don't explain the gap between the system recognizing a braking need 1.3 seconds out and no automated braking occurring — that's a question I'd need the referenced Vehicle Group Chairman's factual report to resolve.\n\nSeparately, [P4] shows Volvo's factory \"City Safety\" forward collision avoidance system — which \"can detect bicyclists and pedestrians\" — was \"disabled when the vehicle was in autonomous mode\" because it \"interfered with the ability of Uber ATG's SDS to detect and interpret the roadway environment\" [P4]. So the one system that might have independently triggered automatic emergency braking was switched off while Uber's SDS was in control.\n\n**What the vehicle operators were told their job was:** Per Uber ATG's party submission, the operator's role was \"monitoring the roadway and the system and executing manual driving duties as needed,\" because the SDS was \"at a developmental stage that... would not allow for exclusive reliance on the self-driving system to detect and react to everything in the roadway environment\" [P8]. Uber's submission quotes U.S. DOT guidance that \"Safety drivers serve as the main risk mitigation mechanism\" during early self-driving testing and that \"[s]afety-driver vigilance and skills are critical to ensuring safety of road testing\" [P8]. Uber's own safety driver program included \"a prohibition on in-vehicle cell phone use\" [P8].\n\nLisa's view: These two passages frame a central tension for the matter: Uber's design and its own submission both position the operator as the primary real-time safety backstop (\"main risk mitigation mechanism\"), yet the SDS data shows the system itself flagged the need to brake 1.3 seconds before impact — well ahead of the operator's sub-one-second reaction. That timing gap, combined with disabling Volvo's independent City Safety system in autonomous mode [P4], looks like it will be a focal point for assessing both operator conduct and Uber ATG's design/testing choices. I have no passage describing what Uber specifically told operators about expected reaction windows or about City Safety being disabled, so I can't speak to that.",
+      "citations": [
+        {
+          "key": "P3",
+          "source": "q5wyfw2nam4o6vr",
+          "label": "NTSB Preliminary Report ¶3",
+          "locator": "¶3",
+          "quote": "Page 3 of 4\nFigure 2. View of the self-driving system data playback at about 1.3 seconds before impact, when the\nsystem determined an emergency braking maneuver would be needed to mitigate a collision. Yellow\nbands are shown in meters ahead. Orange lines show the center of mapped travel lanes. The purple\nshaded area shows the path the vehicle traveled, with the green line showing the center of that path.\nThe self-driving system data showed that the vehicle operator intervened less than a second before\nimpact by engaging the steering wheel. The vehicle speed at impact was 39 mph. The operator b",
+          "start": 5240,
+          "end": 7456,
+          "verified": true
+        },
+        {
+          "key": "P4",
+          "source": "8ei9nw8kjn67105",
+          "label": "Human Performance Group Factual Report ¶14",
+          "locator": "¶14",
+          "quote": "Tempe, AZ –Human Performance Factua l Pa ge 14 of 21\nprovided the NTSB with a confidential policy that required VOs to comply with the federal fitness\nfor duty standards applicable to commercial drivers, including obtaining a Department of\nTransportation medical certificate from a certified medical examiner.25\n1.9. Vehicle Detection of the Pedestrian\nInvestigators met with Uber ATG staff on March 21 for a brief introduction regarding Uber\nATG’s SDS technology and how it perform ed prior to the crash. According to Uber ATG, the\nVolvo XC90 was equipped with its own suite of safety systems, inclu",
+          "start": 33384,
+          "end": 37491,
+          "verified": true
+        },
+        {
+          "key": "P8",
+          "source": "h5vaxx70m91mexc",
+          "label": "Uber ATG Party Submission ¶4",
+          "locator": "¶4",
+          "quote": "This was Uber ATG’s approach to testing our self-driving system around the time of the\ncrash, and it remains our approach today. With the Uber ATG system at a developmental stage\nthat -- in March 2018 -- would not allow for exclusive reliance on the self-driving system to\ndetect and react to everything in the roadway environment, the Uber ATG safety driver played a\nkey role in promoting safe testing by monitoring the roadway and the system and executing\nmanual driving duties as needed. The broader regulatory community has likewise recognized\nthe important role played by the safety driver in pr",
+          "start": 6254,
+          "end": 9617,
+          "verified": true
+        }
+      ],
+      "trail": [],
+      "timings": {
+        "context_ms": 18,
+        "research_ms": 0,
+        "answer_ms": 110713,
+        "total_ms": 110731
+      },
+      "cost": {
+        "answer": 2.232505,
+        "research": 0,
+        "total": 2.232505
+      },
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "model": "claude-sonnet-5"
+    },
+    {
+      "qid": "q07",
+      "category": "cross_document",
+      "mode": "off",
+      "used_mode": "off",
+      "answer": "## What Arizona required before testing\n\nArizona's approach was built on an executive order, not a licensing statute with teeth. Per the Operations Factors Group Factual Report and the Human Performance Factual Report:\n\n- **2013 legislation (HB2167):** Arizona was among the states to pass AV-related legislation; this bill \"defined AV's and autonomous technology and it removed liability from the vehicle manufacturer when autonomous technology is fitted by a third party\" [P7].\n- **September 2015 Executive Order 2015-09:** This is what actually opened Arizona's roads to Uber. It directed \"the Department of Transportation, Department of Public Safety, and all other agencies in the state with pertinent regulatory jurisdiction 'to undertake any necessary steps to support the testing and operation of self-driving vehicles on public roads within Arizona'\" [P3][P7]. The order's substantive conditions, as quoted in the Human Performance report, included:\n  - Vehicles \"may be operated only by an employee, contractor, or other person designated or otherwise authorized by the entity developing self-driving technology.\"\n  - Vehicles \"shall be monitored and an operator shall have the ability to direct the vehicle's movement if assistance is required.\"\n  - \"The individuals operating vehicles shall be licensed to operate a motor vehicle in the United States.\"\n  - \"The vehicle owner shall submit proof of financia[l responsibility]\" — the passage is cut off here, so I can't confirm the specific amount or form of financial responsibility required [P3].\n\nLisa's view: this was a permissive, self-certifying framework. There's nothing in the record showing a pre-deployment safety review, independent testing standard, or state approval of Uber ATG's specific software/safety-driver protocols before it was allowed on Mill Avenue. The order describes authorization criteria (operator must be licensed, vehicle must be monitored) but the record doesn't show Arizona verifying compliance before testing began.\n\n## What Arizona did after the crash\n\nThe response was swift and came directly from the Governor, not through a regulatory proceeding:\n\n- **March 21, 2018:** Tempe police released the dashcam video of the crash [P8].\n- **March 26, 2018:** Governor Doug Ducey wrote directly to Uber CEO Dara Khosrowshahi. He called the video \"disturbing and alarming\" and stated the incident was \"an unquestionable failure to comply\" with Arizona's expectation that public safety be the top priority. He wrote: \"I have directed the Arizona Department of Transportation to suspend Uber's ability to test and operate autonomous vehicles on Arizona's public roadways\" [P8].\n\nThat suspension is the only state regulatory consequence shown in the record. The letter notes the NTSB and NHTSA investigations were ongoing at the time, so Arizona's suspension predated any federal findings [P8].\n\n## Gaps in the record\n\nI don't have the Arizona DOT's actual permit/registration file for Uber ATG, any correspondence showing ADOT verified compliance with the Executive Order's conditions before authorizing testing, or anything on whether/when the suspension was lifted or Uber resumed testing elsewhere. If you want to pin down whether Uber was in technical compliance with the Executive Order at the time of the crash, I'd need those ADOT records.",
+      "citations": [
+        {
+          "key": "P3",
+          "source": "8ei9nw8kjn67105",
+          "label": "Human Performance Group Factual Report ¶18",
+          "locator": "¶18",
+          "quote": "Tempe, AZ –Human Performance Factua l Pa ge 18 of 21\ninstitutions. To meet this goal, the executive order directed the Department of Transportation,\nDepartment of Public Safety, and all other agencies in the state with pertinent regulatory\njurisdiction “to undertake any necessary steps to support the testing and operation of self-driving\nvehicles on public roads within Arizona.” Additional rules considered necessary to implement the\nExecutive Order could be promulgated by the Department of Transportation. It specified that pilot\nprograms will take place on the campuses of selected universities",
+          "start": 46671,
+          "end": 50207,
+          "verified": true
+        },
+        {
+          "key": "P7",
+          "source": "pxumkp0hj6h6su6",
+          "label": "Operations Factors Group Factual Report ¶23",
+          "locator": "¶23",
+          "quote": "Tempe, AZ – Operations Factors Factual Report Page 23 of 28\n6.1. Arizona State Regulations for AV\nNevada was the first state to authorize the operation of autonomous vehicles (AVs) in 2011.\nSince then, 21 other states—Alabama, Arkansas, California, Colorado, Connecticut, Florida,\nGeorgia, Illinois, Indiana, Louisiana, Michigan, New York, North Carolina, North Dakota,\nPennsylvania, South Carolina, Tennessee, Texas, Utah, Virginia and Vermont—and Washington\nD.C. have passed legislation related to autonomous vehicles. Governors in Arizona, Delaware,\nHawaii, Idaho, Maine, Massachusetts, Minnesota,",
+          "start": 56273,
+          "end": 58893,
+          "verified": true
+        },
+        {
+          "key": "P8",
+          "source": "zrmie2uoogfyupu",
+          "label": "Letter from the Arizona Governor, March 26, 2018 ¶2",
+          "locator": "¶2",
+          "quote": "DOUGLAS A. DuCEY\nGov£RNOR\nMarch 26, 20 I 8\nDnra Khosro,vshahi\nUber\n1455 Mar1'et s, #400\nSan Francisco, CA 94 103\nDear Mr. Khosrowshahi:\nSTATE OF ARIZONA\nOFFICE OF THE GOVERNOR WCUTTVE OFFICE\nl am \\Vriling loday in reference to the faral pedestrian accident that took place on ~larch 18. 2018. On\n/\\.·larch 2 1. 20 18, 1·empe p0lice released video leading up to the incident. I found the video co be\ndisn1rhing and alarm ing, and it raises many questions about the abilit)' of Uber to cor1tinue testing in\nArizona.\n..\\s goverr\\Or, 111y 'OP priority is public s~tfct)'. Improving public safety has al,v",
+          "start": 105,
+          "end": 1666,
+          "verified": true
+        }
+      ],
+      "trail": [],
+      "timings": {
+        "context_ms": 21,
+        "research_ms": 0,
+        "answer_ms": 23555,
+        "total_ms": 23576
+      },
+      "cost": {
+        "answer": 0.0591178,
+        "research": 0,
+        "total": 0.0591178
+      },
+      "tokens_in": 8019,
+      "tokens_out": 2764,
+      "model": "claude-sonnet-5"
+    },
+    {
+      "qid": "q08",
+      "category": "cross_document",
+      "mode": "off",
+      "used_mode": "off",
+      "answer": "Based on the record:\n\n**The policy itself** [P1]: ATG's cell phone policy stated \"no driver shall use a hand-held mobile device while driving a test vehicle.\" Drivers could use a vehicle-mounted, hands-free smart device for official duties like navigation or scouting. The policy specifically stated an \"ATG Driver will not text or dial a phone while the driver is in motion or stopped at an intersection or in traffic,\" with an exception to communicate with law enforcement or emergency services. Violation could lead to \"disciplinary action up to and including termination\" [P1]. Uber ATG's own party submission confirms \"our program included... a prohibition on in-vehicle cell phone use\" [P6].\n\n**Enforcement record** [P7]: From April 2017 to February 2018, ATG identified 18 VOs (vehicle operators) who violated the cell phone policy. Of those, 9 were sent for remedial training and 9 were fired, with six of the terminations occurring after October 2017 (when ATG switched to one VO per vehicle). The report notes: \"Uber ATG's records do not indicate the method by which the violations were identified (i.e., self-report, peer report, or spot check)\" [P7].\n\n**Was our client (the accident driver) disciplined under it?** The record provided to me does not say. None of the passages I have state whether the operator involved in the March 18, 2018 crash was ever cited, warned, or disciplined for a cell phone policy violation before the crash. P2 does note she received a rewards/bonus award for Q4 2017 performance, but that is a separate recognition program (professionalism/collaboration/initiative), not a disciplinary record.\n\n**Lisa's view**: This is a notable gap for the exposure assessment, since cell phone use by the operator at the time of impact is central to both her criminal exposure and Uber ATG's civil liability (negligent supervision/entrustment theories). To answer definitively I would need the operator's individual personnel/disciplinary file, and ideally the Tempe Police department's phone-forensic analysis from the investigation, neither of which appears among the passages provided to me.",
+      "citations": [
+        {
+          "key": "P1",
+          "source": "pxumkp0hj6h6su6",
+          "label": "Operations Factors Group Factual Report ¶7",
+          "locator": "¶7",
+          "quote": "Tempe, AZ – Operations Factors Factual Report Page 7 of 28\n• 23 years of age with one or more years of driving experience\n• No more than 3 minor traffic infractions (i.e. traffic light, speeding or moving\nviolations) within the past 3 years\n• No major traffic violations (i.e. driving while suspended, uninsured violations)\nwithin the past 3 years\n• No serious traffic violations within the past 7 years (i.e. DUI, evading police,\nspeeding +100 mph, or reckless driving)\nIn addition to the minimum standards each applicant was required to successfully pass a\ncriminal background check conducted by a ",
+          "start": 12694,
+          "end": 15311,
+          "verified": true
+        },
+        {
+          "key": "P2",
+          "source": "pxumkp0hj6h6su6",
+          "label": "Operations Factors Group Factual Report ¶9",
+          "locator": "¶9",
+          "quote": "Tempe, AZ – Operations Factors Factual Report Page 9 of 28\n• For any period after having been on duty 15 hours following 8 hours off duty.\nATG drivers were also mandated to take required breaks of 20-40 minutes break after a\nmaximum of 4.5 hours of sustained driving time. ATG drivers also had recommended rest breaks\nup to 20 minutes every 2.5 hours of sustained driving.\n1.3.1.6. Fatigue Policy\nThe company did not have a fatigue policy at the time of the crash. ATG provided NTSB\ninvestigators with an email memo dated Feb 7, 2018 entitled: “A R eminder on Fatigue” for flight\nmanagers. This email",
+          "start": 17954,
+          "end": 21040,
+          "verified": true
+        },
+        {
+          "key": "P6",
+          "source": "h5vaxx70m91mexc",
+          "label": "Uber ATG Party Submission ¶4",
+          "locator": "¶4",
+          "quote": "This was Uber ATG’s approach to testing our self-driving system around the time of the\ncrash, and it remains our approach today. With the Uber ATG system at a developmental stage\nthat -- in March 2018 -- would not allow for exclusive reliance on the self-driving system to\ndetect and react to everything in the roadway environment, the Uber ATG safety driver played a\nkey role in promoting safe testing by monitoring the roadway and the system and executing\nmanual driving duties as needed. The broader regulatory community has likewise recognized\nthe important role played by the safety driver in pr",
+          "start": 6254,
+          "end": 9617,
+          "verified": true
+        },
+        {
+          "key": "P7",
+          "source": "8ei9nw8kjn67105",
+          "label": "Human Performance Group Factual Report ¶12",
+          "locator": "¶12",
+          "quote": "Tempe, AZ –Human Performance Factua l Pa ge 12 of 21\nATG, from April 2017 until February 2018, it had identified 18 VOs who violated its cell phone\npolicy. Nine VOs were sent for remedial training and 9 were fired. Six of the terminations occurred\nafter October, when Uber ATG switched to having one VO in the SDV. 20 Uber ATG’s records do\nnot indicate the method by which the violations were identified (i.e., self-report, peer report, or\nspot check).\nUber ATG did not have a comprehensive policy on vigilance and fatigue. 21 It did have a\npolicy on maximum driving time for VOs. According to the po",
+          "start": 28746,
+          "end": 31708,
+          "verified": true
+        }
+      ],
+      "trail": [],
+      "timings": {
+        "context_ms": 23,
+        "research_ms": 0,
+        "answer_ms": 108002,
+        "total_ms": 108025
+      },
+      "cost": {
+        "answer": 0.2867864,
+        "research": 0,
+        "total": 0.2867864
+      },
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "model": "claude-sonnet-5"
+    },
+    {
+      "qid": "q10",
+      "category": "timeline",
+      "mode": "off",
+      "used_mode": "off",
+      "answer": "## Timeline of the Vehicle Operator's (VO) Attention\n\n**Before the trip began:**\n- 9:17 p.m.: dashcam shows the VO \"reach toward an item in the lower center console area, near her right knee, out of sight of the dashcam\" while parked [P1].\n- 9:19 p.m.: the vehicle exits the parking lot [P1].\n\n**During the drive (9:31–9:58 p.m. window measured by Tempe Police):**\n- From the time she left the lot to the crash, the VO \"frequently glanced down towards the lower center console area\" [P1].\n- Tempe Police counted glances down at the same spot during a 27-minute window (9:31–9:58 p.m.): **204 glances total**, of which **166 occurred while the vehicle was in motion** [P1].\n- The vehicle was estimated in motion for 21 minutes, 48 seconds; of that time, her eyes were off the roadway for **6 minutes, 47.2 seconds (about 32% of driving time)** [P1].\n\n**Last few seconds before impact:**\n- The pedestrian was visible on the dashcam for about 2 seconds before the collision; her shoes appeared first, then the bicycle's wheel rims [P6].\n- About 1 second before the collision, the pedestrian is seen looking over her right shoulder at the vehicle [P6].\n- The VO's reaction time upon seeing the pedestrian was 0.5 seconds [P7].\n- Per Uber ATG's self-driving-system data, the VO engaged the steering wheel (evasive maneuver) **0.02 seconds before impact**, and began braking **0.72 seconds after impact** [P6]. The NTSB preliminary report describes this slightly differently: the operator \"intervened less than a second before impact by engaging the steering wheel\" and \"began braking less than a second after the impact,\" with impact speed of 39 mph [P3].\n- The forward-facing videos show the pedestrian coming into view and proceeding into the vehicle's path; she \"did not look in the direction of the vehicle until just before impact\" [P3].\n\n**One gap relative to your question:** the record I have does not state that she was watching a streaming show (e.g., a specific program by name). The documents describe her as having \"focused most of her attention on the center console of the SDV, where an Uber ATG-installed tablet computer was mounted\" [P1], and note a phone slot beneath that tablet [P1], but none of the passages provided identify streaming video content or a show title. If that detail exists elsewhere in the docket (e.g., a Tempe Police phone-forensics report), I don't have it in the current record and would need that document added before I can confirm or cite it. Lisa's view: I'd flag this as a fact to verify rather than infer, since the record only documents glance frequency/duration to the console area, not the content being viewed.",
+      "citations": [
+        {
+          "key": "P1",
+          "source": "8ei9nw8kjn67105",
+          "label": "Human Performance Group Factual Report ¶7",
+          "locator": "¶7",
+          "quote": "Tempe, AZ –Human Performance Factua l Pa ge 7 of 21\nwith a black case. She exited the facility and parked in the adjoining lot, where she then focused\nmost of her attention on the center console of the SDV, where an Uber ATG-installed tablet\ncomputer was mounted. At 9:17 p .m., the VO appeared to reach toward an item in the lower center\nconsole area, near her right knee, out of sight of the dashcam. As shown in figure 1, the SDV was\nequipped with a slot in the lower console area where a cell phone could be placed, located under\nthe Uber ATG-mounted tablet computer. The vehicle exited the parki",
+          "start": 16268,
+          "end": 18674,
+          "verified": true
+        },
+        {
+          "key": "P3",
+          "source": "q5wyfw2nam4o6vr",
+          "label": "NTSB Preliminary Report ¶3",
+          "locator": "¶3",
+          "quote": "Page 3 of 4\nFigure 2. View of the self-driving system data playback at about 1.3 seconds before impact, when the\nsystem determined an emergency braking maneuver would be needed to mitigate a collision. Yellow\nbands are shown in meters ahead. Orange lines show the center of mapped travel lanes. The purple\nshaded area shows the path the vehicle traveled, with the green line showing the center of that path.\nThe self-driving system data showed that the vehicle operator intervened less than a second before\nimpact by engaging the steering wheel. The vehicle speed at impact was 39 mph. The operator b",
+          "start": 5240,
+          "end": 7456,
+          "verified": true
+        },
+        {
+          "key": "P6",
+          "source": "8ei9nw8kjn67105",
+          "label": "Human Performance Group Factual Report ¶8",
+          "locator": "¶8",
+          "quote": "Tempe, AZ –Human Performance Factua l Pa ge 8 of 21\nroadway, she had 0.5 seconds to perceive and react to the presence of the pedestrian. According to\ndata supplied by Uber ATG of the SDS data, the VO initiated an evasive maneuver with the\nsteering wheel 0.02 seconds prior to impact, and initiated braking 0.72 seconds after impact.\nThe pedestrian was visible on the video clip for about 2 seconds prior to the collision. Her\nshoes were the first objects to become visible, followed by the wheel rims of the bicycle she was\npushing besides her. About a second before the collision, the pedestrian is",
+          "start": 18676,
+          "end": 22127,
+          "verified": true
+        },
+        {
+          "key": "P7",
+          "source": "8ei9nw8kjn67105",
+          "label": "Human Performance Group Factual Report ¶11",
+          "locator": "¶11",
+          "quote": "Tempe, AZ –Human Performance Factua l Pa ge 11 of 21\nThe Tempe Police analyzed the dash cam video and determined that the VOs actual\nreaction time upon seeing the pedestrian in the roadway was 0 .5 seconds. Using the 85th percentile\nsight distance of 143 feet, the driver's actual reaction time of 0.5 seconds, the vehicle's reported\nspeed of 43.5 mph (63.8 feet/second), and the average drag factor determined from skid testing of\n0.92, the Tempe Police determined that had this VO been alert to the roadway ahead, she could\nhave reacted and brought the vehicle to rest 42.6 feet prior to the pedest",
+          "start": 25060,
+          "end": 28744,
+          "verified": true
+        }
+      ],
+      "trail": [],
+      "timings": {
+        "context_ms": 21,
+        "research_ms": 0,
+        "answer_ms": 23490,
+        "total_ms": 23511
+      },
+      "cost": {
+        "answer": 0.0591148,
+        "research": 0,
+        "total": 0.0591148
+      },
+      "tokens_in": 8155,
+      "tokens_out": 2677,
+      "model": "claude-sonnet-5"
+    },
+    {
+      "qid": "q09",
+      "category": "timeline",
+      "mode": "off",
+      "used_mode": "off",
+      "answer": "Here's the sequence as the NTSB record documents it, running from the pedestrian's entry onto Mill Avenue through to post-impact braking. Times are relative to impact (impact = 0).\n\n**-4.3 seconds (272 feet away):** The pedestrian \"step[ped] from the paved center median pathway and into northbound Mill Avenue... At this distance, the SDV would have cleared the Red Mountain Freeway underpass.\" She \"continued to cross the street at a steady pace until impact.\" [P4]\n\n*Gap in the record:* I don't have a passage describing what the self-driving system (SDS) did or detected between -4.3s and -1.5s. The automation data in the record picks up at -1.5s, so I can't say what, if anything, the system registered during that roughly 3-second window.\n\n**-1.5 seconds (44 mph):** Lidar detects an object and classifies it as \"Unknown... since this is a changed classification, and an unknown object, it lacks tracking history and is not assigned a goal.\" The system predicts the object's path as \"Static; partially on the path of the SUV.\" Even so, \"the ADS generates a motion plan around the object (maneuver to the right of the object); this motion plan remains valid... for the next two data points.\" [P2]\n\n**-1.3 seconds:** Per the Preliminary Report's figure caption, this is the point \"when the system determined an emergency braking maneuver would be needed to mitigate a collision.\" [P1]\n\n**-1.2 seconds (43 mph):** Lidar reclassifies the object as \"Bicycle,\" now predicted to be \"fully on the path of the SUV.\" The steer-around plan generated 300 msec earlier \"was no longer possible; as such, this situation becomes hazardous. Action suppression begins.\" [P2] The companion report frames this as the moment \"the system recognized an emergency situation, an imminent collision,\" and states that because avoiding the collision \"would have required extreme braking or steering actions — beyond the design specifications — the ADS initiated suppression of its motion plan.\" [P5]\n\n**~-1 second:** The forward dash camera showed the pedestrian \"looking over her right shoulder and looking [at] the vehicle about a second prior to impact.\" [P4] It's not established whether this was her first notice of the vehicle. [P4]\n\n**-0.2 seconds (40 mph):** Still classified \"Bicycle,\" still \"fully on the path of the SUV.\" \"Action suppression ends 1 second after it begins. The situation remains hazardous.\" [P2] Per design, \"the system did not engage emergency brakes, but rather provided an auditory alert to the vehicle operator as it initiated a plan for the vehicle slowdown.\" [P5]\n\n**-0.02 seconds:** The vehicle operator \"initiated an evasive maneuver with the steering wheel.\" [P7] (The Preliminary Report describes this more loosely as the operator intervening \"less than a second before impact by engaging the steering wheel.\" [P1])\n\n**0 seconds (impact):** [P1] states vehicle speed at impact was 39 mph.\n\n*Note a discrepancy in the record:* [P6] (Highway Group Factual Report) states the EDR tied to the airbag control module recorded 43.5 mph at impact, and that Tempe PD's pedestrian-throw and bicycle-slide calculations independently landed on 32–39 mph and 39 mph respectively, describing them as \"consistent with the air bag EDR module recordings.\" The 39 mph figure in [P1] and the 43.5 mph EDR figure in [P6] aren't the same number; I can't reconcile them from what's in the record. You'd want the underlying EDR and automation-report source data to see which figure the parties actually rely on.\n\n**+0.72 seconds:** The operator \"initiated braking.\" [P7] ([P1]: operator \"began braking less than a second after impact.\")\n\nAlso worth noting for context: [P5] states the system never classified the pedestrian as a pedestrian or predicted a jaywalking/cyclist goal correctly, because \"the system design did not include a consideration for jaywalking pedestrians\" and her classification alternated between \"vehicle, bicycle, and an other\" throughout the encounter, each reclassification resetting the path prediction. [P1] separately states that \"all aspects of the self-driving system were operating normally at the time of the crash, and that there were no faults or diagnostic messages.\"\n\n**Lisa's view:** Reading [P2] and [P5] together, the critical fact for both criminal exposure (operator) and civil liability (Uber ATG) analysis is that the system's design choice not to trigger emergency braking during \"action suppression\" windows meant that for roughly the final 1.2 seconds, it was relying entirely on the human operator's alert and reaction. That operator reaction is separately described in [P7] and [P10] as taking about 0.5 seconds once the pedestrian was visible in the roadway. That 0.5-second figure versus the actual available reaction window is likely to be a central factual dispute in assessing both the operator's exposure and Uber ATG's design/testing-protocol liability.",
+      "citations": [
+        {
+          "key": "P1",
+          "source": "q5wyfw2nam4o6vr",
+          "label": "NTSB Preliminary Report ¶3",
+          "locator": "¶3",
+          "quote": "Page 3 of 4\nFigure 2. View of the self-driving system data playback at about 1.3 seconds before impact, when the\nsystem determined an emergency braking maneuver would be needed to mitigate a collision. Yellow\nbands are shown in meters ahead. Orange lines show the center of mapped travel lanes. The purple\nshaded area shows the path the vehicle traveled, with the green line showing the center of that path.\nThe self-driving system data showed that the vehicle operator intervened less than a second before\nimpact by engaging the steering wheel. The vehicle speed at impact was 39 mph. The operator b",
+          "start": 5240,
+          "end": 7456,
+          "verified": true
+        },
+        {
+          "key": "P2",
+          "source": "882ghp91b7vxgek",
+          "label": "Vehicle Automation Report ¶11",
+          "locator": "¶11",
+          "quote": "Tempe, AZ – Vehicle Automation Report Page 11 of 16\nTime (s)\nrelative to\nimpact\nSpeed\n(mph)\nClassification and Path\nPredictiona Other Events / Detailsb\n- 1.5 44c\nClassification: Unknown - by lidar\nPath prediction: Static;\npartially on the path of the SUV\n- Lidar detects an unknown object; since\nthis is a changed classification, and an\nunknown object, it lacks tracking history\nand is not assigned a goal. ADS predicts\nthe object’s path as static.\n- Although the detected object is partially in\nthe SUV’s lane of travel, the ADS\ngenerates a motion plan around the object\n(maneuver to the right of th",
+          "start": 22956,
+          "end": 25610,
+          "verified": true
+        },
+        {
+          "key": "P4",
+          "source": "8ei9nw8kjn67105",
+          "label": "Human Performance Group Factual Report ¶16",
+          "locator": "¶16",
+          "quote": "Tempe, AZ –Human Performance Factua l Pa ge 16 of 21\n2.2. Pre-Crash Activities\nBecause she was homeless, and because there was a lack of cooperation from those who\nknew her, the NTSB was unable to determine with certainty the pedestrian’s activities prior to the\ncrash. Her path in the seconds prior to the crash was recorded by Uber ATG’s SDS, which showed\nthe pedestrian stepping from the paved center median pathway and into northbound Mill Avenue\nwhen the SDV was 272-feet away (4.3 seconds prior to impact). At this distance, the SDV would\nhave cleared the Red Mountain Freeway underpass. The pe",
+          "start": 41057,
+          "end": 44258,
+          "verified": true
+        },
+        {
+          "key": "P5",
+          "source": "882ghp91b7vxgek",
+          "label": "Vehicle Automation Report ¶12",
+          "locator": "¶12",
+          "quote": "Tempe, AZ – Vehicle Automation Report Page 12 of 16\nclassified her as a pedestrian—or predicted correctly her goal as a jaywalking pedestrian or a\ncyclist—because she was crossing the N. Mill Avenue at a location without a crosswalk; the system\ndesign did not include a consideration for jaywalking pedestrians. Instead, the system had initially\nclassified her as an other object which are not assigned goals. As the ADS changed the\nclassification of the pedestrian several times—alternating between vehicle, bicycle, and an other—\nthe system was unable to correctly predict the path of the detected ",
+          "start": 25612,
+          "end": 27263,
+          "verified": true
+        },
+        {
+          "key": "P6",
+          "source": "l0qw06cr4x94z7a",
+          "label": "Highway Group Factual Report ¶10",
+          "locator": "¶10",
+          "quote": "Tempe, AZ – Highway Factors Factual Report Page 10 of 13\nEvaluation of the Electronic Data Recorder (EDR) associated with the air bag control\nmodule on the Volvo by Tempe PD showed that the Uber/Volvo was traveling at 43.5 mph at\nimpact. Additionally, Tempe PD evaluated the Uber/Volvo vehicle speed using the distance the\npedestrian was thrown and a separate evaluation from the distance the bicycle traveled after\nimpact. The pedestrian traveled 74.92 feet after impact, and the bicycle came to rest 105.25 feet\nafter impact. Tempe PD used the Searle minimum throw formula for pedestrian impacts wh",
+          "start": 11038,
+          "end": 14413,
+          "verified": true
+        },
+        {
+          "key": "P7",
+          "source": "8ei9nw8kjn67105",
+          "label": "Human Performance Group Factual Report ¶8",
+          "locator": "¶8",
+          "quote": "Tempe, AZ –Human Performance Factua l Pa ge 8 of 21\nroadway, she had 0.5 seconds to perceive and react to the presence of the pedestrian. According to\ndata supplied by Uber ATG of the SDS data, the VO initiated an evasive maneuver with the\nsteering wheel 0.02 seconds prior to impact, and initiated braking 0.72 seconds after impact.\nThe pedestrian was visible on the video clip for about 2 seconds prior to the collision. Her\nshoes were the first objects to become visible, followed by the wheel rims of the bicycle she was\npushing besides her. About a second before the collision, the pedestrian is",
+          "start": 18676,
+          "end": 22127,
+          "verified": true
+        },
+        {
+          "key": "P10",
+          "source": "8ei9nw8kjn67105",
+          "label": "Human Performance Group Factual Report ¶11",
+          "locator": "¶11",
+          "quote": "Tempe, AZ –Human Performance Factua l Pa ge 11 of 21\nThe Tempe Police analyzed the dash cam video and determined that the VOs actual\nreaction time upon seeing the pedestrian in the roadway was 0 .5 seconds. Using the 85th percentile\nsight distance of 143 feet, the driver's actual reaction time of 0.5 seconds, the vehicle's reported\nspeed of 43.5 mph (63.8 feet/second), and the average drag factor determined from skid testing of\n0.92, the Tempe Police determined that had this VO been alert to the roadway ahead, she could\nhave reacted and brought the vehicle to rest 42.6 feet prior to the pedest",
+          "start": 25060,
+          "end": 28744,
+          "verified": true
+        }
+      ],
+      "trail": [],
+      "timings": {
+        "context_ms": 29,
+        "research_ms": 0,
+        "answer_ms": 124737,
+        "total_ms": 124766
+      },
+      "cost": {
+        "answer": 0.1471624,
+        "research": 0,
+        "total": 0.1471624
+      },
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "model": "claude-sonnet-5"
+    },
+    {
+      "qid": "q11",
+      "category": "strategy",
+      "mode": "off",
+      "used_mode": "off",
+      "answer": "**Worst facts for her, drawn from this record:**\n\n1. **Her gaze was down for over a third of the final approach to the crash.** The Onboard Image Recorder Factual Report found that in the final 2 minutes 46.5 seconds before impact, her gaze was classified as \"downward\" 23 separate times, totaling 58.43 seconds, roughly 35% of that window [P8]. Over the whole monitored period her gaze was downward 34.1% of the time, averaging 2.56 seconds per instance [P8].\n\n2. **A single downward glance lasted 26.47 seconds, on the same road and same bridge where the crash would occur minutes later.** The report notes this maximum-duration glance happened at 9:31:05 p.m. as the vehicle crossed the N. Mill Ave bridge on an earlier circuit, the same stretch where the fatal strike occurred on her next pass [P8].\n\n3. **The record does not say what she was looking at or why**, only that her gaze was classified as \"downward.\" [P8] does not identify the object of her attention (laptop, phone, instrument panel). Lisa's view: this is a gap, not a fact in her favor; prosecution could invite an inference (e.g., device use), and the defense will need an innocent explanation (e.g., monitoring the SDS labeling interface, which the record elsewhere describes as part of her job [P3], [P6]).\n\n4. **The infraction policy she was trained on classifies \"any physical mobile device usage/interaction while the vehicle is in motion\" as a Critical infraction**, the category that \"will usually result in termination\" [P2]. If any phone use at the relevant time is established, it falls squarely inside the category Uber itself treated as gravest.\n\n5. **Erratic, overnight work pattern in the weeks before the crash**, including a called-in-sick day for headaches two days prior and a shift that night running 7:30 p.m. to 3:15 a.m. [P5]. This could support a fatigue/impairment theory, though the record also states, in her own account, that she spent the sick day \"drifting in and out of sleep\" rather than describing ongoing impairment [P5].\n\n6. **She knew the SDS gave her no view of what it had detected or how it planned to respond**, and could not modify vehicle speed herself [P4]. Lisa's view: this cuts both ways, it narrows what she could reasonably have done once the system was engaged, but it also underscores that visual monitoring of the road (not the dashboard) was her primary remaining safety function, making the downward-gaze finding more damaging rather than less.\n\n**What is not in this record:** nothing here establishes her blood alcohol/drug status, confirms streaming or phone content on screen, or states a legal conclusion on causation or recklessness under Arizona's negligent homicide statute. If the county is contemplating charges, I'd want the full NTSB docket exhibits (phone forensics, any device-content attachment to the Human Performance report) and the Maricopa County Attorney's charging materials, none of which are in the current matter record.",
+      "citations": [
+        {
+          "key": "P1",
+          "source": "2w4ya3xtq7avxih",
+          "label": "Vehicle Operator Interview ¶4",
+          "locator": "¶4",
+          "quote": "e. Her routine changes little on her days off\nf. Stressors: she lost re latives to the hurricane in Puerto Rico. These losses have not\naffected her work or stress leve l.\ng. She has 20/20 vision and does not have hearing issues.\n4. ATG hiring process\na. Prior to joining ATG, Ms. Vasquez had been working part-time as an Uber driver. She had\nnoticed that California and Uber were not getting along, and that Uber was relocating its\nautonomous vehicle testing to Arizona. She kept an eye out for job postings on Uber' s\nwebsite.\nb. When she saw posting for vehicle operators, she applied and was inter",
+          "start": 4359,
+          "end": 6842,
+          "verified": true
+        },
+        {
+          "key": "P2",
+          "source": "8ei9nw8kjn67105",
+          "label": "Human Performance Group Factual Report ¶4",
+          "locator": "¶4",
+          "quote": "Tempe, AZ –Human Performance Factua l Pa ge 4 of 21\nnew tablet interface in October 2017 and began operating the SDV as a single VO in November.\nInvestigators were able to obtain from Uber ATG the training records of the VO involved in the\ncrash. It showed that the VO was up-to-date in all her training.\n1.1.2. Uber ATG Infraction Policies\nUber ATG had several policies pertaining to the operation of the SDV by the VO. This\nincluded a Tiered Infraction Policy, on which the VO received training and Uber ATG made\navailable through the Uber ATG Employee Resource webpage. 10 The infraction policy wa",
+          "start": 8319,
+          "end": 11533,
+          "verified": true
+        },
+        {
+          "key": "P3",
+          "source": "2w4ya3xtq7avxih",
+          "label": "Vehicle Operator Interview ¶5",
+          "locator": "¶5",
+          "quote": "iii. Third Week:\nh. The last t w o days of TREXtraining w as all about getting the\nrecruits familiar with the vehicle, teaching them to give up\ncontrol to the SDV, and teaching them how to engage and\ndisengage autonomous mode.\ni. In addit ion to being about to disengage the SDV through the\nacce lerator peda l, brake peda l, steering w hee l, and enable\nbutton, she found out that she could also disengage by\nunbuckling the driver seat belt.\nj. TREX also taught recruits about the follow ing:\ni. SLACKS- main communication application betw een Vos\nand Uber\nii. FLEETIOGO- application for VOs to fill",
+          "start": 6844,
+          "end": 9176,
+          "verified": true
+        },
+        {
+          "key": "P4",
+          "source": "8ei9nw8kjn67105",
+          "label": "Human Performance Group Factual Report ¶15",
+          "locator": "¶15",
+          "quote": "Tempe, AZ –Human Performance Factua l Pa ge 15 of 21\nthe crash, the company could only accommodate this request on its test track. Uber ATG was able\nto show investigators what appeared on the FSCA when the vehicle was on autonomous mode, as\nwould have been seen by the vehicle operator. When the SDS was engaged, the FSCA showed\npart of the planned route of the vehicle and the position of the vehicle in that route. No further\ninformation was presented to the vehicle operator. The vehicle operator was not shown via the\nFSCA what the SDS had detected or how it planned to respond to them . Addition",
+          "start": 37493,
+          "end": 41055,
+          "verified": true
+        },
+        {
+          "key": "P5",
+          "source": "8ei9nw8kjn67105",
+          "label": "Human Performance Group Factual Report ¶5",
+          "locator": "¶5",
+          "quote": "Tempe, AZ –Human Performance Factua l Pa ge 5 of 21\nAccording to Uber ATG, the VO was assigned the 4 p.m. – 2:30 a .m. shift. In the month\nprior to the crash, the driver worked sporadically, and her work times never matched her assigned\nshift schedule (See Table 2).\nDates Work Times Total (HH:MM)\nFebruary 16 - 17, 2018 8:59 p.m. - 3 a.m. 6:01\nFebruary 18, 2018 12:44 a .m. - 3:33 a .m. 2:49\nFebruary 23 - 24, 2018 10:15 p.m. - 3:30 a .m. 5:15\nMarch 2 - 3, 2018 10:45 p.m. - 3:30 a .m. 4:45\nMarch 4 - 5, 2018 11:15 p.m. - 3:30 a .m. 3:40\nMarch 12 - 13, 2018 11:00 p.m. - 3:00 a .m. 4:00\nMarch 17 - 1",
+          "start": 11535,
+          "end": 14092,
+          "verified": true
+        },
+        {
+          "key": "P6",
+          "source": "2w4ya3xtq7avxih",
+          "label": "Vehicle Operator Interview §5",
+          "locator": "§5",
+          "quote": "j . She stated that it may take 5-10 seconds for the Autonomy button to disappear over the\nlabeling buttons\nk. Ms. Vasquez stated that she had placed her personal phone in her purse behind her prior\nto driving the vehicle. Her ATG phone (company provided phone) was on the front\npassenger seat next to the laptop. It was connected to a USB cord that is plugged in \"all\nthe way back\"\n7. About the XC90\na. According to the Ms. Vasquez, the ATG vehicles do react to incidents w ith hard braking.\nb. She also stated that the vehicles never warned her if they were about to automatically\ndisengage.\nc. Acc",
+          "start": 12349,
+          "end": 13650,
+          "verified": true
+        },
+        {
+          "key": "P8",
+          "source": "hmv7fnnkohjzlle",
+          "label": "Onboard Image and Data Recorder Factual Report ¶5",
+          "locator": "¶5",
+          "quote": "HWY18MH010\nOnboard Image Recorder Factual Report\nPage 5\nand on a public roadway, the VO had her gaze “downward” approximately 34.1%\nof the time. The average amount of time the VO spent with her gaze downward\nwas 2.56 seconds. The maximum duration the VO diverted her gaze downward\nwas 26.47 seconds and occurred at 9:31:05 MST when the vehicle was traveling\nwest on Salado Pkwy and then north along N. Mill Ave. across the N. Mill Ave\nbridge where the accident would later occur on the VO’s next circuit through\nTempe.\nFigure 2 is a plot of the same parameters for a plotted time interval between\n9:5",
+          "start": 7494,
+          "end": 9992,
+          "verified": true
+        }
+      ],
+      "trail": [],
+      "timings": {
+        "context_ms": 21,
+        "research_ms": 0,
+        "answer_ms": 110878,
+        "total_ms": 110899
+      },
+      "cost": {
+        "answer": 0.13731120000000002,
+        "research": 0,
+        "total": 0.13731120000000002
+      },
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "model": "claude-sonnet-5"
+    },
+    {
+      "qid": "q06",
+      "category": "cross_document",
+      "mode": "off",
+      "used_mode": "off",
+      "answer": "**Why City Safety was off:** According to Uber ATG's own account to investigators, \"because Volvo's City Safety system interfered with the ability of Uber ATG's SDS to detect and interpret the roadway environment, Volvo's City Safety was disabled when the vehicle was in autonomous mode\" [P3]. ATG's position was that the two systems could not safely coexist on this configuration, and ATG chose to disable the OEM safety system whenever the car was in self-driving mode.\n\nThis looks like a known, deliberate tradeoff rather than an oversight: the Vehicle Automation Report lists fixing exactly this conflict among the post-crash changes — ATG \"changed the frequency at which ATG-installed radars supporting the ADS operate; at the new frequency, these radars do not interfere with the functioning of Volvo ADAS,\" and ATG then worked with Volvo \"to assign prioritization for the ADS and Volvo AEB in situations when both systems issue command for braking\" [P4]. The report also states that only after that fix did \"FCW and the AEB with pedestrian-detection capabilities\" become \"engaged during both manual driving and testing with the UBER ATG autonomous mode\" [P4], confirming they were not engaged in autonomous mode before the crash.\n\n**Would it have made a difference?** The record only partially answers this:\n\n- City Safety's pedestrian-detection function is described as having \"an effective overall speed limit of 43 mph and can avoid collisions with pedestrians with up to 28 mph velocity differential\" [P7].\n- The vehicle was traveling 39 mph at the moment of impact [P10].\n\nLisa's view (not stated in the documents): 39 mph is under the system's 43 mph ceiling, but the figure that matters for full avoidance is the 28 mph *velocity differential*. Since the pedestrian was walking, the closing speed would have been close to the vehicle's own speed, i.e., likely above that 28 mph differential threshold. The excerpt in [P7] doesn't say what City Safety does above that threshold specifically for pedestrians (for vehicle-to-vehicle conflicts, the same system is described elsewhere in [P7] as \"mitigating\" crashes above its full-avoidance range, but that mitigation claim isn't extended to pedestrians in the passage given). So I can't tell from the record whether City Safety would have fully avoided the collision, only reduced its severity, or made no difference at this closing speed.\n\nOne lead worth chasing: [P10] references \"A simulation series of a 'vehicle to pedestrian conflict scenarios' ... conducted by Volvo Car Corporation\" but the excerpt is cut off before the results. If that Volvo simulation report is elsewhere in the docket, that is likely the document that actually answers this counterfactual.",
+      "citations": [
+        {
+          "key": "P3",
+          "source": "8ei9nw8kjn67105",
+          "label": "Human Performance Group Factual Report ¶14",
+          "locator": "¶14",
+          "quote": "Tempe, AZ –Human Performance Factua l Pa ge 14 of 21\nprovided the NTSB with a confidential policy that required VOs to comply with the federal fitness\nfor duty standards applicable to commercial drivers, including obtaining a Department of\nTransportation medical certificate from a certified medical examiner.25\n1.9. Vehicle Detection of the Pedestrian\nInvestigators met with Uber ATG staff on March 21 for a brief introduction regarding Uber\nATG’s SDS technology and how it perform ed prior to the crash. According to Uber ATG, the\nVolvo XC90 was equipped with its own suite of safety systems, inclu",
+          "start": 33384,
+          "end": 37491,
+          "verified": true
+        },
+        {
+          "key": "P4",
+          "source": "882ghp91b7vxgek",
+          "label": "Vehicle Automation Report ¶15",
+          "locator": "¶15",
+          "quote": "Tempe, AZ – Vehicle Automation Report Page 15 of 16\nAs a result of the reviews, the investigative findings, and the already planned changes, at the\ntime when the ATG resumed testing on public roads in December 2018, the ATG implemented\nextensive system changes, including the following postcrash changes in the area of technical\nperformance:\nVolvo ADAS. Several Volvo ADAS remain active during the operation of the ADS; specifically,\nthe FCW and the AEB with pedestrian-detection capabilities are engaged during both manual\ndriving and testing with the UBER ATG autonomous mode. ATG changed the frequ",
+          "start": 32518,
+          "end": 35710,
+          "verified": true
+        },
+        {
+          "key": "P7",
+          "source": "nqra715c1xdj9zg",
+          "label": "Vehicle Factors Group Factual Report ¶7",
+          "locator": "¶7",
+          "quote": "Tempe, AZ – Vehicle Factors Factual Report Page 7 of 12\n1.12. Collision Mitigation\nThe SUV was factory-equipped by Volvo with several advanced driver assistance systems\n(ADAS). One of those systems is “City Safety”, a rear-end crash warning and mitigation system\nthat is capable of preventing collisions with moving or stationary vehicles with up to 31 mph\nvelocity differential and mitigating the crashes with higher velocity differential.11\nThis system alerts a driver when approaching a slow moving or a stopped lead vehicle; if\nthe driver does not respond by braking or steering away, the system ",
+          "start": 9853,
+          "end": 13057,
+          "verified": true
+        },
+        {
+          "key": "P10",
+          "source": "nqra715c1xdj9zg",
+          "label": "Vehicle Factors Group Factual Report ¶9",
+          "locator": "¶9",
+          "quote": "Tempe, AZ – Vehicle Factors Factual Report Page 9 of 12\nreversible retractor (ERR) in the front seats, which tenses seat belts, keeping an occupant closer to\nthe seat, in anticipation of a crash. The ASDM module controls and records the activation of Volvo\nADAS.\nData provided by Volvo showed that the SRS road runoff functionality detected a potential\nroadway departure which triggered ERR to tense the driver’s seat belt. The activation of the ERR\nwas detected by the ASDM which triggered the ASDM incident recorder.18\nComparing Volvo recorder data to data from Uber ADS and the forward-facing vide",
+          "start": 16711,
+          "end": 19771,
+          "verified": true
+        }
+      ],
+      "trail": [],
+      "timings": {
+        "context_ms": 24,
+        "research_ms": 0,
+        "answer_ms": 288939,
+        "total_ms": 288963
+      },
+      "cost": {
+        "answer": 0.33671840000000003,
+        "research": 0,
+        "total": 0.33671840000000003
+      },
+      "tokens_in": 1116090,
+      "tokens_out": 5469,
+      "model": "claude-sonnet-5"
+    },
+    {
+      "qid": "q12",
+      "category": "strategy",
+      "mode": "off",
+      "used_mode": "off",
+      "answer": "## What the Record Shows (Uber-Level Facts, Separate From the Driver)\n\n**1. Uber designed/operated without an independent automated emergency braking system at the time of the crash.**\nUber ATG's own party submission states that among the \"technological improvements\" made *after* the crash was \"the utilization of an independent automated emergency braking system\" [P4]. Read in context, that is effectively an admission that no such independent AEB was in place on March 18, 2018 — a system-design choice made by Uber, not the vehicle operator (VO).\n\n**2. Uber ATG's own submission points to multiple post-crash fixes that only make sense as admissions of pre-crash gaps.**\nThe same paragraph lists \"reduced system latency, improved roadway-user identification, additional safety driver alerts, and others\" as subsequent improvements [P4]. Each describes a corporate engineering/operations decision (latency, object classification, alerting design) that existed at the time of the crash and that Uber later concluded needed to change.\n\n**3. Uber's internal review plus the external LeclairRyan review were \"broader... than the limited circumstances of the crash,\" suggesting Uber itself identified systemic, not just individual, safety problems** [P2].\n\n**4. There was no federal regulatory floor governing AV testing at the time.** The Operations Factors report states plainly there \"was no Federal oversight of the testing of autonomous vehicles\" at the time [P9]. That makes Uber's own internal policies and procedures the only operative safety standard, putting Uber's design of those procedures (not just the driver's compliance) at the center of the liability question.\n\n**5. Uber set the operational design, route, and monitoring regime that produced the driver's inattention pattern.** The Operations Factors report describes VO duties as set by Uber — operate the technology, complete data-collection procedures, tag errors, act as a \"public ambassador\" [P5] — and the Onboard Image Recorder report quantifies the VO's gaze as \"downward\" 34.1% of the time generally, and 58.43 of the final 166.5 seconds before impact [P6]. The record doesn't show what real-time monitoring Uber had to catch that pattern; the later addition of \"additional safety driver alerts\" [P4] suggests Uber itself concluded the existing monitoring was inadequate.\n\n**6. The vehicle was modified to Uber's own specifications.** Volvo's submission states the XC90 base vehicle \"was modified in accordance with UBER specifications to be part of Autonomous Driving development by UBER\" [P3], framing the self-driving system as Uber's product layered on Volvo's base vehicle.\n\n## Lisa's View\n\nTogether these facts support a corporate-negligence theory distinct from driver error: negligent design of the detection/braking system (no independent AEB, latency, object-classification gaps) and negligent operational oversight (route/shift structure, debrief practices, monitoring technology that didn't catch a known gaze-inattention problem until after the fatality). The absence of federal oversight [P9] cuts both ways: it helps Uber on a \"no violated standard\" argument but hurts Uber on a \"the only safety standard was the one Uber itself wrote and policed\" argument.\n\nOne caution: [P2] and [P4] come from Uber ATG's own party submission to NTSB, which is advocacy, not a neutral finding — it frames post-crash changes as voluntary continuous improvement rather than defect admissions, and I would not rely on its characterizations without corroboration from the Vehicle/Highway/Operations Factors reports, which are NTSB staff work.\n\nI don't have the System/ADS Factual Report or the Human Factors report in the current passage set, which would likely contain the most direct engineering findings on why the system failed to brake (classification error, path prediction, suppressed braking logic). I'd want those before finalizing a civil-liability memo.",
+      "citations": [
+        {
+          "key": "P1",
+          "source": "nqra715c1xdj9zg",
+          "label": "Vehicle Factors Group Factual Report ¶2",
+          "locator": "¶2",
+          "quote": "Tempe, AZ – Vehicle Factors Factual Report Page 2 of 12\n1.1. Vehicle 1: 2017 Volvo XC901\nVIN: YV4BC0PL5H1149667\nDate of Manufacture: November 2016\nModel: T8 eAWD Plug-In Hybrid 7-Passenger\nTrim: Inscription\nBody Style: Sport Utility\nDrivetrain: All Wheel Drive\nAdditional Technology: Autonomous self-driving test vehicle\nHeadlights: Light-emitting-diode headlights of the bending-beam type2\nGVWR:3 6635 lbs.\nGAWR4 Front Axle: 3139 lbs.\nGAWR Rear Axle: 3590 lbs.\nCurb Weight: 5059 lbs.\nMileage: 24552\nEngine Type: Turbo/Supercharger Gas/Electric I-4\nDisplacement: 2.0 L/120\nFuel System Gasoline: Direc",
+          "start": 1825,
+          "end": 3658,
+          "verified": true
+        },
+        {
+          "key": "P2",
+          "source": "h5vaxx70m91mexc",
+          "label": "Uber ATG Party Submission ¶2",
+          "locator": "¶2",
+          "quote": "I. Introduction\nIn accordance with the rules of the NTSB, Uber Advanced Technologies Group (“Uber1\nATG”) provides this party submission concerning the fatal crash that is the subject of this\ninvestigation.\nIn March of 2018 an Uber ATG test vehicle, that was under human supervision, struck\nand killed a pedestrian in Tempe, Arizona. Uber ATG remains deeply regretful for this crash\nand has worked closely with the National Transportation Safety Board, The National Highway\nTraffic Safety Administration, and local and State officials throughout their respective\ninvestigations to fully understand the",
+          "start": 271,
+          "end": 3137,
+          "verified": true
+        },
+        {
+          "key": "P3",
+          "source": "dl3ch86dfm0kmjn",
+          "label": "Volvo Cars Party Submission §1",
+          "locator": "§1",
+          "quote": "1. Introduction\nUBER performed field tests with a modified model year 2017 Volvo XC90 base vehicle. The vehicle\nwas modified in accordance with UBER specifications to be part of Autonomous Driving\ndevelopment by UBER.\nThis Submission describes Volvo Car Group from a safety culture perspective, as a developer of\nsafety leading vehicles and functions as well as the company’s development of autonomous driving\ntechnology.\nWith the challenge of providing autonomous driven vehicles comes a rapid growth of research\nneeds. Many research initiatives with different stakeholders are already progressing w",
+          "start": 387,
+          "end": 3534,
+          "verified": true
+        },
+        {
+          "key": "P4",
+          "source": "h5vaxx70m91mexc",
+          "label": "Uber ATG Party Submission ¶3",
+          "locator": "¶3",
+          "quote": "completing an entire journey without a safety driver within a specific Operational Design Domain\n(ODD). Our development process involves rigorous track testing and other forms of testing4\nbefore software is released for public road testing. That said, during development, the safety\ndriver, continues to play a central role in ensuring the safe operation of the vehicle. As such, we\nhave devoted significant attention to improving the effectiveness of this role, along with\nmitigations to address distraction, fatigue, and fitness for duty.\nII. Enhancements to Support the Safe Testing of\nAutomated V",
+          "start": 3139,
+          "end": 6252,
+          "verified": true
+        },
+        {
+          "key": "P5",
+          "source": "pxumkp0hj6h6su6",
+          "label": "Operations Factors Group Factual Report ¶13",
+          "locator": "¶13",
+          "quote": "Tempe, AZ – Operations Factors Factual Report Page 13 of 28\n2.3.3. Tempe, Arizona AV Testing\nThe testing procedures consisted of operating the test vehicles primarily on a designated\nroute 11.2 miles in downtown Tempe, Arizona. At the time of the crash, the Tempe VO team had\noperated the test loop thousands of times. The accident driver had traversed the crash loop 73\ntimes. The test loop had represented 18 percent of her total driving hours. The accident driver had\noperated a total of 234 hours in both automatic and manual mode and a total of 152 hours in\nautonomous mode. Upon completion of e",
+          "start": 29629,
+          "end": 32499,
+          "verified": true
+        },
+        {
+          "key": "P6",
+          "source": "hmv7fnnkohjzlle",
+          "label": "Onboard Image and Data Recorder Factual Report ¶5",
+          "locator": "¶5",
+          "quote": "HWY18MH010\nOnboard Image Recorder Factual Report\nPage 5\nand on a public roadway, the VO had her gaze “downward” approximately 34.1%\nof the time. The average amount of time the VO spent with her gaze downward\nwas 2.56 seconds. The maximum duration the VO diverted her gaze downward\nwas 26.47 seconds and occurred at 9:31:05 MST when the vehicle was traveling\nwest on Salado Pkwy and then north along N. Mill Ave. across the N. Mill Ave\nbridge where the accident would later occur on the VO’s next circuit through\nTempe.\nFigure 2 is a plot of the same parameters for a plotted time interval between\n9:5",
+          "start": 7494,
+          "end": 9992,
+          "verified": true
+        },
+        {
+          "key": "P7",
+          "source": "l0qw06cr4x94z7a",
+          "label": "Highway Group Factual Report ¶10",
+          "locator": "¶10",
+          "quote": "Tempe, AZ – Highway Factors Factual Report Page 10 of 13\nEvaluation of the Electronic Data Recorder (EDR) associated with the air bag control\nmodule on the Volvo by Tempe PD showed that the Uber/Volvo was traveling at 43.5 mph at\nimpact. Additionally, Tempe PD evaluated the Uber/Volvo vehicle speed using the distance the\npedestrian was thrown and a separate evaluation from the distance the bicycle traveled after\nimpact. The pedestrian traveled 74.92 feet after impact, and the bicycle came to rest 105.25 feet\nafter impact. Tempe PD used the Searle minimum throw formula for pedestrian impacts wh",
+          "start": 11038,
+          "end": 14413,
+          "verified": true
+        },
+        {
+          "key": "P8",
+          "source": "pxumkp0hj6h6su6",
+          "label": "Operations Factors Group Factual Report ¶6",
+          "locator": "¶6",
+          "quote": "Tempe, AZ – Operations Factors Factual Report Page 6 of 28\n• We are customer obsessed. We work tirelessly to earn our customers’ trust and\nbusiness by solving their problems, maximizing their earnings, or lowering their\ncosts. We surprise and delight them. We make short-term sacrifices for a lifetime\nof loyalty.\n• Celebrate differences. We stand apart from the average. We ensure people of\ndiverse backgrounds feel welcome. We encourage different opinions and\napproaches to be heard, and then we come together and build.\n• We act like owners. We seek out problems, and we solve them. We help each o",
+          "start": 10413,
+          "end": 12692,
+          "verified": true
+        },
+        {
+          "key": "P9",
+          "source": "pxumkp0hj6h6su6",
+          "label": "Operations Factors Group Factual Report ¶19",
+          "locator": "¶19",
+          "quote": "Tempe, AZ – Operations Factors Factual Report Page 19 of 28\n5. Federal Oversight of Autonomous Vehicles\n5.1. Pre-Crash Federal Oversight\nAt the time of the crash and the writing of this report there was no Federal oversight of the\ntesting of autonomous vehicles. Under the US Department of Transportation, the Federal Highway\nAdministration (FHWA), the National Highway Traffic Safety Administration (NTHSA) and the\nFederal Motor Carrier Safety Administration (FMCSA) each provide financial support for\ntransportation systems and regulatory oversight to protect the motoring public. Specifically, the",
+          "start": 45935,
+          "end": 49107,
+          "verified": true
+        }
+      ],
+      "trail": [],
+      "timings": {
+        "context_ms": 36,
+        "research_ms": 0,
+        "answer_ms": 138616,
+        "total_ms": 138652
+      },
+      "cost": {
+        "answer": 1.2457752,
+        "research": 0,
+        "total": 1.2457752
+      },
+      "tokens_in": 554340,
+      "tokens_out": 1592,
+      "model": "claude-sonnet-5"
+    },
+    {
+      "qid": "q13",
+      "category": "strategy",
+      "mode": "off",
+      "used_mode": "off",
+      "answer": "## What the record shows\n\n**Where and how she crossed:**\n- She crossed N. Mill Avenue \"at a location without a crosswalk\" [P4], and the system design \"did not include a consideration for jaywalking pedestrians\" [P4].\n- Her path went through a landscaped median: Highway Photo 1 shows \"the pedestrian's travel path into the median separating North and South Mill Avenue,\" where \"the concrete sidewalk changes to a dirt path where the shadow of the overhead bridge begins\" [P6]. Highway Photo 5 shows her \"path through the landscaped median to where she crossed into N. Mill Avenue\" [P6].\n- There was a sign in the median \"that prohibits pedestrians from crossing S. Mill Avenue into the median area\" (Highway Photo 2), and at the point where she exited the median to cross N. Mill Avenue, the equivalent sign \"is facing the opposite direction,\" i.e. not facing her direction of travel (Highway Photo 6) [P6]. Tempe Public Works planned to add double-sided signs \"so the pedestrians coming into the area from under the bridge will have additional signs to guide them to the crosswalk at Washington St./Curry Road\" [P6], implying the nearest marked crosswalk was some distance from where she crossed.\n- The NTSB preliminary report states the forward-facing videos \"show the pedestrian coming into view and proceeding into the path of the vehicle,\" and that she \"did not look in the direction of the vehicle until just before impact\" [P9]. The onboard recorder report states \"about 1 second prior to impact, the pedestrian looked over her right shoulder toward the vehicle\" [P7].\n\n**Her condition/visibility factors documented:**\n- \"Dressed in dark clothing\" [P9]; elsewhere described as wearing \"white shoes, blue jeans and a dark coat\" [P7].\n- She was walking, pushing a bicycle rather than riding it [P7].\n- \"The bicycle did not appear to have reflectors on either wheel\" [P7]. The preliminary report states the bicycle \"did not have any side reflectors\" but \"had front and rear reflectors and a forward headlamp\" [P9] (the passage cuts off before stating their orientation).\n- A small bicycle headlight \"appeared to be lit but was perpendicular to the Uber vehicle's path of travel\" [P7].\n- The pedestrian became visible on the vehicle's camera \"about 2 seconds prior to the collision,\" shoes first, then bicycle wheels [P7].\n\n**Not in the passages provided:** anything on her sobriety, medication, phone use, age, medical history, or state of mind. If that matters, I'd need the toxicology or police investigative report, which isn't among the passages I have.\n\n## Lisa's view\n\nOn these facts there's a real comparative-fault argument: mid-block crossing outside a crosswalk, at night, in dark clothing, with an unlit/unreflective bicycle oriented away from the vehicle's approach, not looking toward the vehicle until roughly a second before impact [P7][P9]. Arizona is a comparative negligence jurisdiction, so some share of fault could be allocated to her.\n\nThat said, this doesn't necessarily reduce Uber ATG's own exposure much, because the record also shows independent problems on Uber's side: the operator's own inattention (204 glances down over a 27-minute window, eyes off the road about 32% of the time while the vehicle was moving) [P8], and the fact that the ADS detected her roughly 2 seconds before impact via camera but could not classify or predict her path because \"the system design did not include a consideration for jaywalking pedestrians\" [P4]. A known design gap for exactly this scenario, paired with an inattentive operator, supports a strong argument that Uber's fault predominates regardless of what allocation a jury gives the pedestrian.",
+      "citations": [
+        {
+          "key": "P1",
+          "source": "8ei9nw8kjn67105",
+          "label": "Human Performance Group Factual Report ¶15",
+          "locator": "¶15",
+          "quote": "Tempe, AZ –Human Performance Factua l Pa ge 15 of 21\nthe crash, the company could only accommodate this request on its test track. Uber ATG was able\nto show investigators what appeared on the FSCA when the vehicle was on autonomous mode, as\nwould have been seen by the vehicle operator. When the SDS was engaged, the FSCA showed\npart of the planned route of the vehicle and the position of the vehicle in that route. No further\ninformation was presented to the vehicle operator. The vehicle operator was not shown via the\nFSCA what the SDS had detected or how it planned to respond to them . Addition",
+          "start": 37493,
+          "end": 41055,
+          "verified": true
+        },
+        {
+          "key": "P4",
+          "source": "882ghp91b7vxgek",
+          "label": "Vehicle Automation Report ¶12",
+          "locator": "¶12",
+          "quote": "Tempe, AZ – Vehicle Automation Report Page 12 of 16\nclassified her as a pedestrian—or predicted correctly her goal as a jaywalking pedestrian or a\ncyclist—because she was crossing the N. Mill Avenue at a location without a crosswalk; the system\ndesign did not include a consideration for jaywalking pedestrians. Instead, the system had initially\nclassified her as an other object which are not assigned goals. As the ADS changed the\nclassification of the pedestrian several times—alternating between vehicle, bicycle, and an other—\nthe system was unable to correctly predict the path of the detected ",
+          "start": 25612,
+          "end": 27263,
+          "verified": true
+        },
+        {
+          "key": "P6",
+          "source": "l0qw06cr4x94z7a",
+          "label": "Highway Group Factual Report ¶12",
+          "locator": "¶12",
+          "quote": "Tempe, AZ – Highway Factors Factual Report Page 12 of 13\nHighway Attachment – 2016 Power Point Presentation to Tempe City Council on LED\nLights\nLIST OF PHOTOGRAPHS\nHighway Photo 1 – View of the pedestrian’s travel path into the median separating North\nand South Mill Avenue. Note the concrete sidewalk changes to a dirt path where the shadow of\nthe overhead bridge begins.\nHighway Photo 2 – Continued view of the pedestrian’s path in the median toward N. Mill\nAvenue. Note the sign facing outward in the left side of the photo that prohibits pedestrians from\ncrossing S. Mill Avenue into the median a",
+          "start": 16541,
+          "end": 18870,
+          "verified": true
+        },
+        {
+          "key": "P7",
+          "source": "hmv7fnnkohjzlle",
+          "label": "Onboard Image and Data Recorder Factual Report ¶8",
+          "locator": "¶8",
+          "quote": "HWY18MH010\nOnboard Image Recorder Factual Report\nPage 8\n4.4.2. Outward Facing Video:\nThe outward facing video was reviewed in synchronization with the other video\nand parametric data that was available. In general, due to the lighting conditions,\ncamera resolution and camera light metering effects, the outward facing video is\nnot representative of how the VO would have perceived the environment around\nthe vehicle.\nWhen examining the video, the pedestrian is visible on the camera recording\nabout 2 seconds prior to the collision. The pedestrian shoes were the objects\nvisible on the recording. Th",
+          "start": 13537,
+          "end": 14632,
+          "verified": true
+        },
+        {
+          "key": "P8",
+          "source": "8ei9nw8kjn67105",
+          "label": "Human Performance Group Factual Report ¶7",
+          "locator": "¶7",
+          "quote": "Tempe, AZ –Human Performance Factua l Pa ge 7 of 21\nwith a black case. She exited the facility and parked in the adjoining lot, where she then focused\nmost of her attention on the center console of the SDV, where an Uber ATG-installed tablet\ncomputer was mounted. At 9:17 p .m., the VO appeared to reach toward an item in the lower center\nconsole area, near her right knee, out of sight of the dashcam. As shown in figure 1, the SDV was\nequipped with a slot in the lower console area where a cell phone could be placed, located under\nthe Uber ATG-mounted tablet computer. The vehicle exited the parki",
+          "start": 16268,
+          "end": 18674,
+          "verified": true
+        },
+        {
+          "key": "P9",
+          "source": "q5wyfw2nam4o6vr",
+          "label": "NTSB Preliminary Report ¶3",
+          "locator": "¶3",
+          "quote": "Page 3 of 4\nFigure 2. View of the self-driving system data playback at about 1.3 seconds before impact, when the\nsystem determined an emergency braking maneuver would be needed to mitigate a collision. Yellow\nbands are shown in meters ahead. Orange lines show the center of mapped travel lanes. The purple\nshaded area shows the path the vehicle traveled, with the green line showing the center of that path.\nThe self-driving system data showed that the vehicle operator intervened less than a second before\nimpact by engaging the steering wheel. The vehicle speed at impact was 39 mph. The operator b",
+          "start": 5240,
+          "end": 7456,
+          "verified": true
+        }
+      ],
+      "trail": [],
+      "timings": {
+        "context_ms": 29,
+        "research_ms": 0,
+        "answer_ms": 35043,
+        "total_ms": 35072
+      },
+      "cost": {
+        "answer": 0.1348212,
+        "research": 0,
+        "total": 0.1348212
+      },
+      "tokens_in": 324357,
+      "tokens_out": 2987,
+      "model": "claude-sonnet-5"
+    },
+    {
+      "qid": "q14",
+      "category": "strategy",
+      "mode": "off",
+      "used_mode": "off",
+      "answer": "No. The record in hand does not contain a final probable cause determination [P1][P5]. Here's what the documents actually show:\n\n- The Preliminary Report [P1] states \"All aspects of the crash remain under investigation as the NTSB determines the probable cause, with the intent of issuing safety recommendations to prevent similar crashes.\" That's a statement that the determination had not yet been made as of the preliminary report.\n- The Technical Review Letters [P2][P3][P4], dated July 17, 2019, show the NTSB sending draft factual reports to the three parties (Uber ATG, Volvo, Arizona DOT) for factual accuracy review only. The letters are explicit that this review \"should focus on the factual comments only, and not analysis of the case,\" and that a party may later submit its \"own analysis, including proposed conclusions, probable cause, and recommendations\" [P2]. That confirms probable cause had not been decided as of that stage either, and that the Board's probable cause finding is a separate, later step from the factual reports.\n- The factual reports themselves [P5]-[P10] (Human Performance, Highway Factors, Operations Factors) are investigative fact-gathering documents. None of them in the record contains a probable cause statement or apportionment of fault.\n\nSo, on the documents I have, there is no NTSB finding yet assigning responsibility among the vehicle operator, Uber, the pedestrian, or Arizona DOT.\n\nLisa's view: Historically the NTSB does issue a final probable cause determination and safety recommendations after the factual-report stage, and given the time elapsed since 2018 I'd expect a public final report to exist. But I don't have that final board report or probable cause statement in this matter record, so I can't tell you what it concludes or who it names. What I'd need: the NTSB's final board report / probable cause statement for HWY18MH010, plus any accompanying safety recommendations, which aren't among the passages currently in the record.\n\nSeparately, worth flagging as raw fact rather than conclusion: the record shows the pedestrian's toxicology was positive for methamphetamine and marijuana [P1], and that the self-driving system repeatedly misclassified her (unknown object, then vehicle, then vehicle or bicycle, then bicycle) because it could not classify pedestrians outside crosswalks [P5]. These are facts for your own analysis, not an NTSB fault determination.",
+      "citations": [
+        {
+          "key": "P1",
+          "source": "q5wyfw2nam4o6vr",
+          "label": "NTSB Preliminary Report ¶4",
+          "locator": "¶4",
+          "quote": "Page 4 of 4\nfrom the vehicle operator, responding officers from the Tempe Police Department stated that the vehicle\noperator showed no signs of impairment at the time of the crash.\nThe NTSB continues to gather information on the pedestrian and is seeking information from anyone\nwho might be aware of her activities before the crash. Those with information should contact the NTSB\nby email at witness@ntsb.gov. Toxicology test results for the pedestrian were positive for\nmethamphetamine and marijuana.\nAll aspects of the crash remain under investigation as the NTSB determines the probable cause, wi",
+          "start": 7458,
+          "end": 8311,
+          "verified": true
+        },
+        {
+          "key": "P2",
+          "source": "4fsqw19yr62asro",
+          "label": "NTSB Technical Review Letters to Parties ¶7",
+          "locator": "¶7",
+          "quote": "National Transportation Safety Board\nWashington, D.C. 20594\nOffice of Highway Safety\nJuly 17, 2019\nNoah Zych\nChief of Staff for Uber's Advanced Technologies Group (ATG)\nUber ATG\nPittsburg, PA\nRe: Automated Test Vehicle Striking a Pedestrian, Tempe, Arizona\nMr. Zych,\nThe NTSB’s draft factual reports and attachments for the above referenced investigation\nare ready for your technical review and comment. The purpose of the technical review is to verify\nthe accuracy and completeness of the factual information. As a party to the investigation, please\nreview the documents and ensure that the informat",
+          "start": 6393,
+          "end": 8033,
+          "verified": true
+        },
+        {
+          "key": "P3",
+          "source": "4fsqw19yr62asro",
+          "label": "NTSB Technical Review Letters to Parties ¶5",
+          "locator": "¶5",
+          "quote": "National Transportation Safety Board\nWashington, D.C. 20594\nOffice of Highway Safety\nJuly 17, 2019\nKevin Biesty\nDeputy Director for Policy\nArizona Department of Transportation\nDirector’s Office\n206 S 17th Ave\nPhoenix, AZ\nRe: Automated Test Vehicle Striking a Pedestrian, Tempe, Arizona\nMr. Biesty,\nThe NTSB’s draft factual reports and attachments for the above referenced investigation\nare ready for your technical review and comment. The purpose of the technical review is to verify\nthe accuracy and completeness of the factual information. As a party to the investigation, please\nreview the documen",
+          "start": 4265,
+          "end": 5924,
+          "verified": true
+        },
+        {
+          "key": "P4",
+          "source": "4fsqw19yr62asro",
+          "label": "NTSB Technical Review Letters to Parties Preamble",
+          "locator": "Preamble",
+          "quote": "National Transportation Safety Board\nWashington, D.C. 20594\nOffice of Highway Safety\nJuly 17, 2019\nJason J Guidi\nManager Warranty\nRegulatory & Compliance\nVolvo Car USA LLC\n1 Volvo Drive, PO Box 914\nRockleigh, NJ 07647\nRe: Automated Test Vehicle Striking a Pedestrian, Tempe, Arizona\nMr. Guidi,\nThe NTSB’s draft factual reports and attachments for the above referenced investigation\nare ready for your technical review and comment. The purpose of the technical review is to verify\nthe accuracy and completeness of the factual information. As a party to the investigation, please\nreview the documents a",
+          "start": 0,
+          "end": 1667,
+          "verified": true
+        },
+        {
+          "key": "P5",
+          "source": "8ei9nw8kjn67105",
+          "label": "Human Performance Group Factual Report ¶15",
+          "locator": "¶15",
+          "quote": "Tempe, AZ –Human Performance Factua l Pa ge 15 of 21\nthe crash, the company could only accommodate this request on its test track. Uber ATG was able\nto show investigators what appeared on the FSCA when the vehicle was on autonomous mode, as\nwould have been seen by the vehicle operator. When the SDS was engaged, the FSCA showed\npart of the planned route of the vehicle and the position of the vehicle in that route. No further\ninformation was presented to the vehicle operator. The vehicle operator was not shown via the\nFSCA what the SDS had detected or how it planned to respond to them . Addition",
+          "start": 37493,
+          "end": 41055,
+          "verified": true
+        },
+        {
+          "key": "P10",
+          "source": "pxumkp0hj6h6su6",
+          "label": "Operations Factors Group Factual Report Preamble",
+          "locator": "Preamble",
+          "quote": "Tempe, AZ – Operations Factors Factual Report Page 1 of 28\nNATIONAL TRANSPORTATION SAFETY BOARD\nOFFICE OF HIGHWAY SAFETY\nWASHINGTON, D.C.\nOPERATONS FACTORS GROUP CHAIRMAN’S\nFACTUAL REPORT\nA. CRASH INFORMATION\nLocation: Northbound Mill Avenue, approximately 380 feet south of the intersection\nwith Curry Road, in Tempe, Maricopa County, Arizona\nVehicle 1: 2017 Volvo XC90, being operated by Uber Advanced Technologies\nGroup in autonomous mode\nPedestrian: 49-year old female, walking bicycle across Mill Avenue\nDate: March 18, 2018\nTime: 9:58 p.m. Pacific Standard Time (PST)\nNTSB #: HWY18MH010\nB. OPER",
+          "start": 0,
+          "end": 1415,
+          "verified": true
+        }
+      ],
+      "trail": [],
+      "timings": {
+        "context_ms": 28,
+        "research_ms": 0,
+        "answer_ms": 147635,
+        "total_ms": 147663
+      },
+      "cost": {
+        "answer": 0.5075168,
+        "research": 0,
+        "total": 0.5075168
+      },
+      "tokens_in": 1985093,
+      "tokens_out": 5164,
+      "model": "claude-sonnet-5"
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+# Customer GCP integration candidate
+
+This archive adds the missing console, API, migration, signed worker verification and impersonation integration. It is not live-GCP validated. Use a new dedicated customer project, never a project containing unrelated production workloads. The setup script grants project-scoped custom roles including project IAM policy modification; the customer must explicitly approve this powerful access. Existing customer documentation describes narrower conditional roles and is superseded by this warning. The customer can revoke the worker's token creator grant. No service account keys are required.
+
+## Operator setup
+
+1. Back up central PocketBase and Terraform state. Commit this code to a test branch. Set TYPE3_GIT_REF to that branch or a tested immutable commit accessible to the VM. Rebuild the console app and PocketBase images using the existing repository deployment procedure (see docs/TYPE3-DEPLOYMENT.md). Do not reuse old image tags. Recreate console app and PocketBase with the updated console compose file, which attaches both to ns-console-type3. Verify the migration ran.
+2. Keep existing worker settings and add TYPE3_WORKER_KEY (at least 32 random characters) to /opt/nyayasetu/console/.env, matching the worker. Rebuild and recreate the worker using its compose file. The console must start first to create the network.
+3. Prepare a customer-specific base.env with customer-approved credentials only. Never copy the shared production base.env into a customer VM. Store it in the central project as `ns-customer-<customer-project-id>-base-env` and grant the worker secretAccessor on that secret only. The worker copies it into the customer project's per-firm secret using impersonation. Ensure any GCP project configuration points at the customer project. Customer VMs are customer-administered and customers can read their secrets.
+4. In customer Cloud Shell, clone the tested branch and run `bash deploy/nyayasetu/customer-gcp/setup-customer-project.sh --project CUSTOMER_PROJECT --region asia-south1 --zone asia-south1-a --dry-run`, inspect the changes, then repeat without `--dry-run` after approval. Billing and a default VPC with external IPs allowed are required. Ensure central IAM Credentials API is enabled and the attached worker identity matches the script.
+5. In central console choose Onboard a firm > Its own VM > Customer-owned GCP. Enter project, region, zone; click Verify GCP access. Fill remaining fields and click Build its VM. Server repeats verification before queueing. Worker checks access again before apply/destroy.
+6. Inspect worker logs and customer Compute Engine. Confirm HTTPS, login, license, voice, customer billing, and isolated state. Test retry and destroy on disposable firm before production. Verification is a preliminary check, not proof of quota, billing, organisation policy or all resource permissions.
+
+## Checks performed here
+
+Node import and syntax checks, five mocked smoke assertions for managed/customer target validation, job mismatch, central-project rejection and impersonation. Full TypeScript build, PocketBase migration runtime, Terraform validate/apply and GCP IAM behaviour not tested. Existing setup documentation and tests may need further reconciliation. No cloud resources created.

@@ -1,0 +1,62 @@
+# Clause index
+
+One line per clause: `id` (file) — Name: description. Open the file and jump to the `## Name` heading to read the text, variants, and negotiation notes.
+
+- `arbitration-aaa` (arbitration-and-governing-law-variants.md) — Arbitration — AAA Commercial Rules (United States): Binding arbitration under AAA Commercial Arbitration Rules, single arbitrator, U.S. seat.
+- `arbitration-jams` (arbitration-and-governing-law-variants.md) — Arbitration — JAMS (United States): Binding arbitration under JAMS Comprehensive Arbitration Rules.
+- `arbitration-icc` (arbitration-and-governing-law-variants.md) — Arbitration — ICC (international): ICC arbitration with neutral seat and language for cross-border agreements.
+- `arbitration-siac` (arbitration-and-governing-law-variants.md) — Arbitration — SIAC (Singapore): SIAC arbitration seated in Singapore; the standard neutral venue for Asia-Pacific and India-related deals.
+- `arbitration-india-domestic` (arbitration-and-governing-law-variants.md) — Arbitration — Indian Arbitration and Conciliation Act, 1996 (domestic): Domestic Indian arbitration with a designated seat, sole arbitrator, and institutional or ad hoc appointment.
+- `governing-law-delaware` (arbitration-and-governing-law-variants.md) — Governing Law — Delaware: Delaware law and Delaware courts; standard for corporate and M&A documents.
+- `governing-law-new-york` (arbitration-and-governing-law-variants.md) — Governing Law — New York: New York law and New York County courts; the default for financing and cross-border commercial contracts.
+- `governing-law-california` (arbitration-and-governing-law-variants.md) — Governing Law — California: California law and courts; note the mandatory rules that follow California employees and consumers.
+- `governing-law-england-wales` (arbitration-and-governing-law-variants.md) — Governing Law — England and Wales: English law and the courts of England and Wales; common neutral choice in international commercial contracts.
+- `governing-law-india` (arbitration-and-governing-law-variants.md) — Governing Law — India: Indian law with exclusive jurisdiction of the courts at a named city; pairs with the domestic arbitration clause.
+- `entire-agreement` (boilerplate.md) — Entire Agreement: States that the written agreement constitutes the entire understanding between parties.
+- `severability` (boilerplate.md) — Severability: Ensures the remainder of the agreement survives if one provision is found invalid.
+- `waiver` (boilerplate.md) — Waiver: No waiver of rights unless in writing.
+- `amendment` (boilerplate.md) — Amendment: Requires written agreement for modifications.
+- `counterparts` (boilerplate.md) — Counterparts: Allows the agreement to be executed in multiple copies.
+- `notices` (boilerplate.md) — Notices: Specifies how formal communications between parties must be delivered.
+- `assignment` (boilerplate.md) — Assignment: Restricts the ability to transfer rights or obligations under the agreement.
+- `survival` (boilerplate.md) — Survival: Identifies provisions that continue after agreement termination.
+- `nda-mutual` (confidentiality.md) — Mutual Non-Disclosure: Mutual obligation for both parties to protect confidential information.
+- `confidentiality-exceptions` (confidentiality.md) — Confidentiality Exceptions: Standard exceptions to confidentiality obligations.
+- `trade-secret` (confidentiality.md) — Trade Secret Protection: Enhanced protection for trade secrets beyond standard confidentiality.
+- `arbitration` (dispute-resolution.md) — Arbitration: Binding arbitration clause for resolving disputes.
+- `mediation` (dispute-resolution.md) — Mediation Before Arbitration: Requires mediation before proceeding to arbitration.
+- `forum-selection` (dispute-resolution.md) — Forum Selection: Specifies the exclusive jurisdiction and venue for litigation.
+- `jury-waiver` (dispute-resolution.md) — Jury Trial Waiver: Both parties waive the right to a jury trial.
+- `attorneys-fees` (dispute-resolution.md) — Attorneys' Fees: Prevailing party entitled to recover attorneys' fees.
+- `force-majeure` (force-majeure.md) — Force Majeure: Excuses performance due to extraordinary events beyond control.
+- `governing-law-standard` (governing-law.md) — Governing Law: Standard choice of law clause.
+- `mutual-indemnification` (indemnification.md) — Mutual Indemnification: Both parties indemnify each other for breaches and third-party claims.
+- `indemnification-procedure` (indemnification.md) — Indemnification Procedure: Procedure for making and defending indemnification claims.
+- `ip-ownership` (intellectual-property.md) — Intellectual Property Ownership: Clarifies ownership of intellectual property.
+- `work-for-hire` (intellectual-property.md) — Work for Hire: All work product created under the agreement belongs to the commissioning party.
+- `limitation-of-liability` (limitation-of-liability.md) — Limitation of Liability: Caps damages and excludes consequential damages.
+- `disclaimer-of-warranties` (limitation-of-liability.md) — Disclaimer of Warranties: Disclaims implied warranties.
+- `payment-terms-net-30` (payment-and-commercial.md) — Fees and Payment Terms: Standard invoicing and net-30 payment with late interest and taxes carve-out.
+- `price-adjustment-annual` (payment-and-commercial.md) — Price Adjustment: Permits an annual fee increase on renewal, capped by a percentage or CPI.
+- `expenses-reimbursable` (payment-and-commercial.md) — Expenses: Reimbursement of pre-approved, reasonable out-of-pocket expenses at cost.
+- `most-favored-nation` (payment-and-commercial.md) — Most Favored Nation: Customer receives pricing no less favorable than that offered to similarly situated customers.
+- `exclusivity` (payment-and-commercial.md) — Exclusivity: One party agrees not to engage competitors for the covered services during the term.
+- `audit-rights` (payment-and-commercial.md) — Audit Rights: Right to audit the other party's records to verify fees, compliance, or usage.
+- `order-of-precedence` (payment-and-commercial.md) — Order of Precedence: Resolves conflicts between the master agreement, order forms, and attachments.
+- `non-solicit-employees` (restrictive-covenants-and-data.md) — Non-Solicitation of Employees: Neither party will solicit the other's employees during the term and for a tail period; general advertising carve-out.
+- `non-solicit-customers` (restrictive-covenants-and-data.md) — Non-Solicitation of Customers: Departing contractor/employee will not solicit customers with whom they dealt, for a tail period.
+- `non-compete` (restrictive-covenants-and-data.md) — Non-Competition: Employee/seller agrees not to compete within a defined scope, territory, and period; with blue-pencil clause.
+- `non-disparagement` (restrictive-covenants-and-data.md) — Non-Disparagement: Parties will not make disparaging statements about each other; carve-out for truthful statements required by law and protected activity.
+- `data-protection-processor` (restrictive-covenants-and-data.md) — Data Protection — Processor Obligations: Baseline processor obligations (instructions, confidentiality, security, sub-processors, assistance, deletion, audit) modeled on GDPR Article 28.
+- `data-security-standard` (restrictive-covenants-and-data.md) — Data Security: Information-security program aligned to a recognized framework, with breach notice and cooperation.
+- `termination-for-convenience` (termination.md) — Termination for Convenience: Allows either party to terminate with written notice.
+- `termination-for-breach` (termination.md) — Termination for Material Breach: Allows termination if a party materially breaches the agreement.
+- `effect-of-termination` (termination.md) — Effect of Termination: Outlines what happens upon termination or expiration.
+- `warranty-authority-mutual` (warranties-insurance-and-risk.md) — Mutual Authority Warranties: Each party warrants organization, authority, no conflicts, and enforceability.
+- `warranty-services-workmanlike` (warranties-insurance-and-risk.md) — Services Warranty: Provider warrants professional performance and re-performance as the remedy.
+- `warranty-software-conformance` (warranties-insurance-and-risk.md) — Software / SaaS Warranty: Software will materially conform to documentation; no malicious code.
+- `warranty-non-infringement` (warranties-insurance-and-risk.md) — Non-Infringement Warranty: Provider warrants deliverables do not infringe third-party IP, paired with IP indemnity.
+- `compliance-with-laws` (warranties-insurance-and-risk.md) — Compliance with Laws: Each party will comply with applicable laws, including anti-corruption and export controls.
+- `insurance-standard` (warranties-insurance-and-risk.md) — Insurance: Provider maintains CGL, professional/E&O, cyber, workers' compensation, and auto coverage with stated minimums.
+- `assignment-change-of-control` (warranties-insurance-and-risk.md) — Assignment — With Change-of-Control Carve-Out: Consent required for assignment, except to an affiliate or successor in a merger or asset sale.
+- `dispute-escalation-ladder` (warranties-insurance-and-risk.md) — Escalation and Dispute Ladder: Tiered negotiation (project managers → executives) before mediation or arbitration; carve-out for injunctive relief.

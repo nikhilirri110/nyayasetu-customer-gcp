@@ -1,0 +1,10 @@
+import { db } from '../src/pb.js';
+import { recomputeHealth } from '../src/matter.js';
+const pb = await db();
+const h = await pb.collection('matters').getFirstListItem<any>('number = "23-0412"');
+await pb.collection('matters').update(h.id, { target_date: '', phase: 'Retrospective study — deal closed June 13, 2023' });
+const m = await pb.collection('matters').getFirstListItem<any>('number = "24-1182"');
+const srcs = await pb.collection('sources').getFullList<any>({ filter: pb.filter('matter = {:m} && folder = "incoming"', { m: m.id }) });
+for (const s of srcs) console.log(s.title, s.kind, s.status);
+console.log(await recomputeHealth(m.id));
+process.exit(0);

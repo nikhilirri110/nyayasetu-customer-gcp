@@ -1,0 +1,150 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <uses-permission android:name="android.permission.INTERNET"/>
+    <uses-permission android:name="android.permission.USE_BIOMETRIC"/>
+    <!-- The document scanner and the camera, to add a page to a matter. -->
+    <uses-permission android:name="android.permission.CAMERA"/>
+    <uses-feature android:name="android.hardware.camera" android:required="false"/>
+    <!-- Recording a client call into new-matter intake, with the screen locked:
+         a foreground service of type microphone shows its notification while it runs. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO"/>
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE"/>
+    <!-- After Stop on a listened meeting, the last pieces are sent with the app
+         in the background: the same service stays up as dataSync, and a partial
+         wake lock keeps the phone from sleeping mid-upload or mid-recording. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC"/>
+    <uses-permission android:name="android.permission.WAKE_LOCK"/>
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+    <uses-feature android:name="android.hardware.microphone" android:required="false"/>
+    <!-- Talking with Lisa: communication mode and the speaker or earpiece route. -->
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS"/>
+    <!-- No backups: not to the cloud, not to a new phone (data_extraction_rules,
+         Android 12+), not through adb or the old backup agent (allowBackup and
+         fullBackupContent, Android 11 and earlier). The app holds a session and
+         client documents; a restored copy would be outside the firm's control.
+         tools:replace wins over the document scanner plugin's own backup rules. -->
+    <application
+        android:label="CouncilGPT"
+        android:name="${applicationName}"
+        android:icon="@mipmap/ic_launcher"
+        android:allowBackup="false"
+        android:fullBackupContent="false"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        tools:replace="android:allowBackup,android:fullBackupContent,android:dataExtractionRules">
+        <!-- singleTask (as receive_sharing_intent documents): a share, a link or a
+             tapped notice always reaches the one running activity through onNewIntent,
+             never a second copy of the app in the sending app's task (which would
+             start a second Flutter engine beside a call being recorded or a voice
+             session). -->
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:taskAffinity=""
+            android:theme="@style/LaunchTheme"
+            android:configChanges="orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|locale|layoutDirection|fontScale|screenLayout|density|uiMode"
+            android:hardwareAccelerated="true"
+            android:windowSoftInputMode="adjustResize">
+            <!-- Specifies an Android theme to apply to this Activity as soon as
+                 the Android process has started. This theme is visible to the user
+                 while the Flutter UI initializes. After that, this theme continues
+                 to determine the Window background behind the Flutter UI. -->
+            <meta-data
+              android:name="io.flutter.embedding.android.NormalTheme"
+              android:resource="@style/NormalTheme"
+              />
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+            <!-- "Share to CouncilGPT" from Mail, Outlook, Files or Photos: one file or
+                 several, of the types a matter takes (lib/os/file-types.ts). Mail apps
+                 often send .msg and .eml as octet-stream; the app checks each file's
+                 name, type and size before anything is sent. -->
+            <intent-filter>
+                <action android:name="android.intent.action.SEND"/>
+                <action android:name="android.intent.action.SEND_MULTIPLE"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <data android:mimeType="application/pdf"/>
+                <data android:mimeType="application/msword"/>
+                <data android:mimeType="application/vnd.openxmlformats-officedocument.wordprocessingml.document"/>
+                <data android:mimeType="application/rtf"/>
+                <data android:mimeType="text/rtf"/>
+                <data android:mimeType="application/vnd.oasis.opendocument.text"/>
+                <data android:mimeType="text/*"/>
+                <data android:mimeType="application/json"/>
+                <data android:mimeType="application/xml"/>
+                <data android:mimeType="message/rfc822"/>
+                <data android:mimeType="application/vnd.ms-outlook"/>
+                <data android:mimeType="application/vnd.ms-excel"/>
+                <data android:mimeType="application/vnd.ms-excel.sheet.macroEnabled.12"/>
+                <data android:mimeType="application/vnd.ms-excel.sheet.binary.macroEnabled.12"/>
+                <data android:mimeType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"/>
+                <data android:mimeType="application/vnd.oasis.opendocument.spreadsheet"/>
+                <data android:mimeType="application/vnd.openxmlformats-officedocument.presentationml.presentation"/>
+                <data android:mimeType="application/vnd.oasis.opendocument.presentation"/>
+                <data android:mimeType="image/*"/>
+                <data android:mimeType="application/octet-stream"/>
+            </intent-filter>
+            <!-- Links open in the app through the router (lib/core/links/deep_links.dart). -->
+            <meta-data android:name="flutter_deeplinking_enabled" android:value="true"/>
+            <!-- App links: https://<site>/m/... on both regional sites (the sites serve
+                 /.well-known/assetlinks.json). One prefix per place in the app, so
+                 /m/drive-picker, a web page the app shows itself, never opens it. -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+                <data android:scheme="https"/>
+                <data android:host="app.us.councilgpt.com"/>
+                <data android:host="app.in.councilgpt.com"/>
+                <data android:path="/m"/>
+                <data android:pathPrefix="/m/today"/>
+                <data android:pathPrefix="/m/matters"/>
+                <data android:pathPrefix="/m/approvals"/>
+                <data android:pathPrefix="/m/inbox"/>
+                <data android:pathPrefix="/m/calendar"/>
+                <data android:pathPrefix="/m/work"/>
+                <data android:pathPrefix="/m/library"/>
+                <data android:pathPrefix="/m/browser"/>
+                <data android:pathPrefix="/m/admin"/>
+                <data android:pathPrefix="/m/settings"/>
+                <data android:pathPrefix="/m/voice"/>
+                <data android:pathPrefix="/m/conversations"/>
+                <data android:pathPrefix="/m/recordings"/>
+                <data android:pathPrefix="/m/hearings"/>
+                <data android:pathPrefix="/m/causelist/confirm"/>
+                <data android:pathPrefix="/m/acks/"/>
+                <data android:pathPrefix="/m/invite/"/>
+            </intent-filter>
+            <!-- The app's own scheme: councilgptos://approvals/abc, councilgptos://drive-done. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+                <data android:scheme="councilgptos"/>
+            </intent-filter>
+        </activity>
+        <service
+            android:name=".RecordingService"
+            android:exported="false"
+            android:foregroundServiceType="microphone|dataSync"/>
+        <!-- Don't delete the meta-data below.
+             This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->
+        <meta-data
+            android:name="flutterEmbedding"
+            android:value="2" />
+    </application>
+    <!-- Required to query activities that can process text, see:
+         https://developer.android.com/training/package-visibility and
+         https://developer.android.com/reference/android/content/Intent#ACTION_PROCESS_TEXT.
+
+         In particular, this is used by the Flutter engine in io.flutter.plugin.text.ProcessTextPlugin. -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.PROCESS_TEXT"/>
+            <data android:mimeType="text/plain"/>
+        </intent>
+    </queries>
+</manifest>

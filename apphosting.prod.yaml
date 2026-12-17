@@ -1,0 +1,76 @@
+# Settings for Backend (on Cloud Run).
+# See https://firebase.google.com/docs/app-hosting/configure#cloud-run
+runConfig:
+  minInstances: 0
+  maxInstances: 2
+  # concurrency: 80
+  # cpu: 1
+  # memoryMiB: 512
+
+#Environment variables and secrets.
+env:
+  # Configure environment variables.
+  # See https://firebase.google.com/docs/app-hosting/configure#user-defined-environment
+  # - variable: MESSAGE
+  #   value: Hello world!
+  #   availability:
+  #     - BUILD
+  #     - RUNTIME
+
+  # Grant access to secrets in Cloud Secret Manager.
+  # See https://firebase.google.com/docs/app-hosting/configure#secret-parameters
+  # firebase apphosting:secrets:grantaccess YOUR_SECRET_NAME --backend YOUR_BACKEND_NAME --project YOUR_PROJECT_ID
+  # firebase apphosting:secrets:grantaccess GOOGLE_VERTEX_AI_WEB_CREDENTIALS --backend app --project lisa-councilgpt
+
+  # Lightweight app AI routes run on OpenAI (SOC2; no third-party gateways).
+  # See apphosting.yaml. Claude assistant agent runs in agent-worker.
+  - variable: AI_MODEL
+    value: gpt-5.6-luna
+  - variable: OPENAI_API_KEY
+    secret: OPENAI_API_KEY
+    availability: [RUNTIME]
+  # Gemini kept ONLY for audio transcription (intake/transcribe).
+  - variable: GEMINI_API_KEY
+    secret: GEMINI_API_KEY
+    availability: [RUNTIME]
+  # Connectors (Settings > Connectors). See apphosting.yaml for what each value is
+  # and how to create the secrets. The OAuth client must also list this origin's
+  # callback — https://lisa.councilgpt.com/api/connectors/google/callback — in its
+  # Authorized redirect URIs, or consent fails with redirect_uri_mismatch.
+  - variable: GOOGLE_CONNECTOR_CLIENT_ID
+    value: 978967972010-2gn314jq9a2igvbcschblev4kp87aeta.apps.googleusercontent.com
+    availability: [RUNTIME]
+  - variable: GOOGLE_CONNECTOR_CLIENT_SECRET
+    secret: GOOGLE_CONNECTOR_CLIENT_SECRET
+    availability: [RUNTIME]
+  - variable: CONNECTOR_STATE_SECRET
+    secret: CONNECTOR_STATE_SECRET
+    availability: [RUNTIME]
+  - variable: MICROSOFT_CONNECTOR_CLIENT_ID
+    value: 312ee789-c1bc-48c2-95a6-050121023410
+    availability: [RUNTIME]
+  - variable: MICROSOFT_CONNECTOR_CLIENT_SECRET
+    secret: MICROSOFT_CONNECTOR_CLIENT_SECRET
+    availability: [RUNTIME]
+  # "common" accepts BOTH personal Microsoft accounts and work/school (Azure AD)
+  # accounts. Pinning a tenant GUID here restricts sign-in to that single org and
+  # rejects personal accounts with AADSTS50020 at token refresh.
+  - variable: MICROSOFT_CONNECTOR_TENANT
+    value: common
+    availability: [RUNTIME]
+
+  - variable: NEXT_PUBLIC_POCKETBASE_URL
+    value: https://us.councilgpt.com
+    availability: [BUILD, RUNTIME]
+  # This backend's custom domain. NOT app.councilgpt.com — that host serves a
+  # different product. Getting this wrong silently points the connector OAuth
+  # callback at the wrong app.
+  - variable: NEXT_PUBLIC_APP_URL
+    value: https://lisa.councilgpt.com
+    availability: [BUILD, RUNTIME]
+  - variable: WORKFLOW_WEBHOOK
+    value: https://n8n.councilgpt.com
+  - variable: WORKFLOW_HOST
+    value: https://n8n.councilgpt.com/webhook
+  - variable: NODE_ENV
+    value: production

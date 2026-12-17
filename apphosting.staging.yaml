@@ -1,0 +1,93 @@
+# Settings for Backend (on Cloud Run).
+# See https://firebase.google.com/docs/app-hosting/configure#cloud-run
+runConfig:
+  minInstances: 0
+  maxInstances: 1
+  # concurrency: 80
+  # cpu: 1
+  # memoryMiB: 512
+
+#Environment variables and secrets.
+env:
+  # Configure environment variables.
+  # See https://firebase.google.com/docs/app-hosting/configure#user-defined-environment
+  # - variable: MESSAGE
+  #   value: Hello world!
+  #   availability:
+  #     - BUILD
+  #     - RUNTIME
+
+  # Grant access to secrets in Cloud Secret Manager.
+  # See https://firebase.google.com/docs/app-hosting/configure#secret-parameters
+  # firebase apphosting:secrets:grantaccess YOUR_SECRET_NAME --backend YOUR_BACKEND_NAME --project YOUR_PROJECT_ID
+  # firebase apphosting:secrets:grantaccess GOOGLE_VERTEX_AI_WEB_CREDENTIALS --backend app --project lisa-councilgpt
+
+  # Lightweight app AI routes run on OpenAI (SOC2; no third-party gateways).
+  # See apphosting.yaml. Claude assistant agent runs in agent-worker.
+  - variable: AI_MODEL
+    value: gpt-5.6-luna
+  - variable: OPENAI_API_KEY
+    secret: OPENAI_API_KEY
+    availability: [RUNTIME]
+  # Gemini kept ONLY for audio transcription (intake/transcribe).
+  - variable: GEMINI_API_KEY
+    secret: GEMINI_API_KEY
+    availability: [RUNTIME]
+  # Connectors (Settings > Connectors). See apphosting.yaml for what each value is
+  # and how to create the secrets. The OAuth client must also list THIS origin's
+  # callback — https://staging.app.councilgpt.com/api/connectors/google/callback —
+  # in its Authorized redirect URIs, or consent fails with redirect_uri_mismatch.
+  - variable: GOOGLE_CONNECTOR_CLIENT_ID
+    value: 978967972010-2gn314jq9a2igvbcschblev4kp87aeta.apps.googleusercontent.com
+    availability: [RUNTIME]
+  - variable: GOOGLE_CONNECTOR_CLIENT_SECRET
+    secret: GOOGLE_CONNECTOR_CLIENT_SECRET
+    availability: [RUNTIME]
+  - variable: CONNECTOR_STATE_SECRET
+    secret: CONNECTOR_STATE_SECRET
+    availability: [RUNTIME]
+  - variable: MICROSOFT_CONNECTOR_CLIENT_ID
+    value: 312ee789-c1bc-48c2-95a6-050121023410
+    availability: [RUNTIME]
+  - variable: MICROSOFT_CONNECTOR_CLIENT_SECRET
+    secret: MICROSOFT_CONNECTOR_CLIENT_SECRET
+    availability: [RUNTIME]
+  # "common" accepts BOTH personal Microsoft accounts and work/school (Azure AD)
+  # accounts. Pinning a tenant GUID here restricts sign-in to that single org and
+  # rejects personal accounts with AADSTS50020 at token refresh.
+  - variable: MICROSOFT_CONNECTOR_TENANT
+    value: common
+    availability: [RUNTIME]
+
+  - variable: NEXT_PUBLIC_POCKETBASE_URL
+    value: https://staging.us.councilgpt.com
+    availability: [BUILD, RUNTIME]
+  - variable: NEXT_PUBLIC_APP_URL
+    value: https://staging.app.councilgpt.com
+    availability: [BUILD, RUNTIME]
+  # ---- Microsoft connectors (staging only) ----
+  # Requires these Secret Manager secrets to exist and be granted to the
+  # staging App Hosting backend before deploy:
+  # CONNECTOR_STATE_SECRET, MICROSOFT_CONNECTOR_CLIENT_ID,
+  # MICROSOFT_CONNECTOR_CLIENT_SECRET, POCKETBASE_ADMIN_TOKEN.
+  - variable: CONNECTOR_STATE_SECRET
+    secret: CONNECTOR_STATE_SECRET
+    availability: [RUNTIME]
+  - variable: MICROSOFT_CONNECTOR_CLIENT_ID
+    secret: MICROSOFT_CONNECTOR_CLIENT_ID
+    availability: [RUNTIME]
+  - variable: MICROSOFT_CONNECTOR_CLIENT_SECRET
+    secret: MICROSOFT_CONNECTOR_CLIENT_SECRET
+    availability: [RUNTIME]
+  - variable: MICROSOFT_CONNECTOR_TENANT
+    value: common
+    availability: [RUNTIME]
+  - variable: POCKETBASE_ADMIN_TOKEN
+    secret: POCKETBASE_ADMIN_TOKEN
+    availability: [RUNTIME]
+  - variable: WORKFLOW_WEBHOOK
+    value: https://n8n.councilgpt.com
+  - variable: WORKFLOW_HOST
+    value: https://n8n.councilgpt.com/webhook
+  - variable: NODE_ENV
+    value: production

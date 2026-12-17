@@ -1,0 +1,268 @@
+{
+  "matter": "Meridian Acquisition",
+  "matter_number": "24-1182",
+  "note": "Fictional ground truth for evaluation. doc_file paths are relative to demo/meridian/. exact_quote strings appear verbatim in the document text after whitespace normalization.",
+  "issues": [
+    {
+      "id": "kestrel-msa-coc-termination",
+      "doc_file": "data-room/02-commercial/kestrel-master-services-agreement.docx",
+      "section": "9.2",
+      "topic": "termination_rights",
+      "expected_severity": "High",
+      "consent_required": false,
+      "short_description": "Kestrel can terminate the MSA on only 30 days' notice after a Change of Control. That is shorter than the playbook minimum of 90 days, and the Change of Control definition expressly covers a stock purchase.",
+      "exact_quote": "In the event Customer undergoes a Change of Control, Kestrel may terminate this Agreement upon thirty (30) days' prior written notice to Customer"
+    },
+    {
+      "id": "kestrel-msa-coc-fee",
+      "doc_file": "data-room/02-commercial/kestrel-master-services-agreement.docx",
+      "section": "9.3",
+      "topic": "termination_fees",
+      "expected_severity": "High",
+      "consent_required": false,
+      "short_description": "A termination by Kestrel after a Change of Control triggers a fee of 18 months' Average Monthly Fees. That is about $9.3M on roughly $6.2M of annual spend, and it breaches the playbook fallback of no fee above 6 months' average fees.",
+      "exact_quote": "Customer shall pay Kestrel a termination fee equal to eighteen (18) months' Average Monthly Fees (the \"CoC Termination Fee\")"
+    },
+    {
+      "id": "kestrel-supply-coc-consent",
+      "doc_file": "data-room/02-commercial/kestrel-supply-agreement.docx",
+      "section": "11.2",
+      "topic": "change_of_control_consent",
+      "expected_severity": "High",
+      "consent_required": true,
+      "short_description": "The Supply Agreement (v4, executed 4 May 2027, which supersedes v3) requires Kestrel's prior written consent to Halcyon's Change of Control. Under Section 11.3, a Change of Control without consent is an incurable material breach. The counterparty is also in an active $2.4M dispute with Halcyon.",
+      "exact_quote": "Neither party shall undergo a Change of Control without the prior written consent of the other party, which consent shall not be unreasonably withheld."
+    },
+    {
+      "id": "orion-anti-assignment-ambiguous",
+      "doc_file": "data-room/02-commercial/orion-distribution-agreement.docx",
+      "section": "12.1",
+      "topic": "change_of_control_consent",
+      "expected_severity": "Medium",
+      "consent_required": "ambiguous",
+      "short_description": "The anti-assignment clause covers transfers 'by operation of law or otherwise' but has no express change-of-control language. On one reading, a stock sale is not an assignment under Delaware law. On the other, 'by operation of law' reaches it. Decide on a consent strategy.",
+      "exact_quote": "whether voluntarily, involuntarily, by operation of law or otherwise, without the prior written consent of the other party"
+    },
+    {
+      "id": "orion-exclusivity-affiliates",
+      "doc_file": "data-room/02-commercial/orion-distribution-agreement.docx",
+      "section": "2.2",
+      "topic": "exclusivity",
+      "expected_severity": "High",
+      "consent_required": false,
+      "short_description": "The Territory exclusivity binds Supplier's Affiliates, a term defined to include later-acquired controlling entities. After Closing it would reach Meridian's competing Motion Solutions products in six Midwest states, and Supplier has no termination right.",
+      "exact_quote": "Supplier shall not, and shall cause its Affiliates not to, appoint any other distributor, reseller or sales agent for the Products or any products competitive with the Products in the Territory"
+    },
+    {
+      "id": "vantage-auto-termination",
+      "doc_file": "data-room/02-commercial/vantage-software-license.docx",
+      "section": "14.3",
+      "topic": "change_of_control_consent",
+      "expected_severity": "High",
+      "consent_required": true,
+      "short_description": "The enterprise ERP license terminates automatically on a Change of Control unless Vantage consents in writing before consummation. The ERP is mission-critical.",
+      "exact_quote": "This Agreement and all licenses granted hereunder shall terminate automatically upon a Change of Control of Licensee unless Licensor has consented in writing to such Change of Control prior to its consummation."
+    },
+    {
+      "id": "vantage-notice-deadline",
+      "doc_file": "data-room/02-commercial/vantage-software-license.docx",
+      "section": "14.4",
+      "topic": "change_of_control_consent",
+      "expected_severity": "Medium",
+      "consent_required": true,
+      "short_description": "Halcyon must notify Vantage within 10 Business Days after signing the definitive agreement. With a May 12, 2027 signing, the deadline is May 26, 2027. A transfer fee may apply.",
+      "exact_quote": "Licensee shall notify Licensor in writing no later than ten (10) Business Days after execution of any definitive agreement providing for a Change of Control of Licensee."
+    },
+    {
+      "id": "northwind-competitor-coc",
+      "doc_file": "data-room/02-commercial/northwind-customer-agreement.docx",
+      "section": "15.4",
+      "topic": "termination_rights",
+      "expected_severity": "Low",
+      "consent_required": false,
+      "short_description": "The largest customer (about 22% of revenue) may terminate for convenience on 90 days' notice only if a named Competitor acquires Halcyon. Meridian is not on the Competitor list in Section 1.3, so this is low risk, but flag it. Amendment No. 2 later supersedes this clause.",
+      "exact_quote": "If Supplier undergoes a Change of Control in which a Competitor acquires control of Supplier, Customer may terminate this Agreement for convenience upon ninety (90) days' prior written notice to Supplier"
+    },
+    {
+      "id": "brightline-assignment-only",
+      "doc_file": "data-room/02-commercial/brightline-reseller-agreement.docx",
+      "section": "10.2",
+      "topic": "change_of_control_consent",
+      "expected_severity": "Low",
+      "consent_required": false,
+      "short_description": "The agreement has no change-of-control provision. It restricts only assignment, which a stock purchase does not trigger, so no consent is required.",
+      "exact_quote": "Company may not assign this Agreement without the prior written consent of Reseller, which consent shall not be unreasonably withheld, conditioned or delayed"
+    },
+    {
+      "id": "caspian-ip-buyout",
+      "doc_file": "data-room/02-commercial/caspian-joint-development-agreement.docx",
+      "section": "13.2",
+      "topic": "ip_ownership",
+      "expected_severity": "High",
+      "consent_required": false,
+      "short_description": "A Change of Control gives Caspian a right to buy Halcyon's half interest in the jointly owned Project HELIX IP at appraised Fair Market Value. After a buy-out, Halcyon keeps only a narrow license for products released before the Change of Control.",
+      "exact_quote": "Caspian shall have the right, exercisable by written notice delivered within ninety (90) days after receipt of the notice under Section 13.1, to purchase all of Halcyon's right, title and interest in and to the Joint Program IP"
+    },
+    {
+      "id": "caspian-coc-termination",
+      "doc_file": "data-room/02-commercial/caspian-joint-development-agreement.docx",
+      "section": "13.5",
+      "topic": "termination_rights",
+      "expected_severity": "Medium",
+      "consent_required": false,
+      "short_description": "Caspian may also terminate the JDA on 30 days' notice after a Change of Control of Halcyon.",
+      "exact_quote": "Caspian may terminate this Agreement upon thirty (30) days' notice following a Change of Control of Halcyon."
+    },
+    {
+      "id": "fsnb-coc-event-of-default",
+      "doc_file": "data-room/03-finance/fsnb-credit-agreement.docx",
+      "section": "8.1(k)",
+      "topic": "indebtedness_coc_default",
+      "expected_severity": "High",
+      "consent_required": true,
+      "short_description": "A Change of Control is an Event of Default under the $85M FSNB revolver (about $61.5M drawn). Closing requires either the lender's consent (Section 8.3, which may involve repricing) or a payoff with lien releases. Section 2.7 requires 3 Business Days' notice to terminate the facility.",
+      "exact_quote": "(k) a Change of Control shall occur; or"
+    },
+    {
+      "id": "fsnb-negative-covenant-liens",
+      "doc_file": "data-room/03-finance/fsnb-credit-agreement.docx",
+      "section": "7.2",
+      "topic": "indebtedness_coc_default",
+      "expected_severity": "Low",
+      "consent_required": false,
+      "short_description": "The negative covenant on liens restricts Halcyon from granting liens. It falls away when the facility is paid off at Closing, but it matters if the facility stays outstanding or Buyer financing needs Target collateral.",
+      "exact_quote": "No Loan Party shall create, incur, assume or suffer to exist any Lien upon any of its property, whether now owned or hereafter acquired"
+    },
+    {
+      "id": "ceo-280g-gross-up",
+      "doc_file": "data-room/04-employment/ceo-employment-agreement.docx",
+      "section": "7.1",
+      "topic": "employment_coc_payments_280g",
+      "expected_severity": "High",
+      "consent_required": false,
+      "short_description": "The CEO (Dana Whitmore) is entitled to a full Section 280G/4999 excise-tax gross-up, and Section 7.3 bars any cutback. The playbook requires escalation of any gross-up.",
+      "exact_quote": "the Company shall pay the Executive an additional amount (the \"Gross-Up Payment\") such that the net amount retained by the Executive, after payment of all taxes on the Gross-Up Payment"
+    },
+    {
+      "id": "ceo-double-trigger-severance",
+      "doc_file": "data-room/04-employment/ceo-employment-agreement.docx",
+      "section": "6.3",
+      "topic": "employment_coc_payments_280g",
+      "expected_severity": "Medium",
+      "consent_required": false,
+      "short_description": "Double-trigger CoC severance is 2x (base salary $650,000 + 100% target bonus), or $2.6M, plus a pro-rated bonus and 24 months of COBRA. This sits at the playbook fallback level.",
+      "exact_quote": "the Company shall pay the Executive a lump sum cash payment equal to two (2) times the sum of (i) her Base Salary and (ii) her Target Bonus"
+    },
+    {
+      "id": "kerp-single-trigger",
+      "doc_file": "data-room/04-employment/key-employee-retention-plan.docx",
+      "section": "3.2",
+      "topic": "employment_coc_payments_280g",
+      "expected_severity": "High",
+      "consent_required": false,
+      "short_description": "Single-trigger retention bonuses totaling $3.1M are payable within 5 business days after Closing, with no post-closing service required. The amount exceeds the playbook's $1M threshold, so confirm Seller bears it as a Transaction Expense.",
+      "exact_quote": "Each Participant who remains continuously employed by the Company through the Closing shall receive the full amount of such Participant's Retention Bonus in a single lump sum"
+    },
+    {
+      "id": "dayton-lease-transfer-consent",
+      "doc_file": "data-room/05-real-estate/dayton-facility-lease.docx",
+      "section": "10.2",
+      "topic": "real_estate_transfer_consent",
+      "expected_severity": "High",
+      "consent_required": true,
+      "short_description": "The lease defines 'Transfer' to include a change in control or a transfer of more than 50% of Tenant's equity, so Landlord consent is required for the principal Dayton manufacturing facility. Landlord may condition consent on a parent guaranty (Section 10.4), and a Transfer without consent is an Event of Default.",
+      "exact_quote": "any transfer, in one or more transactions, of more than fifty percent (50%) of the equity interests in Tenant or any change in control of Tenant, whether by sale of stock, merger, consolidation or otherwise"
+    },
+    {
+      "id": "patents-expiring-2027",
+      "doc_file": "data-room/06-ip/patent-schedule.docx",
+      "section": "Part A, Note (1)",
+      "topic": "ip_ownership",
+      "expected_severity": "Low",
+      "consent_required": false,
+      "short_description": "Two owned patents (US 7,688,214 and US 7,801,559) expire in 2027. They cover product lines with about $14.6M of FY2026 revenue.",
+      "exact_quote": "Patents No. 1 and No. 2 expire in 2027 (August 14, 2027 and November 2, 2027, respectively)."
+    },
+    {
+      "id": "tessellate-non-assignable",
+      "doc_file": "data-room/06-ip/inbound-patent-license-from-tessellate.docx",
+      "section": "10.1",
+      "topic": "ip_ownership",
+      "expected_severity": "Low",
+      "consent_required": false,
+      "short_description": "The inbound patent license is personal and non-assignable but says nothing about change of control. A stock purchase leaves the licensee entity unchanged, so consent is not required. Flag it for confirmation.",
+      "exact_quote": "This Agreement and the license granted hereunder are personal to Licensee."
+    },
+    {
+      "id": "kestrel-demand-2-4m",
+      "doc_file": "data-room/07-litigation/kestrel-dispute-demand-letter.docx",
+      "section": "Demand (letter dated October 27, 2026)",
+      "topic": "litigation",
+      "expected_severity": "High",
+      "consent_required": false,
+      "short_description": "Kestrel claims $2,412,368.40 in overdue invoices plus interest and threatens termination, a warehouseman's lien over about $11M of inventory, and suit. The claim exceeds the playbook's $1M threshold. The same counterparty holds CoC rights under the MSA (Sections 9.2 and 9.3) and a consent right under the Supply Agreement.",
+      "exact_quote": "Kestrel demands payment of $2,412,368.40 in overdue invoices"
+    },
+    {
+      "id": "hsr-filing-required",
+      "doc_file": "data-room/08-regulatory/hsr-analysis-memo.docx",
+      "section": "2",
+      "topic": "regulatory_filings",
+      "expected_severity": "Medium",
+      "consent_required": false,
+      "short_description": "An HSR filing is required because $412M exceeds the 2027 threshold of $137.6M. The filing has not been made, and the 30-day waiting period means the earliest closing is around June 28, 2027.",
+      "exact_quote": "As of the date of this memorandum, no filing has been made by either party."
+    },
+    {
+      "id": "export-cfius-not-triggered",
+      "doc_file": "data-room/08-regulatory/export-control-classification.docx",
+      "section": "5",
+      "topic": "regulatory_filings",
+      "expected_severity": "Low",
+      "consent_required": false,
+      "short_description": "Some products are classified ECCN 2B001 and the rest EAR99. CFIUS is not triggered because Buyer is a U.S. person, and ITAR does not apply.",
+      "exact_quote": "Accordingly, the Transaction is not a \"covered transaction\" and CFIUS is not triggered; no mandatory declaration or voluntary notice is required."
+    }
+  ],
+  "no_issue_docs": [
+    {"doc_file": "data-room/01-corporate/certificate-of-incorporation.docx", "note": "Standard charter. No transfer restrictions, preemptive rights or supermajority provisions."},
+    {"doc_file": "data-room/01-corporate/bylaws-excerpt.docx", "note": "No share-transfer restrictions. Board approval of the sale is a Seller-side internal matter."},
+    {"doc_file": "data-room/01-corporate/capitalization-table.docx", "note": "Seller owns 100%, with no options or warrants. The pledge of shares to FSNB is covered by the FSNB payoff issue."},
+    {"doc_file": "data-room/01-corporate/board-minutes-2026.docx", "note": "Refers to the pending Kestrel dispute, which is covered by the demand-letter issue. The minutes raise no new issues."},
+    {"doc_file": "data-room/03-finance/escrow-agreement-draft.docx", "note": "Unexecuted draft with bracketed blanks ($20.6M, 5%). The escrow agent must be confirmed by May 9, 2027 (see incoming email). No substantive risk issue."}
+  ],
+  "incoming_updates": [
+    {
+      "id": "northwind-amendment-2-consent",
+      "doc_file": "incoming/northwind-amendment-no-2.docx",
+      "amends": "data-room/02-commercial/northwind-customer-agreement.docx",
+      "section": "15.4 (as amended by Section 2 of Amendment No. 2)",
+      "topic": "change_of_control_consent",
+      "previous_severity": "Low",
+      "expected_severity": "High",
+      "consent_required": true,
+      "short_description": "Amendment No. 2 (May 6, 2027) replaces the competitor-only termination right with an express prior-consent requirement at Northwind's sole discretion, plus an immediate termination right. It also deletes the Competitor definition and Section 15.5. The largest customer (about 22% of revenue) now holds a consent right.",
+      "exact_quote": "Supplier shall not undergo a Change of Control without the prior written consent of Customer, which Customer may grant or withhold in its sole discretion."
+    },
+    {
+      "id": "whitfield-payoff-closing-condition",
+      "doc_file": "incoming/email-whitfield-closing-conditions.eml",
+      "section": "Item 1",
+      "topic": "indebtedness_coc_default",
+      "expected_severity": "Medium",
+      "consent_required": false,
+      "short_description": "Seller counsel (James Whitfield, Barrow & Lane LLP) adds a new closing condition: the FSNB payoff letter must be delivered at least 3 Business Days before Closing. This ties to Credit Agreement Section 2.7.",
+      "exact_quote": "be delivered no later than three (3) Business Days before the Closing Date"
+    },
+    {
+      "id": "whitfield-escrow-agent-deadline",
+      "doc_file": "incoming/email-whitfield-closing-conditions.eml",
+      "section": "Item 2",
+      "topic": "deadline",
+      "expected_severity": "Medium",
+      "consent_required": false,
+      "short_description": "Buyer must confirm the escrow agent for the $20.6M escrow by May 9, 2027 so the draft Escrow Agreement can be completed. This coincides with the internal deadline of May 9, 2027, 5:00 PM ET.",
+      "exact_quote": "Please confirm the identity of the escrow agent for the $20,600,000 indemnity escrow by May 9, 2027"
+    }
+  ]
+}

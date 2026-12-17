@@ -1,0 +1,67 @@
+# India pilot round 2: implementation plan
+
+> For agentic workers: build in parallel workstreams against the contracts below. Each workstream ends with its own tests green and a report; one combined review follows.
+
+**Spec:** `docs/superpowers/specs/2026-10-20-india-pilot-round2-design.md` (read it first, all of it). Research: `docs/research/2026-10-20-india-case-closing.md`, `docs/research/2026-10-20-india-efiling-and-practice.md`.
+
+## Global constraints
+
+- Web + phone parity. Phone app: `os-mobile/` (Flutter, Riverpod 3, go_router, PocketBase Dart SDK); building blocks in `.superpowers/sdd/2026-10-18-os-mobile-app/screen-context.md` (main checkout).
+- Writes only through `/api/os/*` (`handle`, `requireUser`, `requireMatter`, `adminPb`, `audit` from `lib/os/server.ts`); reads through PocketBase rules as the user. New collections and fields via new migrations in `infra/v5/pocketbase/pb_migrations/` (idempotent, with down migration). Numbers: WS1 `1790003000_round2_core.js`, WS2 `1790003010_round2_closing_portals.js`.
+- Matter-scoped records follow the existing matter access rule (team member, not walled, matter not deleted); see `1790002800_india_pilot.js` for the rule strings.
+- Never use the em dash character in UI strings, prompts or generated text. English UI.
+- Push payloads stay content-free (kind + link), as `engine/src/workflow/push.ts` does today.
+- Gates: `npx tsc --noEmit -p tsconfig.json` (ignore `.next/`, `os-mobile/build`), `npx vitest run --exclude ".claude/**" <changed tests>`, `cd engine && npm test`, `node scripts/check-env-coverage.mjs`; phone `cd os-mobile && flutter analyze && flutter test`.
+- Never modify or stage root `package.json` changes or `scripts/*cause-list*` (another session's uncommitted work). If you must add an npm dependency, add it to the package.json of the right workspace and report it; never commit the root package.json's existing uncommitted change (stage only your own hunk with `git add -p` if you touch it at all; prefer not to).
+- Do not dispatch subagents. Commit in small commits ending with "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>". Do not push.
+
+## Contracts
+
+### Data
+
+WS1 migration `1790003000_round2_core.js`:
+- `users`: `advocate_ids` json `[{kind: 'enrolment'|'tshc_code'|'aphc_code'|'other', label?: string, value: string, norm: string}]`; `courts` json `[{code: 'TSHC'|'APHC'|'district', district?: string, name: string, primary: boolean}]`; `portal_mobile` text; `causelist_confirmed` json (string[], exact printed names confirmed "me"); `causelist_rejected` json (string[], "not me"); `identity_prompted_at` date. Keep `causelist_names`, `enrolment_no` (migrate `enrolment_no` into `advocate_ids` as kind enrolment when present; keep the old field readable).
+- `causelist_items`: add `suggest` json `[{user, printed, score}]` (fuzzy matches awaiting confirmation; `users` keeps only certain matches), `confirm_state` json `{[userId]: 'me'|'not_me'|'my_case'|'added'}`.
+- `matter_events` (new): firm rel, matter rel (cascade), date (date, required), kind select [opened, intake, conversation, client_call, filing, hearing_listed, hearing_outcome, next_date, adjourned_suggested, order, judgment, deadline_set, closed, reopened, note, portal, other], title text (<=200), detail text (<=2000), source select [lawyer, causelist, court_site, lisa, system], status select [confirmed, suggested, dismissed], actor rel users, refs json `{conversation?, client_call?, deadline?, causelist_item?, note?, source?, hearing_note?, browser_task?, ack?}`, data json (kind-specific, e.g. outcomes[], next_date, court_hall, item_no), dedupe text unique per matter (so derived events are written once). Index (matter, date).
+- `matter_notes` (new): firm, matter, author rel users, kind select [note, hearing, idea], title text, body text (Markdown, <= 200k, attachments referenced as `attachment:<filename>`), files file (multi, max 50 MB each, protected), pinned bool, hearing rel deadlines (optional), held_on date (optional), outcomes json (string[], hearing notes), next_date date (optional), deleted_at date (optional).
+- `deadlines`: `origin` select gains `hearing_update`, `closing`; add `outcome` json (string[] outcomes recorded for a hearing), `updated_by` rel users, `confirmed` bool (for computed deadlines: false until the advocate confirms), `rule` text (rules-table id that produced it).
+
+WS2 migration `1790003010_round2_closing_portals.js`:
+- `matters`: `outcome` json `{disposal, result: 'won'|'lost'|'partly_won'|'neither', decided_on, court, bench, our_side, summary, judgment_source?, recorded_by, recorded_at}`; `certified_copy` json `{applied_on?, ready_on?, received_on?}`; `client_instruction` json `{decision: 'appeal'|'no_appeal'|'undecided', on, note, ack?}`; `followups` json `[{kind: 'caveat'|'compliance'|'contempt'|'execution'|'originals'|'bail_appeal', status: 'open'|'done'|'dropped', deadline?, note?}]`; `filing_numbers` json `[{portal, number, on}]`.
+- `acknowledgements` (new): firm, matter (optional), user rel, kind select [portal_submit, portal_upload, portal_pay, portal_sign, portal_agree, document_out, no_appeal], text (the exact acknowledgement text), payload json (what will happen: site, action, fields, documents [{name, sha256, pages?, size}], fee), payload_hash text, screenshot file (optional), browser_task rel (optional), device text, used_at date (when the action ran), status select [given, used, void]. List/view: the user and the matter team.
+- `portals` is a code registry (not a collection): `lib/os/portals.ts` (shared by app and engine via a copy or an import path the engine already uses for `lib/os` files).
+
+### API
+
+WS1:
+- `POST /api/os/profile/identity {names[], advocate_ids[], courts[], portal_mobile?}` -> `{ok}`; `POST /api/os/profile/identity {action:'later'}` sets `identity_prompted_at`.
+- `POST /api/os/causelist/confirm {item, answer: 'me'|'not_me'|'my_case'|'add_to', matter?}` -> `{ok, matter?}` ('my_case' returns prefill fields for a new matter; the client opens it via the existing new-matter flow with `case_numbers`; 'add_to' adds the case number to `matter` and links items).
+- `GET` journey via PocketBase (`matter_events`); `POST /api/os/matters/:id/events {date, kind, title, detail?, data?}` (manual event) and `POST /api/os/matters/:id/events/:eid {action:'confirm'|'dismiss'|'edit', ...}`.
+- `POST /api/os/matters/:id/hearing-update` multipart: `hearing` (deadline id, optional), `held_on`, `outcomes[]`, `next_date?`, `court_hall?`, `item_no?`, `note` (Markdown), `idea?` (Markdown), files (attachments for both notes, field names `note_files`, `idea_files`), `audio?` (dictation, kept) -> `{ok, events, next_deadline?, notes}`; runs the existing hearing-note extraction job on the note for proposals.
+- Notes: `POST /api/os/matters/:id/notes` multipart (kind, title, body, files[]) -> `{id}`; `POST /api/os/matters/:id/notes/:nid` multipart (`action: 'update'|'pin'|'unpin'|'delete'`, body?, add files[], remove names[]) (delete is soft: sets `deleted_at`; deleted notes are hidden but kept).
+- Push kinds in `engine/src/workflow/push.ts`: `hearing_update` (links `/m/matters/<id>/hearing-update?h=<deadline>` and for several `/m/today?hearings=1`), `causelist_confirm` (`/m/causelist/confirm`), `ack_needed` (`/m/acks/<id>`), `closing_followup` (`/m/matters/<id>?tab=closing`). Add link routes on web (`lib/os/mobile-links.ts`) and phone (`os-mobile/lib/app/routes.dart`).
+- Engine workflow: evening hearing push at 18:30 in the user's time zone (India site IST) for hearings that day with no `outcome` recorded; morning reminder 09:00; journey derivation/backfill job (idempotent via `dedupe`); cause-list matcher v2 with `suggest` and confirmed/rejected names; suggestion push in the evening window.
+
+WS2:
+- `POST /api/os/matters/:id/outcome {disposal, result, decided_on, court?, bench?, our_side?, summary?, judgment_source?}` -> `{ok, remedies: [...], followups: [...]}` (remedies computed from rules; deadlines created with `confirmed:false`, `origin:'closing'`, `rule`).
+- `POST /api/os/matters/:id/certified-copy {applied_on?, ready_on?, received_on?}` -> `{ok, deadlines}` (recomputes outer dates).
+- `POST /api/os/matters/:id/deadlines/:did {action:'confirm'}` -> sets `confirmed:true, verified_at`.
+- `POST /api/os/matters/:id/client-instruction {decision, note?}`; `no_appeal` requires `ack` id of a given acknowledgement of kind `no_appeal` (else 428 with the ack payload to show).
+- `POST /api/os/matters/:id/followups {kind, action:'open'|'done'|'drop', deadline?, note?}`.
+- `GET lib/os/limitation-rules.ts` (rules table: id, applies_to {court, case_type, disposal, our_result}, remedy name, days, from: 'judgment'|'decree'|'order'|'knowledge', excludes_copy_time bool, roll_holiday bool, source text, verified: 'statute'|'practice'|'verify') and `computeRemedies(matter, outcome, copy)` (pure, tested).
+- Acknowledgements: `POST /api/os/acks {kind, matter?, browser_task?, payload}` -> `{id, text, payload_hash}` (creates `given` only when the body includes `agree: true` and the exact text; otherwise returns the text to show); `GET` via PocketBase. Server helper `requireAck(id, kind, payloadHash)` marks it `used` once (single use) and refuses mismatch.
+- Court portals: `lib/os/portals.ts` registry (from the e-filing research file: id, name, court codes, urls {status, efiling, causelist_by_code, payment}, needs [otp, esign, captcha, payment], notes). `POST /api/os/matters/:id/portal {portal, action:'status'|'file', documents?: [sourceId]}` -> `{browser_task}` creates a matter-scoped browser task with a goal and start URL from the registry and the matter's data.
+- Engine browser changes (`engine/src/browse.ts`, `browse-policy.ts`): before any click/key the policy classes as submit/upload/pay/sign/agree, create an acknowledgement request (payload: site, action, form fields Lisa filled with values, documents with hashes, fee if visible, screenshot) and stop with ask kind `ack`; resume only when the matching ack is `given` with the same payload hash (`requireAck`); after the action mark it `used` and add a `portal` journey event. Push `ack_needed`. Case status results become `matter_events` with status `suggested`, source `court_site`. File upload into the remote browser from matter sources (the browser service needs an upload endpoint: `POST /s/:id/upload` taking a file stream, set on the focused file input; keep the network guard).
+- India: `deploy/env.schema` keeps BROWSER_* optional for `in`; document in `docs/v5/DEPLOY.md` how to turn the browser on for India (env, key, profile, egress firewall). Do not change the server.
+
+### Phone take-over of the cloud browser (WS4)
+The phone live view today is watch-only. Add take over on the phone: tap on the frame sends a click at the mapped coordinates, a text field + send for typing (and Enter, Backspace, Tab keys), scroll by drag, "Hand back to Lisa". Reuse the existing websocket messages the web uses (`take`, `return`, input events); read `components/os/browser/live-view.tsx` and `browser/src/index.ts` for the protocol.
+
+## Workstreams
+
+- **WS1 Core backend + engine** (identity, matcher v2 + confirmation, journey model + derivation + backfill, hearing update, notes API, push kinds and schedules). Files: migration 1790003000, `app/api/os/profile/identity`, `app/api/os/causelist/confirm`, `app/api/os/matters/[id]/{events,hearing-update,notes}`, `lib/os/causelist.ts` + `engine/src/causelist/normalise.ts` (keep the two in sync, one shared test table), `lib/os/journey.ts`, `engine/src/workflow/{causelist,hearing-update,journey}.ts`, `engine/src/workflow/push.ts`, `lib/os/mobile-links.ts`, tests.
+- **WS2 Closing + acknowledgements + portals backend** (outcome, remedies rules, certified copy, client instruction, follow-ups, acknowledgements, portal registry and portal tasks, browser policy ack gate, upload into remote browser). Files: migration 1790003010, `lib/os/{limitation-rules,closing,acks,portals}.ts`, `app/api/os/matters/[id]/{outcome,certified-copy,client-instruction,followups,portal,deadlines/[did]}`, `app/api/os/acks`, `engine/src/browse*.ts`, `browser/src/*` (upload), `docs/v5/DEPLOY.md`, tests.
+- **WS3 Web UI**: onboarding identity step (first sign-in on India, Settings page), cause-list confirmation (Today card + `/causelist/confirm` page), Journey tab + overview strip, hearing update page (`/matters/[id]/hearing-update`), notes (list + Tiptap editor with image node, paste, attachments, markdown round trip), closing flow (result, certified copy, remedies with safe/outer dates and confirm, client advice and instruction, follow-ups), acknowledgement sheet component (used by portal tasks and no-appeal), Court portals panel with live view on the matter page, routes for the new push links.
+- **WS4 Phone UI**: same screens natively: identity onboarding + Settings, confirmation sheet, Journey tab, hearing update screen (the push target; camera, files, dictation), notes list + rich editor (pick a package; Markdown round trip, inline images, paste, attachments), closing flow, acknowledgement sheet, Court portals with the live view **and take over**, new push routes.
+
+WS1 and WS2 start now in parallel (backend). WS3 and WS4 start in parallel at the same time against the contracts (degrade quietly on 404 until the backend lands). One combined review, a fix wave, an end-to-end pass on the local stack (web) and the simulator (phone), then deploy India with the user's OK.

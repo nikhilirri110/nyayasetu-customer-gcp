@@ -1,0 +1,45 @@
+{
+  "buyer": "Mars, Incorporated, through its subsidiary Antech Diagnostics, Inc. (Mars Petcare, Science & Diagnostics division)",
+  "target": "Heska Corporation (NASDAQ: HSKA), Loveland, Colorado; veterinary diagnostic and specialty products; SEC CIK 0001038133",
+  "announced": "2023-04-03",
+  "signed": "2023-03-31",
+  "closed": "2023-06-13",
+  "price": "$120.00 per share in cash, without interest (about a 23% premium to the March 31, 2023 close). Widely reported equity value of about $1.3 billion; that figure is not stated in the filed press release.",
+  "structure": "Reverse triangular merger: Helsinki Merger Sub LLC (a Delaware LLC wholly owned by Antech Diagnostics, Inc.) merged with and into Heska, and Heska survived as a wholly owned subsidiary of Antech. Mars, Incorporated is a party solely for Section 9.15 of the merger agreement.",
+  "governing_law": "Delaware (Merger Agreement Section 9.4)",
+  "why_chosen": "A completed 2023 strategic acquisition in the ~$1.3B range. The target's own filings include a rich set of material contracts: an exclusive supply agreement with Mindray, the FUJIFILM analyzer supply agreement and amendments, a Henry Schein distribution agreement, a Wells Fargo credit facility, convertible notes indenture, facility lease, executive employment agreements with change-in-control severance terms, a form indemnification agreement and the equity plan. Together they give a realistic change-of-control and anti-assignment review set around a real reverse triangular merger.",
+  "sources": [
+    {
+      "what": "Form 8-K announcing the merger agreement (Ex 2.1, 2.2, 99.1, 99.2)",
+      "url": "https://www.sec.gov/Archives/edgar/data/1038133/000114036123015841/0001140361-23-015841-index.html",
+      "date": "2023-04-03"
+    },
+    {
+      "what": "Press release, Mars to Acquire Heska (Ex 99.2)",
+      "url": "https://www.sec.gov/Archives/edgar/data/1038133/000114036123015841/brhc10050787_ex99-2.htm",
+      "date": "2023-04-03"
+    },
+    {
+      "what": "DEFM14A definitive merger proxy",
+      "url": "https://www.sec.gov/Archives/edgar/data/1038133/000114036123023334/ny20008545x3_defm14a.htm",
+      "date": "2023-05-08"
+    },
+    {
+      "what": "Form 8-K on completion of the merger (Item 2.01)",
+      "url": "https://www.sec.gov/Archives/edgar/data/1038133/000114036123029431/brhc20054320_8k.htm",
+      "date": "2023-06-13"
+    },
+    {
+      "what": "Heska 10-K for FY2022 (exhibit index)",
+      "url": "https://www.sec.gov/Archives/edgar/data/1038133/000103813323000007/hska-20221231.htm",
+      "date": "2023-02-28"
+    },
+    {
+      "what": "EDGAR submissions API",
+      "url": "https://data.sec.gov/submissions/CIK0001038133.json"
+    }
+  ],
+  "document_count": 24,
+  "total_text_chars": 2185247,
+  "notes": "No exhibit was truncated. All documents are public SEC filings (US government works; no copyright restrictions on the filings as public records). Redacted terms appear as [***] in the source filings. Some contracts (the 2005 credit agreement, the 2004 lease, the 2007 FUJIFILM agreement) are historical base documents that were later amended, so the data room is not a complete current-state set."
+}

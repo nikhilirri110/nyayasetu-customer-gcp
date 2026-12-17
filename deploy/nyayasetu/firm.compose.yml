@@ -1,0 +1,183 @@
+# Nyaya Setu: one firm's private instance (compose project ns-<sub>).
+#   ns provision <sub> <version>   creates it; never run this file by hand.
+# Env: $NS_HOME/base.env (shared keys) then firms/<sub>/.env (this firm).
+# Two networks of its own: ns-<sub>-int (everything) and ns-<sub>-edge (only
+# what Traefik serves: the app and the voice socket). The live site's Traefik,
+# the console app and the shared cause-list reader are attached by `ns`.
+# PocketBase is never routed: the browser reaches it through the app's /pb proxy.
+# Traefik names are all ns-<sub>-*: never app, pb, voice, sec-headers, pb-strip.
+
+x-logging: &logging
+  driver: json-file
+  options: { max-size: "20m", max-file: "5" }
+
+services:
+  pocketbase:
+    image: nyayasetu-pocketbase:${NS_VERSION}
+    container_name: ns-${SUB}-pb
+    logging: *logging
+    stop_grace_period: 60s
+    mem_limit: 512m
+    environment:
+      PB_ADMIN_EMAIL: ${PB_ADMIN_EMAIL:?}
+      PB_ADMIN_PASSWORD: ${PB_ADMIN_PASSWORD:?}
+      # No BACKUP_CRON and no BACKUP_S3_*: backups are taken by `ns backup`.
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USERNAME: ${SMTP_USERNAME:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SMTP_TLS: ${SMTP_TLS:-false}
+      SMTP_SENDER_ADDRESS: ${SMTP_SENDER_ADDRESS:-}
+      SMTP_SENDER_NAME: Nyaya Setu
+      APP_URL: https://${DOMAIN}
+    volumes: [pb_data:/pb/pb_data]
+    networks: [int]
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8090/api/health"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+      start_period: 300s
+      start_interval: 5s
+    restart: unless-stopped
+
+  engine:
+    image: nyayasetu-engine:${NS_VERSION}
+    logging: *logging
+    init: true
+    stop_grace_period: 60s
+    mem_limit: 768m
+    environment:
+      OS_PB_URL: http://pocketbase:8090
+      OS_PB_ADMIN_EMAIL: ${PB_ADMIN_EMAIL}
+      OS_PB_ADMIN_PASSWORD: ${PB_ADMIN_PASSWORD}
+      ENGINE_KEY: ${ENGINE_KEY:?}
+      COUNTRY_CODE: IN
+      NS_ROLE: instance
+      APP_URL: https://${DOMAIN}
+      LLM_PROVIDER: ${LLM_PROVIDER:-anthropic}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      ANTHROPIC_INFERENCE_GEO: ${ANTHROPIC_INFERENCE_GEO:-}
+      AWS_REGION: ${AWS_REGION:-}
+      AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID:-}
+      AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY:-}
+      AWS_BEARER_TOKEN_BEDROCK: ${AWS_BEARER_TOKEN_BEDROCK:-}
+      MODEL_PLANNER: ${MODEL_PLANNER}
+      MODEL_REVIEW: ${MODEL_REVIEW}
+      MODEL_COUNCIL: ${MODEL_COUNCIL}
+      MODEL_DRAFTING: ${MODEL_DRAFTING}
+      MODEL_CHAT: ${MODEL_CHAT}
+      MODEL_FAST: ${MODEL_FAST}
+      MODEL_READER: ${MODEL_READER:-}
+      MODEL_COUNCIL_ALT: ${MODEL_COUNCIL_ALT:-}
+      ALLOWED_MODELS: ${ALLOWED_MODELS}
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
+      GEMINI_PROJECT: ${GEMINI_PROJECT:-}
+      GEMINI_LOCATION: ${GEMINI_LOCATION:-asia-south1}
+      GEMINI_PRICE_IN: ${GEMINI_PRICE_IN:-0.30}
+      GEMINI_PRICE_OUT: ${GEMINI_PRICE_OUT:-2.50}
+      GOOGLE_APPLICATION_CREDENTIALS: /secrets/gcp.json
+      OPENROUTER_BUDGET_USD: ${OPENROUTER_BUDGET_USD:-10}
+      CONNECTOR_ENC_KEY: ${CONNECTOR_ENC_KEY}
+      INDIAN_KANOON_API_KEY: ${INDIAN_KANOON_API_KEY:-}
+      LLM_CONCURRENCY: ${LLM_CONCURRENCY:-4}
+      DOC_READER: ${DOC_READER:-model}
+      STATE_DIR: /app/engine/state
+      CAUSELIST_SOURCE_URL: http://ns-causelist:8797
+    volumes:
+      - engine_state:/app/engine/state
+      - "${NS_HOME}/secrets/gcp.json:/secrets/gcp.json:ro"
+    networks: [int]
+    depends_on: { pocketbase: { condition: service_healthy } }
+    restart: unless-stopped
+
+  gotenberg:
+    image: gotenberg/gotenberg:8.37.0
+    logging: *logging
+    mem_limit: 512m
+    command: ["gotenberg", "--api-timeout=60s", "--chromium-auto-start=false", "--libreoffice-auto-start=false"]
+    networks: [int]
+    restart: unless-stopped
+
+  voice:
+    image: nyayasetu-voice:${NS_VERSION}
+    logging: *logging
+    init: true
+    stop_grace_period: 120s
+    mem_limit: 256m
+    environment:
+      VOICE_SECRET: ${VOICE_SECRET:?}
+      VOICE_ALLOWED_ORIGINS: https://${DOMAIN}
+      VOICE_GCP_PROJECT: ${GCP_PROJECT}
+      VOICE_GCP_LOCATION: ${VOICE_GCP_LOCATION:-us-central1}
+      VOICE_LIVE_MODEL: ${VOICE_LIVE_MODEL:-gemini-3.8-live}
+      GOOGLE_APPLICATION_CREDENTIALS: /secrets/gcp.json
+      PHONE_APP_URL: http://app:3000
+    volumes: ["${NS_HOME}/secrets/gcp.json:/secrets/gcp.json:ro"]
+    networks: [int, edge]
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=ns-${SUB}-edge
+      - traefik.http.routers.ns-${SUB}-voice.rule=Host(`${DOMAIN}`) && PathPrefix(`/voice/`)
+      - traefik.http.routers.ns-${SUB}-voice.entrypoints=websecure
+      - traefik.http.routers.ns-${SUB}-voice.tls.certresolver=le
+      - traefik.http.routers.ns-${SUB}-voice.service=ns-${SUB}-voice
+      - traefik.http.services.ns-${SUB}-voice.loadbalancer.server.port=8790
+    restart: unless-stopped
+
+  app:
+    image: nyayasetu-app:${NS_VERSION}
+    container_name: ns-${SUB}-app
+    logging: *logging
+    init: true
+    stop_grace_period: 30s
+    mem_limit: 1g
+    environment:
+      NS_ROLE: instance
+      NS_CONSOLE_KEY: ${NS_CONSOLE_KEY:?}
+      APP_URL: https://${DOMAIN}
+      OS_PB_URL: http://pocketbase:8090
+      OS_PB_ADMIN_EMAIL: ${PB_ADMIN_EMAIL}
+      OS_PB_ADMIN_PASSWORD: ${PB_ADMIN_PASSWORD}
+      ENGINE_URL: http://engine:8787
+      ENGINE_KEY: ${ENGINE_KEY}
+      COUNTRY_CODE: IN
+      GIT_COMMIT: ${NS_VERSION}
+      LLM_PROVIDER: ${LLM_PROVIDER:-anthropic}
+      AWS_REGION: ${AWS_REGION:-}
+      ANTHROPIC_INFERENCE_GEO: ${ANTHROPIC_INFERENCE_GEO:-}
+      VOICE_GCP_LOCATION: ${VOICE_GCP_LOCATION:-us-central1}
+      PLATFORM_SECRET: ${PLATFORM_SECRET}
+      GOTENBERG_URL: http://gotenberg:3000
+      TRANSCRIBE_PROVIDER: ${TRANSCRIBE_PROVIDER:-gemini}
+      TRANSCRIBE_GCP_LOCATION: ${TRANSCRIBE_GCP_LOCATION:-global}
+      TRANSCRIBE_DIARIZE_MODEL: ${TRANSCRIBE_DIARIZE_MODEL:-}
+      GOOGLE_APPLICATION_CREDENTIALS: /secrets/gcp.json
+      VOICE_GCP_PROJECT: ${GCP_PROJECT}
+      VOICE_WS_URL: wss://${DOMAIN}/voice/ws
+      VOICE_SECRET: ${VOICE_SECRET}
+      CONNECTOR_ENC_KEY: ${CONNECTOR_ENC_KEY}
+    volumes: ["${NS_HOME}/secrets/gcp.json:/secrets/gcp.json:ro"]
+    networks: [int, edge]
+    depends_on: { pocketbase: { condition: service_healthy } }
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=ns-${SUB}-edge
+      - traefik.http.routers.ns-${SUB}-app.rule=Host(`${DOMAIN}`)
+      - traefik.http.routers.ns-${SUB}-app.entrypoints=websecure
+      - traefik.http.routers.ns-${SUB}-app.tls.certresolver=le
+      - traefik.http.routers.ns-${SUB}-app.service=ns-${SUB}-app
+      - traefik.http.routers.ns-${SUB}-app.middlewares=ns-${SUB}-hdr
+      - traefik.http.services.ns-${SUB}-app.loadbalancer.server.port=3000
+      - traefik.http.middlewares.ns-${SUB}-hdr.headers.stsSeconds=31536000
+      - traefik.http.middlewares.ns-${SUB}-hdr.headers.contentTypeNosniff=true
+      - traefik.http.middlewares.ns-${SUB}-hdr.headers.referrerPolicy=strict-origin-when-cross-origin
+    restart: unless-stopped
+
+networks:
+  int: { name: "ns-${SUB}-int", external: true }
+  edge: { name: "ns-${SUB}-edge", external: true }
+
+volumes:
+  pb_data:
+  engine_state:

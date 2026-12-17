@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# Before pushing: the env schema, types and tests, so CI does not find them first.
+set -uo pipefail
+echo "pre-push: env schema, type check, tests"
+node scripts/check-env-coverage.mjs || exit 1
+npx tsc --noEmit -p tsconfig.json || { echo "pre-push: type errors"; exit 1; }
+npx vitest run --reporter=dot || { echo "pre-push: tests failed"; exit 1; }

@@ -1,0 +1,444 @@
+[
+  {
+    "file": "docs/01-merger-agreement-mars.txt",
+    "raw_file": "raw/01-merger-agreement-mars.htm",
+    "title": "Agreement and Plan of Merger by and among Heska Corporation, Antech Diagnostics, Inc., Helsinki Merger Sub LLC and (solely for Section 9.15) Mars, Incorporated (March 31, 2023)",
+    "exhibit_no": "2.1",
+    "filing_form": "8-K",
+    "filing_date": "2023-04-03",
+    "accession": "0001140361-23-015841",
+    "sec_url": "https://www.sec.gov/Archives/edgar/data/1038133/000114036123015841/brhc10050827_ex2-1.htm",
+    "doc_type": "merger",
+    "parties": [
+      "Heska Corporation",
+      "Antech Diagnostics, Inc.",
+      "Helsinki Merger Sub LLC",
+      "Mars, Incorporated"
+    ],
+    "chars": 301033,
+    "bytes": 302344
+  },
+  {
+    "file": "docs/02-vetz-earn-out-amendment-settlement.txt",
+    "raw_file": "raw/02-vetz-earn-out-amendment-settlement.htm",
+    "title": "Earn-Out Amendment and Settlement Agreement among F2 Beteiligungs GmbH & Co. KG, F3P GmbH, Ingo Fraedrich, Thomas Fraedrich, Heska GmbH and Heska Corporation (March 31, 2023) re VetZ GmbH SPA",
+    "exhibit_no": "2.2",
+    "filing_form": "8-K",
+    "filing_date": "2023-04-03",
+    "accession": "0001140361-23-015841",
+    "sec_url": "https://www.sec.gov/Archives/edgar/data/1038133/000114036123015841/brhc10050827_ex2-2.htm",
+    "doc_type": "other",
+    "parties": [
+      "F2 Beteiligungs GmbH & Co. KG",
+      "F3P GmbH",
+      "Ingo Fraedrich",
+      "Thomas Fraedrich",
+      "Heska GmbH",
+      "Heska Corporation"
+    ],
+    "chars": 13216,
+    "bytes": 13347,
+    "notes": "Settles the earn-out under the Nov 2021 VetZ GmbH SPA ahead of the Mars merger.",
+    "redactions": "Confidential terms redacted by the filer ([***] or blanks) per SEC confidential treatment rules."
+  },
+  {
+    "file": "docs/03-indenture-convertible-notes-2019.txt",
+    "raw_file": "raw/03-indenture-convertible-notes-2019.htm",
+    "title": "Indenture for 2.50% Convertible Senior Notes due 2026 between Heska Corporation and U.S. Bank National Association, as Trustee (September 17, 2019)",
+    "exhibit_no": "4.1",
+    "filing_form": "8-K",
+    "filing_date": "2019-09-17",
+    "accession": "0001038133-19-000061",
+    "sec_url": "https://www.sec.gov/Archives/edgar/data/1038133/000103813319000061/exhibit41indenture.htm",
+    "doc_type": "credit",
+    "parties": [
+      "Heska Corporation",
+      "U.S. Bank National Association"
+    ],
+    "chars": 318386,
+    "bytes": 320604,
+    "redactions": "Confidential terms redacted by the filer ([***] or blanks) per SEC confidential treatment rules."
+  },
+  {
+    "file": "docs/04-credit-security-agreement-wells-fargo.txt",
+    "raw_file": "raw/04-credit-security-agreement-wells-fargo.htm",
+    "title": "Third Amended and Restated Credit and Security Agreement among Heska Corporation, Diamond Animal Health, Inc. and Wells Fargo Business Credit, Inc. (December 30, 2005)",
+    "exhibit_no": "10.20",
+    "filing_form": "10-K",
+    "filing_date": "2006-03-31",
+    "accession": "0001104659-06-020733",
+    "sec_url": "https://www.sec.gov/Archives/edgar/data/1038133/000110465906020733/a06-3080_1ex10d20.htm",
+    "doc_type": "credit",
+    "parties": [
+      "Heska Corporation",
+      "Diamond Animal Health, Inc.",
+      "Wells Fargo Business Credit, Inc."
+    ],
+    "chars": 171362,
+    "bytes": 172496,
+    "notes": "Historical: 2005 base agreement of the Wells Fargo revolving facility (amended 14+ times through 2016). Confidential portions redacted ([***]) in the public filing.",
+    "redactions": "Confidential terms redacted by the filer ([***] or blanks) per SEC confidential treatment rules."
+  },
+  {
+    "file": "docs/05-credit-agreement-fourteenth-amendment.txt",
+    "raw_file": "raw/05-credit-agreement-fourteenth-amendment.htm",
+    "title": "Fourteenth Amendment to Third Amended and Restated Credit and Security Agreement with Wells Fargo Bank, National Association (August 31, 2016)",
+    "exhibit_no": "10.1",
+    "filing_form": "10-Q",
+    "filing_date": "2016-11-04",
+    "accession": "0001038133-16-000316",
+    "sec_url": "https://www.sec.gov/Archives/edgar/data/1038133/000103813316000316/heska-09302016xex10x1.htm",
+    "doc_type": "credit",
+    "parties": [
+      "Heska Corporation",
+      "Diamond Animal Health, Inc.",
+      "Heska Imaging US, LLC",
+      "Wells Fargo Bank, National Association"
+    ],
+    "chars": 29613,
+    "bytes": 29873,
+    "notes": "Most recent publicly filed amendment to the Wells Fargo facility.",
+    "redactions": "Confidential terms redacted by the filer ([***] or blanks) per SEC confidential treatment rules."
+  },
+  {
+    "file": "docs/06-fujifilm-clinical-chemistry-analyzer-agreement.txt",
+    "raw_file": "raw/06-fujifilm-clinical-chemistry-analyzer-agreement.htm",
+    "title": "Clinical Chemistry Analyzer Agreement between Heska Corporation and FUJIFILM Corporation (January 30, 2007) and First Amendment",
+    "exhibit_no": "10.1",
+    "filing_form": "10-Q",
+    "filing_date": "2014-08-05",
+    "accession": "0001038133-14-000067",
+    "sec_url": "https://www.sec.gov/Archives/edgar/data/1038133/000103813314000067/ex10-1fuji.htm",
+    "doc_type": "supply",
+    "parties": [
+      "Heska Corporation",
+      "FUJIFILM Corporation"
+    ],
+    "chars": 83683,
+    "bytes": 83691,
+    "redactions": "Confidential terms redacted by the filer ([***] or blanks) per SEC confidential treatment rules."
+  },
+  {
+    "file": "docs/07-fujifilm-second-amendment.txt",
+    "raw_file": "raw/07-fujifilm-second-amendment.htm",
+    "title": "Second Amendment to Clinical Chemistry Analyzer Agreement with FUJIFILM Corporation (April 1, 2015)",
+    "exhibit_no": "10.2",
+    "filing_form": "10-Q",
+    "filing_date": "2015-05-14",
+    "accession": "0001038133-15-000083",
+    "sec_url": "https://www.sec.gov/Archives/edgar/data/1038133/000103813315000083/ex10-2.htm",
+    "doc_type": "supply",
+    "parties": [
+      "Heska Corporation",
+      "FUJIFILM Corporation"
+    ],
+    "chars": 9543,
+    "bytes": 9559,
+    "redactions": "Confidential terms redacted by the filer ([***] or blanks) per SEC confidential treatment rules."
+  },
+  {
+    "file": "docs/08-fujifilm-third-amendment.txt",
+    "raw_file": "raw/08-fujifilm-third-amendment.htm",
+    "title": "Third Amendment to Clinical Chemistry Analyzer Agreement with FUJIFILM Corporation (August 27, 2019)",
+    "exhibit_no": "10.57",
+    "filing_form": "10-K",
+    "filing_date": "2020-02-28",
+    "accession": "0001038133-20-000013",
+    "sec_url": "https://www.sec.gov/Archives/edgar/data/1038133/000103813320000013/heska-12312019xex1057.htm",
+    "doc_type": "supply",
+    "parties": [
+      "Heska Corporation",
+      "FUJIFILM Corporation"
+    ],
+    "chars": 13243,
+    "bytes": 13341,
+    "redactions": "Confidential terms redacted by the filer ([***] or blanks) per SEC confidential treatment rules."
+  },
+  {
+    "file": "docs/09-fujifilm-fourth-amendment.txt",
+    "raw_file": "raw/09-fujifilm-fourth-amendment.htm",
+    "title": "Fourth Amendment to Clinical Chemistry Analyzer Agreement with FUJIFILM Corporation (February 18, 2021)",
+    "exhibit_no": "10.1",
+    "filing_form": "10-Q",
+    "filing_date": "2021-05-06",
+    "accession": "0001038133-21-000026",
+    "sec_url": "https://www.sec.gov/Archives/edgar/data/1038133/000103813321000026/heska-03312021xex10x1.htm",
+    "doc_type": "supply",
+    "parties": [
+      "Heska Corporation",
+      "FUJIFILM Corporation"
+    ],
+    "chars": 3420,
+    "bytes": 3456,
+    "redactions": "Confidential terms redacted by the filer ([***] or blanks) per SEC confidential treatment rules."
+  },
+  {
+    "file": "docs/10-mindray-exclusive-supply-agreement.txt",
+    "raw_file": "raw/10-mindray-exclusive-supply-agreement.htm",
+    "title": "Exclusive Supply Agreement between Heska Corporation and Shenzhen Mindray Bio-Medical Electronics Co., Ltd. (September 1, 2013) with supplemental memo",
+    "exhibit_no": "10.58",
+    "filing_form": "10-K",
+    "filing_date": "2018-03-09",
+    "accession": "0001038133-18-000007",
+    "sec_url": "https://www.sec.gov/Archives/edgar/data/1038133/000103813318000007/exhibit1058q417.htm",
+    "doc_type": "supply",
+    "parties": [
+      "Heska Corporation",
+      "Shenzhen Mindray Bio-Medical Electronics Co., Ltd."
+    ],
+    "chars": 80007,
+    "bytes": 80499,
+    "redactions": "Confidential terms redacted by the filer ([***] or blanks) per SEC confidential treatment rules."
+  },
+  {
+    "file": "docs/11-mindray-amended-restated-supply-agreement.txt",
+    "raw_file": "raw/11-mindray-amended-restated-supply-agreement.htm",
+    "title": "Amended and Restated Supply Agreement between Heska Corporation and Shenzhen Mindray Bio-Medical Electronics Co., Ltd. (June 1, 2020)",
+    "exhibit_no": "10.2",
+    "filing_form": "10-Q",
+    "filing_date": "2020-08-07",
+    "accession": "0001038133-20-000069",
+    "sec_url": "https://www.sec.gov/Archives/edgar/data/1038133/000103813320000069/heska-06302020xex10x2.htm",
+    "doc_type": "supply",
+    "parties": [
+      "Heska Corporation",
+      "Shenzhen Mindray Bio-Medical Electronics Co., Ltd."
+    ],
+    "chars": 74624,
+    "bytes": 75097,
+    "redactions": "Confidential terms redacted by the filer ([***] or blanks) per SEC confidential treatment rules."
+  },
+  {
+    "file": "docs/12-henry-schein-master-supply-agreement.txt",
+    "raw_file": "raw/12-henry-schein-master-supply-agreement.htm",
+    "title": "Master Supply Agreement between Heska Corporation and Butler Animal Health Supply, LLC d/b/a Henry Schein Animal Health (October 17, 2014)",
+    "exhibit_no": "10.60",
+    "filing_form": "10-K",
+    "filing_date": "2018-03-09",
+    "accession": "0001038133-18-000007",
+    "sec_url": "https://www.sec.gov/Archives/edgar/data/1038133/000103813318000007/exhibit1060.htm",
+    "doc_type": "supply",
+    "parties": [
+      "Heska Corporation",
+      "Butler Animal Health Supply, LLC d/b/a Henry Schein Animal Health"
+    ],
+    "chars": 59507,
+    "bytes": 59916,
+    "redactions": "Confidential terms redacted by the filer ([***] or blanks) per SEC confidential treatment rules."
+  },
+  {
+    "file": "docs/13-net-lease-agreement.txt",
+    "raw_file": "raw/13-net-lease-agreement.htm",
+    "title": "Net Lease Agreement between Heska Corporation and CCMRED 40, LLC (May 24, 2004)",
+    "exhibit_no": "10.37",
+    "filing_form": "10-K",
+    "filing_date": "2005-03-31",
+    "accession": "0001047469-05-008629",
+    "sec_url": "https://www.sec.gov/Archives/edgar/data/1038133/000104746905008629/a2154135zex-10_37.htm",
+    "doc_type": "lease",
+    "parties": [
+      "Heska Corporation",
+      "CCMRED 40, LLC"
+    ],
+    "chars": 143313,
+    "bytes": 143349,
+    "notes": "Headquarters/facility net lease (Loveland, CO) as originally filed in 2005; amended thereafter (see 14)."
+  },
+  {
+    "file": "docs/14-net-lease-third-amendment.txt",
+    "raw_file": "raw/14-net-lease-third-amendment.htm",
+    "title": "Third Amendment to Net Lease Agreement between Heska Corporation and Millbrae Square Company (January 1, 2010)",
+    "exhibit_no": "10.27",
+    "filing_form": "10-K",
+    "filing_date": "2012-02-28",
+    "accession": "0001193125-12-085251",
+    "sec_url": "https://www.sec.gov/Archives/edgar/data/1038133/000119312512085251/d305286dex1027.htm",
+    "doc_type": "lease",
+    "parties": [
+      "Heska Corporation",
+      "Millbrae Square Company"
+    ],
+    "chars": 2128,
+    "bytes": 2160
+  },
+  {
+    "file": "docs/15-employment-agreement-wilson-ceo.txt",
+    "raw_file": "raw/15-employment-agreement-wilson-ceo.htm",
+    "title": "Amended and Restated Employment Agreement between Heska Corporation and Kevin S. Wilson (June 8, 2021)",
+    "exhibit_no": "10.1",
+    "filing_form": "8-K",
+    "filing_date": "2021-06-10",
+    "accession": "0001038133-21-000031",
+    "sec_url": "https://www.sec.gov/Archives/edgar/data/1038133/000103813321000031/ex101wilsonemploymentagree.htm",
+    "doc_type": "employment",
+    "parties": [
+      "Heska Corporation",
+      "Kevin S. Wilson"
+    ],
+    "chars": 104592,
+    "bytes": 105433
+  },
+  {
+    "file": "docs/16-employment-agreement-grassman.txt",
+    "raw_file": "raw/16-employment-agreement-grassman.htm",
+    "title": "Employment Agreement between Heska Corporation and Catherine I. Grassman (June 1, 2019)",
+    "exhibit_no": "99.1",
+    "filing_form": "8-K",
+    "filing_date": "2019-06-04",
+    "accession": "0001038133-19-000040",
+    "sec_url": "https://www.sec.gov/Archives/edgar/data/1038133/000103813319000040/exhibit991grassmanemployee.htm",
+    "doc_type": "employment",
+    "parties": [
+      "Heska Corporation",
+      "Catherine I. Grassman"
+    ],
+    "chars": 35283,
+    "bytes": 35622
+  },
+  {
+    "file": "docs/17-employment-agreement-eyl.txt",
+    "raw_file": "raw/17-employment-agreement-eyl.htm",
+    "title": "Employment Agreement between Heska Corporation and Steven M. Eyl (April 16, 2020)",
+    "exhibit_no": "10.3",
+    "filing_form": "10-Q",
+    "filing_date": "2020-08-07",
+    "accession": "0001038133-20-000069",
+    "sec_url": "https://www.sec.gov/Archives/edgar/data/1038133/000103813320000069/heska-06302020xex10x3x.htm",
+    "doc_type": "employment",
+    "parties": [
+      "Heska Corporation",
+      "Steven M. Eyl"
+    ],
+    "chars": 35108,
+    "bytes": 35445
+  },
+  {
+    "file": "docs/18-employment-agreement-sveen.txt",
+    "raw_file": "raw/18-employment-agreement-sveen.htm",
+    "title": "Employment Agreement between Heska Corporation and Christopher Sveen (April 15, 2020)",
+    "exhibit_no": "10.31",
+    "filing_form": "10-K",
+    "filing_date": "2021-02-26",
+    "accession": "0001038133-21-000011",
+    "sec_url": "https://www.sec.gov/Archives/edgar/data/1038133/000103813321000011/heska-12312020xex10x31.htm",
+    "doc_type": "employment",
+    "parties": [
+      "Heska Corporation",
+      "Christopher Sveen"
+    ],
+    "chars": 35143,
+    "bytes": 35146
+  },
+  {
+    "file": "docs/19-employment-agreement-providenti.txt",
+    "raw_file": "raw/19-employment-agreement-providenti.htm",
+    "title": "Employment Agreement between Heska Corporation and Anthony Providenti (June 20, 2020)",
+    "exhibit_no": "10.31",
+    "filing_form": "10-K",
+    "filing_date": "2023-02-28",
+    "accession": "0001038133-23-000007",
+    "sec_url": "https://www.sec.gov/Archives/edgar/data/1038133/000103813323000007/heska-12312022xexx1031.htm",
+    "doc_type": "employment",
+    "parties": [
+      "Heska Corporation",
+      "Anthony Providenti"
+    ],
+    "chars": 47030,
+    "bytes": 47449
+  },
+  {
+    "file": "docs/20-form-indemnification-agreement.txt",
+    "raw_file": "raw/20-form-indemnification-agreement.htm",
+    "title": "Form of Indemnification Agreement between Heska Corporation and its directors and certain officers",
+    "exhibit_no": "10.10",
+    "filing_form": "10-K",
+    "filing_date": "2008-03-03",
+    "accession": "0001104659-08-014804",
+    "sec_url": "https://www.sec.gov/Archives/edgar/data/1038133/000110465908014804/a08-2750_1ex10d10.htm",
+    "doc_type": "other",
+    "parties": [
+      "Heska Corporation",
+      "Directors and certain officers (form)"
+    ],
+    "chars": 32293,
+    "bytes": 32439,
+    "notes": "Form agreement, not an executed copy."
+  },
+  {
+    "file": "docs/21-equity-incentive-plan.txt",
+    "raw_file": "raw/21-equity-incentive-plan.htm",
+    "title": "Heska Corporation Stock Incentive Plan (as amended and restated; later renamed Equity Incentive Plan)",
+    "exhibit_no": "10.4",
+    "filing_form": "10-Q",
+    "filing_date": "2019-08-07",
+    "accession": "0001038133-19-000050",
+    "sec_url": "https://www.sec.gov/Archives/edgar/data/1038133/000103813319000050/heska-06302019xexx10x4.htm",
+    "doc_type": "other",
+    "parties": [
+      "Heska Corporation"
+    ],
+    "chars": 64806,
+    "bytes": 65003,
+    "notes": "Governs treatment of equity awards on a Change in Control / Corporate Transaction."
+  },
+  {
+    "file": "docs/22-mbio-merger-agreement.txt",
+    "raw_file": "raw/22-mbio-merger-agreement.htm",
+    "title": "Agreement and Plan of Merger among Heska Corporation, Mbio Merger Sub, Inc., Mbio Diagnostics, Inc. and Shareholder Representative Services LLC (September 9, 2022)",
+    "exhibit_no": "2.4",
+    "filing_form": "10-Q",
+    "filing_date": "2022-11-08",
+    "accession": "0001038133-22-000043",
+    "sec_url": "https://www.sec.gov/Archives/edgar/data/1038133/000103813322000043/heska-09302022xex2x4.htm",
+    "doc_type": "merger",
+    "parties": [
+      "Heska Corporation",
+      "Mbio Merger Sub, Inc.",
+      "Mbio Diagnostics, Inc.",
+      "Shareholder Representative Services LLC"
+    ],
+    "chars": 297710,
+    "bytes": 299108,
+    "notes": "Heska's 2022 acquisition of Mbio Diagnostics, Inc.",
+    "redactions": "Confidential terms redacted by the filer ([***] or blanks) per SEC confidential treatment rules."
+  },
+  {
+    "file": "docs/23-scil-share-purchase-agreement.txt",
+    "raw_file": "raw/23-scil-share-purchase-agreement.htm",
+    "title": "Agreement regarding the sale and purchase of the sole share in scil animal care company GmbH among Heska Corporation, Heska GmbH, Covetrus Animal Health Holdings Limited and Covetrus, Inc. (January 14, 2020)",
+    "exhibit_no": "2.1",
+    "filing_form": "10-K",
+    "filing_date": "2020-02-28",
+    "accession": "0001038133-20-000013",
+    "sec_url": "https://www.sec.gov/Archives/edgar/data/1038133/000103813320000013/heska-12312019ex2x1.htm",
+    "doc_type": "other",
+    "parties": [
+      "Heska Corporation",
+      "Heska GmbH",
+      "Covetrus Animal Health Holdings Limited",
+      "Covetrus, Inc."
+    ],
+    "chars": 191467,
+    "bytes": 192037,
+    "notes": "German-law share purchase agreement (English text) for Heska's 2020 acquisition of scil animal care company GmbH from Covetrus.",
+    "redactions": "Confidential terms redacted by the filer ([***] or blanks) per SEC confidential treatment rules."
+  },
+  {
+    "file": "docs/24-form-voting-agreement-antech.txt",
+    "raw_file": "raw/24-form-voting-agreement-antech.htm",
+    "title": "Form of Voting Agreement between Antech Diagnostics, Inc. and certain Heska stockholders (March 31, 2023)",
+    "exhibit_no": "99.1",
+    "filing_form": "8-K",
+    "filing_date": "2023-04-03",
+    "accession": "0001140361-23-015841",
+    "sec_url": "https://www.sec.gov/Archives/edgar/data/1038133/000114036123015841/brhc10050827_ex99-1.htm",
+    "doc_type": "merger",
+    "parties": [
+      "Antech Diagnostics, Inc.",
+      "Certain stockholders of Heska Corporation (form)"
+    ],
+    "chars": 38737,
+    "bytes": 38945,
+    "notes": "Form; stockholder names left blank ([●]) in the filed exhibit."
+  }
+]

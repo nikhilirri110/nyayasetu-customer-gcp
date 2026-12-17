@@ -1,0 +1,468 @@
+[
+  {
+    "file": "docs/01-merger-agreement-amgen.txt",
+    "raw_file": "raw/01-merger-agreement-amgen.htm",
+    "title": "Agreement and Plan of Merger among ChemoCentryx, Inc., Amgen Inc. and Carnation Merger Sub, Inc. (August 3, 2022)",
+    "exhibit_no": "2.1",
+    "filing_form": "8-K",
+    "filing_date": "2022-08-04",
+    "accession": "0001193125-22-211865",
+    "sec_url": "https://www.sec.gov/Archives/edgar/data/1340652/000119312522211865/d391452dex21.htm",
+    "doc_type": "merger",
+    "parties": [
+      "ChemoCentryx, Inc.",
+      "Amgen Inc.",
+      "Carnation Merger Sub, Inc."
+    ],
+    "chars": 262029,
+    "bytes": 263064,
+    "notes": "Reverse triangular merger at $52.00 per share in cash. Delaware law (Section 11.07). The 8-K describes a termination fee of about $119 million payable by ChemoCentryx in some circumstances."
+  },
+  {
+    "file": "docs/02-vifor-avacopan-collaboration-license-agreement.txt",
+    "raw_file": "raw/02-vifor-avacopan-collaboration-license-agreement.htm",
+    "title": "Collaboration and License Agreement between ChemoCentryx, Inc. and Vifor (International) Ltd. for CCX168 (avacopan, later TAVNEOS) (May 9, 2016)",
+    "exhibit_no": "10.1",
+    "filing_form": "10-Q",
+    "filing_date": "2016-08-09",
+    "accession": "0001193125-16-676454",
+    "sec_url": "https://www.sec.gov/Archives/edgar/data/1340652/000119312516676454/d225682dex101.htm",
+    "doc_type": "license",
+    "parties": [
+      "ChemoCentryx, Inc.",
+      "Vifor (International) Ltd."
+    ],
+    "chars": 232376,
+    "bytes": 233570,
+    "notes": "The license for the company's key asset. It defines \"Change of Control\" (Section 1.17), excludes an acquirer's pre-existing affiliates after a Change of Control, and at Section 16.5 lets either party assign without consent in a sale of the business relating to the Product \"by merger ... sale of stock ... or otherwise\", with reverse triangular mergers named expressly. New York law (Section 16.1). VIT later assigned the agreement to Vifor Fresenius Medical Care Renal Pharma Ltd. (see doc 04 recitals).",
+    "redactions": "Confidential terms omitted under a 2016-2018 SEC confidential treatment request (shown as [*] or [***])."
+  },
+  {
+    "file": "docs/03-vifor-stock-purchase-agreement.txt",
+    "raw_file": "raw/03-vifor-stock-purchase-agreement.htm",
+    "title": "Stock Purchase Agreement between ChemoCentryx, Inc. and Vifor (International) Ltd. (May 9, 2016)",
+    "exhibit_no": "10.2",
+    "filing_form": "10-Q",
+    "filing_date": "2016-08-09",
+    "accession": "0001193125-16-676454",
+    "sec_url": "https://www.sec.gov/Archives/edgar/data/1340652/000119312516676454/d225682dex102.htm",
+    "doc_type": "other",
+    "parties": [
+      "ChemoCentryx, Inc.",
+      "Vifor (International) Ltd."
+    ],
+    "chars": 25860,
+    "bytes": 25984,
+    "notes": "Equity investment made alongside the avacopan license. Section 4 restricts transfers during a Transfer Restriction Period (a lock-up), except for tender offers that would result in a Change of Control as defined in the Collaboration and License Agreement. New York law.",
+    "redactions": "Confidential terms omitted under a 2016-2018 SEC confidential treatment request (shown as [*] or [***])."
+  },
+  {
+    "file": "docs/04-vifor-avacopan-cla-amendment-may-2017.txt",
+    "raw_file": "raw/04-vifor-avacopan-cla-amendment-may-2017.htm",
+    "title": "Amendment to Collaboration and License Agreement (CCX168/avacopan) between ChemoCentryx, Inc. and Vifor Fresenius Medical Care Renal Pharma Ltd. (effective May 22, 2017)",
+    "exhibit_no": "10.1",
+    "filing_form": "10-Q",
+    "filing_date": "2017-08-08",
+    "accession": "0001193125-17-251378",
+    "sec_url": "https://www.sec.gov/Archives/edgar/data/1340652/000119312517251378/d425283dex101.htm",
+    "doc_type": "license",
+    "parties": [
+      "ChemoCentryx, Inc.",
+      "Vifor Fresenius Medical Care Renal Pharma Ltd."
+    ],
+    "chars": 11494,
+    "bytes": 11578,
+    "notes": "Amends doc 02. The recitals record that VIT assigned the agreement to VFMCRP.",
+    "redactions": "Confidential terms omitted under a 2016-2018 SEC confidential treatment request (shown as [*] or [***])."
+  },
+  {
+    "file": "docs/05-vifor-ccx168-letter-agreement-expanded-territory.txt",
+    "raw_file": "raw/05-vifor-ccx168-letter-agreement-expanded-territory.htm",
+    "title": "Letter Agreement between ChemoCentryx, Inc. and Vifor (International) Ltd. re Grant of Rights to CCX168 in Expanded Territory (February 13, 2017)",
+    "exhibit_no": "10.1",
+    "filing_form": "10-Q",
+    "filing_date": "2017-05-10",
+    "accession": "0001193125-17-165962",
+    "sec_url": "https://www.sec.gov/Archives/edgar/data/1340652/000119312517165962/d370981dex101.htm",
+    "doc_type": "license",
+    "parties": [
+      "ChemoCentryx, Inc.",
+      "Vifor (International) Ltd."
+    ],
+    "chars": 21869,
+    "bytes": 22003,
+    "notes": "Extends the CCX168 rights to further countries. New York law (paragraph 10).",
+    "redactions": "Confidential terms omitted under a 2016-2018 SEC confidential treatment request (shown as [*] or [***])."
+  },
+  {
+    "file": "docs/06-vifor-ccx168-letter-agreement-china.txt",
+    "raw_file": "raw/06-vifor-ccx168-letter-agreement-china.htm",
+    "title": "Letter Agreement between ChemoCentryx, Inc. and Vifor (International) Ltd. re Grant of Rights to CCX168 in China (June 6, 2018)",
+    "exhibit_no": "10.1",
+    "filing_form": "10-Q",
+    "filing_date": "2018-08-09",
+    "accession": "0001193125-18-244388",
+    "sec_url": "https://www.sec.gov/Archives/edgar/data/1340652/000119312518244388/d440603dex101.htm",
+    "doc_type": "license",
+    "parties": [
+      "ChemoCentryx, Inc.",
+      "Vifor (International) Ltd."
+    ],
+    "chars": 13692,
+    "bytes": 13788,
+    "notes": "New York law.",
+    "redactions": "Confidential terms omitted under a 2016-2018 SEC confidential treatment request (shown as [*] or [***])."
+  },
+  {
+    "file": "docs/07-vifor-ccx140-collaboration-license-agreement.txt",
+    "raw_file": "raw/07-vifor-ccx140-collaboration-license-agreement.htm",
+    "title": "Collaboration and License Agreement between ChemoCentryx, Inc. and Vifor (International) Ltd. for CCX140 (December 22, 2016)",
+    "exhibit_no": "10.25",
+    "filing_form": "10-K",
+    "filing_date": "2017-03-14",
+    "accession": "0001193125-17-082093",
+    "sec_url": "https://www.sec.gov/Archives/edgar/data/1340652/000119312517082093/d324073dex1025.htm",
+    "doc_type": "license",
+    "parties": [
+      "ChemoCentryx, Inc.",
+      "Vifor (International) Ltd."
+    ],
+    "chars": 249768,
+    "bytes": 251101,
+    "notes": "A second Vifor license, for CCX140. Its Change of Control definition (Section 1.18) and assignment clause (Section 16.5) are the same kind as doc 02. New York law.",
+    "redactions": "Confidential terms omitted under a 2016-2018 SEC confidential treatment request (shown as [*] or [***])."
+  },
+  {
+    "file": "docs/08-vifor-ccx140-letter-agreement-china.txt",
+    "raw_file": "raw/08-vifor-ccx140-letter-agreement-china.htm",
+    "title": "Letter Agreement between ChemoCentryx, Inc. and Vifor (International) Ltd. re Grant of Rights to CCX140 in China (June 6, 2018)",
+    "exhibit_no": "10.2",
+    "filing_form": "10-Q",
+    "filing_date": "2018-08-09",
+    "accession": "0001193125-18-244388",
+    "sec_url": "https://www.sec.gov/Archives/edgar/data/1340652/000119312518244388/d440603dex102.htm",
+    "doc_type": "license",
+    "parties": [
+      "ChemoCentryx, Inc.",
+      "Vifor (International) Ltd."
+    ],
+    "chars": 13378,
+    "bytes": 13468,
+    "notes": "New York law.",
+    "redactions": "Confidential terms omitted under a 2016-2018 SEC confidential treatment request (shown as [*] or [***])."
+  },
+  {
+    "file": "docs/09-vifor-ccx140-cla-amendment-june-2018.txt",
+    "raw_file": "raw/09-vifor-ccx140-cla-amendment-june-2018.htm",
+    "title": "Amendment to Collaboration and License Agreement (CCX140) between ChemoCentryx, Inc. and Vifor Fresenius Medical Care Renal Pharma Ltd. (effective June 6, 2018)",
+    "exhibit_no": "10.3",
+    "filing_form": "10-Q",
+    "filing_date": "2018-08-09",
+    "accession": "0001193125-18-244388",
+    "sec_url": "https://www.sec.gov/Archives/edgar/data/1340652/000119312518244388/d440603dex103.htm",
+    "doc_type": "license",
+    "parties": [
+      "ChemoCentryx, Inc.",
+      "Vifor Fresenius Medical Care Renal Pharma Ltd."
+    ],
+    "chars": 10913,
+    "bytes": 11013,
+    "notes": "Amends doc 07.",
+    "redactions": "Confidential terms omitted under a 2016-2018 SEC confidential treatment request (shown as [*] or [***])."
+  },
+  {
+    "file": "docs/10-vifor-manufacturing-supply-agreement.txt",
+    "raw_file": "raw/10-vifor-manufacturing-supply-agreement.htm",
+    "title": "Manufacturing and Supply Agreement between ChemoCentryx, Inc. and Vifor Fresenius Medical Care Renal Pharma Ltd. (effective October 29, 2020)",
+    "exhibit_no": "10.34",
+    "filing_form": "10-K",
+    "filing_date": "2021-03-01",
+    "accession": "0001564590-21-009883",
+    "sec_url": "https://www.sec.gov/Archives/edgar/data/1340652/000156459021009883/ccxi-ex1034_274.htm",
+    "doc_type": "supply",
+    "parties": [
+      "ChemoCentryx, Inc.",
+      "Vifor Fresenius Medical Care Renal Pharma Ltd."
+    ],
+    "chars": 83758,
+    "bytes": 84281,
+    "notes": "ChemoCentryx supplies avacopan bulk drug product to VFMCRP. Section 13.4 applies the license agreement's assignment clause (Section 16.5) to this agreement, so the change-of-control answer depends on doc 02. New York law (Section 13.14).",
+    "redactions": "Terms the filer deemed immaterial and competitively harmful are omitted under Reg. S-K Item 601(b)(10)(iv) (shown as [***])."
+  },
+  {
+    "file": "docs/11-patheon-master-manufacturing-services-agreement.txt",
+    "raw_file": "raw/11-patheon-master-manufacturing-services-agreement.htm",
+    "title": "Master Manufacturing Services Agreement between Patheon Pharmaceuticals Inc. and ChemoCentryx, Inc. (March 18, 2020)",
+    "exhibit_no": "10.1",
+    "filing_form": "10-Q",
+    "filing_date": "2020-08-10",
+    "accession": "0001564590-20-038951",
+    "sec_url": "https://www.sec.gov/Archives/edgar/data/1340652/000156459020038951/ccxi-ex101_480.htm",
+    "doc_type": "supply",
+    "parties": [
+      "Patheon Pharmaceuticals Inc.",
+      "ChemoCentryx, Inc."
+    ],
+    "chars": 143338,
+    "bytes": 144315,
+    "notes": "Contract manufacturing (CMO) agreement. Section 13.6 limits assignment and subcontracting, and the client's assignment right turns on whether the assignment happens in a \"change of control situation\" and whether the assignee is a Patheon competitor.",
+    "redactions": "Terms the filer deemed immaterial and competitively harmful are omitted under Reg. S-K Item 601(b)(10)(iv) (shown as [***])."
+  },
+  {
+    "file": "docs/12-patheon-product-agreement.txt",
+    "raw_file": "raw/12-patheon-product-agreement.htm",
+    "title": "Product Agreement under the Master Manufacturing Services Agreement between Patheon Pharmaceuticals Inc. and ChemoCentryx, Inc. (May 8, 2020)",
+    "exhibit_no": "10.2",
+    "filing_form": "10-Q",
+    "filing_date": "2020-08-10",
+    "accession": "0001564590-20-038951",
+    "sec_url": "https://www.sec.gov/Archives/edgar/data/1340652/000156459020038951/ccxi-ex102_481.htm",
+    "doc_type": "supply",
+    "parties": [
+      "Patheon Pharmaceuticals Inc.",
+      "ChemoCentryx, Inc."
+    ],
+    "chars": 6354,
+    "bytes": 6404,
+    "notes": "Product-level order made under doc 11.",
+    "redactions": "Terms the filer deemed immaterial and competitively harmful are omitted under Reg. S-K Item 601(b)(10)(iv) (shown as [***])."
+  },
+  {
+    "file": "docs/13-hovione-commercial-manufacturing-agreement.txt",
+    "raw_file": "raw/13-hovione-commercial-manufacturing-agreement.htm",
+    "title": "Commercial Manufacturing Agreement (Avacopan) between ChemoCentryx, Inc. and Hovione LLC (August 26, 2020)",
+    "exhibit_no": "10.1",
+    "filing_form": "10-Q",
+    "filing_date": "2020-11-09",
+    "accession": "0001564590-20-052521",
+    "sec_url": "https://www.sec.gov/Archives/edgar/data/1340652/000156459020052521/ccxi-ex101_729.htm",
+    "doc_type": "supply",
+    "parties": [
+      "ChemoCentryx, Inc.",
+      "Hovione LLC"
+    ],
+    "chars": 133965,
+    "bytes": 134808,
+    "notes": "Supply of avacopan drug substance. Section 17.1 allows assignment without consent, on notice, to \"the successor entity or acquirer in the event of the merger, consolidation or change of control\". New York law (Section 17.8), with arbitration in New York.",
+    "redactions": "Terms the filer deemed immaterial and competitively harmful are omitted under Reg. S-K Item 601(b)(10)(iv) (shown as [***])."
+  },
+  {
+    "file": "docs/14-hercules-amended-restated-loan-security-agreement.txt",
+    "raw_file": "raw/14-hercules-amended-restated-loan-security-agreement.htm",
+    "title": "Amended and Restated Loan and Security Agreement among ChemoCentryx, Inc., its Qualified Subsidiaries, the lenders party thereto and Hercules Capital, Inc., as agent (January 8, 2020)",
+    "exhibit_no": "10.1",
+    "filing_form": "10-Q",
+    "filing_date": "2020-05-11",
+    "accession": "0001564590-20-024294",
+    "sec_url": "https://www.sec.gov/Archives/edgar/data/1340652/000156459020024294/ccxi-ex101_17.htm",
+    "doc_type": "credit",
+    "parties": [
+      "ChemoCentryx, Inc.",
+      "Hercules Capital, Inc."
+    ],
+    "chars": 228105,
+    "bytes": 229520,
+    "notes": "Section 7.11 says the borrower shall not \"suffer a Change in Control\", and a Change in Control triggers mandatory prepayment with a Prepayment Charge. California law (Section 11.8). Outcome from the filings: the closing 8-K (Oct 20, 2022, Item 1.02) says the loan was prepaid and terminated at the merger, with $1,734,129.14 of end-of-term and prepayment charges.",
+    "redactions": "Terms the filer deemed immaterial and competitively harmful are omitted under Reg. S-K Item 601(b)(10)(iv) (shown as [***])."
+  },
+  {
+    "file": "docs/15-hercules-lsa-first-amendment.txt",
+    "raw_file": "raw/15-hercules-lsa-first-amendment.htm",
+    "title": "First Amendment to Amended and Restated Loan and Security Agreement between ChemoCentryx, Inc. and Hercules Capital, Inc. (July 23, 2021)",
+    "exhibit_no": "10.1",
+    "filing_form": "10-Q",
+    "filing_date": "2021-11-09",
+    "accession": "0000950170-21-003767",
+    "sec_url": "https://www.sec.gov/Archives/edgar/data/1340652/000095017021003767/ccxi-ex10_1.htm",
+    "doc_type": "credit",
+    "parties": [
+      "ChemoCentryx, Inc.",
+      "Hercules Capital, Inc."
+    ],
+    "chars": 14525,
+    "bytes": 14629,
+    "notes": "California law.",
+    "redactions": "Terms the filer deemed immaterial and competitively harmful are omitted under Reg. S-K Item 601(b)(10)(iv) (shown as [***])."
+  },
+  {
+    "file": "docs/16-hercules-lsa-second-amendment.txt",
+    "raw_file": "raw/16-hercules-lsa-second-amendment.htm",
+    "title": "Second Amendment to Amended and Restated Loan and Security Agreement between ChemoCentryx, Inc. and Hercules Capital, Inc. (December 15, 2021)",
+    "exhibit_no": "10.43",
+    "filing_form": "10-K",
+    "filing_date": "2022-03-01",
+    "accession": "0000950170-22-002561",
+    "sec_url": "https://www.sec.gov/Archives/edgar/data/1340652/000095017022002561/ccxi-ex10_43.htm",
+    "doc_type": "credit",
+    "parties": [
+      "ChemoCentryx, Inc.",
+      "Hercules Capital, Inc."
+    ],
+    "chars": 13760,
+    "bytes": 13856,
+    "notes": "California law.",
+    "redactions": "Terms the filer deemed immaterial and competitively harmful are omitted under Reg. S-K Item 601(b)(10)(iv) (shown as [***])."
+  },
+  {
+    "file": "docs/17-hercules-right-to-invest-agreement.txt",
+    "raw_file": "raw/17-hercules-right-to-invest-agreement.htm",
+    "title": "Right to Invest Agreement between ChemoCentryx, Inc. and Hercules Capital, Inc. (January 8, 2020)",
+    "exhibit_no": "10.2",
+    "filing_form": "10-Q",
+    "filing_date": "2020-05-11",
+    "accession": "0001564590-20-024294",
+    "sec_url": "https://www.sec.gov/Archives/edgar/data/1340652/000156459020024294/ccxi-ex102_16.htm",
+    "doc_type": "credit",
+    "parties": [
+      "ChemoCentryx, Inc.",
+      "Hercules Capital, Inc."
+    ],
+    "chars": 8918,
+    "bytes": 8990,
+    "notes": "The lender's equity participation right. Assignment follows Section 11.7 of the Loan Agreement."
+  },
+  {
+    "file": "docs/18-are-san-carlos-lease.txt",
+    "raw_file": "raw/18-are-san-carlos-lease.htm",
+    "title": "Lease Agreement between ARE-San Francisco No. 63, LLC and ChemoCentryx, Inc. for 835 Industrial Road, San Carlos, California (July 31, 2019)",
+    "exhibit_no": "10.1",
+    "filing_form": "10-Q",
+    "filing_date": "2019-11-04",
+    "accession": "0001564590-19-039820",
+    "sec_url": "https://www.sec.gov/Archives/edgar/data/1340652/000156459019039820/ccxi-ex101_63.htm",
+    "doc_type": "lease",
+    "parties": [
+      "ARE-San Francisco No. 63, LLC",
+      "ChemoCentryx, Inc."
+    ],
+    "chars": 267085,
+    "bytes": 268769,
+    "notes": "Headquarters lease. Under Section 22, a change of control is a deemed assignment that needs landlord consent, with carve-outs (including a \"Control Permitted Assignment\"). Includes the work letter and construction matrices. California law."
+  },
+  {
+    "file": "docs/19-portola-mountain-view-lease-2004.txt",
+    "raw_file": "raw/19-portola-mountain-view-lease-2004.htm",
+    "title": "Standard Industrial/Commercial Multi-Tenant Lease - Net (AIR form) between Portola Land Company and ChemoCentryx Inc. for 840-850 Maude Avenue, Mountain View, California (April 20, 2004)",
+    "exhibit_no": "10.11",
+    "filing_form": "S-1",
+    "filing_date": "2011-10-14",
+    "accession": "0001193125-11-271825",
+    "sec_url": "https://www.sec.gov/Archives/edgar/data/1340652/000119312511271825/d237820dex1011.htm",
+    "doc_type": "lease",
+    "parties": [
+      "Portola Land Company",
+      "ChemoCentryx, Inc."
+    ],
+    "chars": 141059,
+    "bytes": 141988,
+    "notes": "Former headquarters lease (AIR form). Paragraph 12.1(b): \"A change in the control of Lessee shall constitute an assignment requiring consent\", with 45% or more of voting control transferred counting as a change in control. Paragraph 12.1(c) covers transactions that cut net worth by more than 25%. Paragraph 5 can require an additional security deposit after a change in control. The landlord later became Google (doc 21)."
+  },
+  {
+    "file": "docs/20-mountain-view-lease-first-amendment-2012.txt",
+    "raw_file": "raw/20-mountain-view-lease-first-amendment-2012.htm",
+    "title": "First Amendment to Lease Agreement between Portola Land Company and ChemoCentryx (August 16, 2012)",
+    "exhibit_no": "10.1",
+    "filing_form": "10-Q",
+    "filing_date": "2012-11-13",
+    "accession": "0001193125-12-467494",
+    "sec_url": "https://www.sec.gov/Archives/edgar/data/1340652/000119312512467494/d398663dex101.htm",
+    "doc_type": "lease",
+    "parties": [
+      "Portola Land Company",
+      "ChemoCentryx, Inc."
+    ],
+    "chars": 9307,
+    "bytes": 9359,
+    "notes": "Amends doc 19."
+  },
+  {
+    "file": "docs/21-mountain-view-lease-third-amendment-2019.txt",
+    "raw_file": "raw/21-mountain-view-lease-third-amendment-2019.htm",
+    "title": "Third Amendment to Lease between Google LLC and ChemoCentryx, Inc. (dated April 5, 2019, effective May 1, 2019)",
+    "exhibit_no": "10.1",
+    "filing_form": "10-Q",
+    "filing_date": "2019-08-05",
+    "accession": "0001193125-19-212993",
+    "sec_url": "https://www.sec.gov/Archives/edgar/data/1340652/000119312519212993/d710696dex101.htm",
+    "doc_type": "lease",
+    "parties": [
+      "Google LLC",
+      "ChemoCentryx, Inc."
+    ],
+    "chars": 18688,
+    "bytes": 18870,
+    "notes": "Amends doc 19. The Second Amendment (2017) and the 2020 extension letter are not included."
+  },
+  {
+    "file": "docs/22-employment-agreement-schall-ceo.txt",
+    "raw_file": "raw/22-employment-agreement-schall-ceo.htm",
+    "title": "Amended and Restated Employment Agreement between ChemoCentryx, Inc. and Thomas J. Schall, Ph.D. (effective January 1, 2008)",
+    "exhibit_no": "10.6",
+    "filing_form": "S-1",
+    "filing_date": "2011-10-14",
+    "accession": "0001193125-11-271825",
+    "sec_url": "https://www.sec.gov/Archives/edgar/data/1340652/000119312511271825/d237820dex106.htm",
+    "doc_type": "employment",
+    "parties": [
+      "ChemoCentryx, Inc.",
+      "Thomas J. Schall, Ph.D."
+    ],
+    "chars": 45865,
+    "bytes": 46316,
+    "notes": "President and CEO. Defines \"Change in Control\" and sets change-in-control severance terms. California law (Section 9.4)."
+  },
+  {
+    "file": "docs/23-employment-agreement-butt-coo.txt",
+    "raw_file": "raw/23-employment-agreement-butt-coo.htm",
+    "title": "Employment Agreement (offer letter) between ChemoCentryx, Inc. and Tausif Butt, Executive Vice President, Chief Operating Officer (December 23, 2020; effective December 28, 2020)",
+    "exhibit_no": "10.13",
+    "filing_form": "10-K",
+    "filing_date": "2021-03-01",
+    "accession": "0001564590-21-009883",
+    "sec_url": "https://www.sec.gov/Archives/edgar/data/1340652/000156459021009883/ccxi-ex1013_1434.htm",
+    "doc_type": "employment",
+    "parties": [
+      "ChemoCentryx, Inc.",
+      "Tausif Butt"
+    ],
+    "chars": 65565,
+    "bytes": 65960,
+    "notes": "Double-trigger \"CIC Severance Benefits\" if employment is terminated without Cause, or he resigns for Good Reason, within 12 months after a Change in Control (defined in Exhibit C). Separate \"Non-CIC Severance Benefits\" apply otherwise. Includes the Confidential Information and Inventions Assignment Agreement."
+  },
+  {
+    "file": "docs/24-employment-agreement-jain-cmo.txt",
+    "raw_file": "raw/24-employment-agreement-jain-cmo.htm",
+    "title": "Employment Agreement (offer letter) between ChemoCentryx, Inc. and Rita I. Jain, M.D., Executive Vice President, Chief Medical Officer (October 5, 2021)",
+    "exhibit_no": "10.16",
+    "filing_form": "10-K",
+    "filing_date": "2022-03-01",
+    "accession": "0000950170-22-002561",
+    "sec_url": "https://www.sec.gov/Archives/edgar/data/1340652/000095017022002561/ccxi-ex10_16.htm",
+    "doc_type": "employment",
+    "parties": [
+      "ChemoCentryx, Inc.",
+      "Rita I. Jain, M.D."
+    ],
+    "chars": 64706,
+    "bytes": 65065,
+    "notes": "Double-trigger change-in-control severance of the same kind as doc 23."
+  },
+  {
+    "file": "docs/25-form-indemnification-agreement.txt",
+    "raw_file": "raw/25-form-indemnification-agreement.htm",
+    "title": "Form of Indemnification Agreement between ChemoCentryx, Inc. and its directors and officers",
+    "exhibit_no": "10.18",
+    "filing_form": "S-1/A",
+    "filing_date": "2012-01-23",
+    "accession": "0001193125-12-020446",
+    "sec_url": "https://www.sec.gov/Archives/edgar/data/1340652/000119312512020446/d237820dex1018.htm",
+    "doc_type": "other",
+    "parties": [
+      "ChemoCentryx, Inc.",
+      "Directors and officers (form)"
+    ],
+    "chars": 50005,
+    "bytes": 50167,
+    "notes": "A form, not an executed agreement. Defines \"Change in Control\", and Section 11 sets how Independent Counsel is chosen for entitlement determinations depending on whether a Change in Control has occurred. Delaware law (Section 22)."
+  }
+]

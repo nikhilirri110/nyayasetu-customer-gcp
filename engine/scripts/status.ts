@@ -1,0 +1,10 @@
+import { db } from '../src/pb.js';
+const pb = await db();
+const number = process.argv[2] || '24-1182';
+const m = await pb.collection('matters').getFirstListItem(pb.filter('number = {:n}', { n: number }));
+console.log(m.name, '|', m.lisa_state, '|', m.lisa_note, '| health', JSON.stringify(m.health));
+const p = await pb.collection('plans').getFirstListItem(pb.filter('matter = {:m}', { m: m.id }), { sort: '-created' });
+console.log('plan', p.kind, p.status, 'cost', p.cost_usd);
+const steps = await pb.collection('plan_steps').getFullList({ filter: pb.filter('plan = {:p}', { p: p.id }), sort: 'seq' });
+for (const s of steps) console.log(` ${String(s.seq).padStart(2)} ${s.status.padEnd(17)} ${String(s.progress).padStart(3)}% ${s.title} — ${s.progress_note}${s.error ? ' ERR ' + s.error.slice(0, 150) : ''}`);
+process.exit(0);

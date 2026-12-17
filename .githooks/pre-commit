@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+# Fast checks on what is being committed. Installed by `npm install`
+# (core.hooksPath = .githooks). CI repeats the important ones.
+set -uo pipefail
+fail=0
+
+# 1. Never commit environment files or keys.
+bad_files=$(git diff --cached --name-only --diff-filter=AM | grep -E '(^|/)\.env(\.[^/]*)?$|(^|/)\.secrets/|\.pem$|(^|/)id_(rsa|ed25519)$|gcp\.json$' | grep -vE '\.example$' || true)
+if [ -n "$bad_files" ]; then echo "pre-commit: refusing to commit secret files:"; echo "$bad_files" | sed 's/^/  /'; fail=1; fi
+
+# 2. Secrets pasted into code (added lines only; prints the file, never the value).
+added=$(git diff --cached -U0 --diff-filter=AM -- . ':!package-lock.json' ':!bun.lock')
+hits=$(printf '%s\n' "$added" | awk '/^\+\+\+ b\//{f=substr($0,7)} /^\+[^+]/{print f"\t"$0}' \
+  | grep -E 'sk-ant-[A-Za-z0-9_-]{20,}|sk-or-v1-[A-Za-z0-9]{20,}|AKIA[A-Z0-9]{16}|-----BEGIN [A-Z ]*PRIVATE KEY-----|sk_live_[A-Za-z0-9]{10,}|whsec_[A-Za-z0-9]{10,}|"private_key": *"' \
+  | cut -f1 | sort -u || true)
+if [ -n "$hits" ]; then echo "pre-commit: what looks like a secret was added in:"; echo "$hits" | sed 's/^/  /'; fail=1; fi
+
+# 3. House style: no em dashes in new product text or code.
+dash=$(printf '%s\n' "$added" | awk '/^\+\+\+ b\//{f=substr($0,7)} /^\+[^+]/{print f"\t"$0}' \
+  | grep -E '^(app|components|lib|engine/src|voice/src)/' | grep -v 'dedash' | grep $'\xe2\x80\x94' | cut -f1 | sort -u || true)
+if [ -n "$dash" ]; then echo "pre-commit: em dash (U+2014) added in (use a comma, colon or hyphen):"; echo "$dash" | sed 's/^/  /'; fail=1; fi
+
+[ $fail -eq 0 ] || echo "pre-commit: fix the above (or, if it is a false alarm, commit with --no-verify)."
+exit $fail

@@ -1,0 +1,144 @@
+{
+  "topic": "Is a reverse triangular merger, forward merger, or stock sale an \"assignment by operation of law\" under an anti-assignment clause?",
+  "retrieved": "2026-09-23",
+  "source": "CourtListener REST API v4 search endpoint (https://www.courtlistener.com/api/rest/v4/search/?type=o), no token",
+  "verification": "Each case name, citation, court, date and URL was returned by the CourtListener v4 search API when queried by cluster_id. verified_snippets are verbatim search highlight excerpts. holding_summary is an editorial summary from general legal knowledge that has NOT been machine-checked against the full opinion text. The opinion and cluster endpoints and the HTML opinion pages were not readable without a token or a browser. Read the opinions before citing any holding.",
+  "api_access_notes": {
+    "search_v4_anonymous": "works (HTTP 200); throttled to 5 requests/min without a token (HTTP 429)",
+    "clusters_and_opinions_v4_anonymous": "HTTP 401, token required",
+    "website_opinion_pages_scripted": "HTTP 202 bot challenge"
+  },
+  "cases": [
+    {
+      "case_name": "Meso Scale Diagnostics, LLC v. Roche Diagnostics GmbH",
+      "citation": [
+        "62 A.3d 62",
+        "2013 Del. Ch. LEXIS 51",
+        "2013 WL 911118"
+      ],
+      "court": "Court of Chancery of Delaware",
+      "court_id": "delch",
+      "date_filed": "2013-02-22",
+      "docket_number": "C.A. No. 5589-VCP",
+      "judge": "Parsons",
+      "absolute_url": "https://www.courtlistener.com/opinion/5146231/meso-scale-diagnostics-llc-v-roche-diagnostics-gmbh/",
+      "courtlistener_cluster_id": 5146231,
+      "cite_count_on_courtlistener": 28,
+      "transaction_type": "Reverse triangular merger (RTM)",
+      "holding_summary": "Held that, on the facts, the reverse triangular merger through which Roche acquired BioVeris was not an assignment \"by operation of law or otherwise\" of BioVeris's license agreement. The target survives and keeps its contracts, and the court declined to treat an RTM like a forward merger.",
+      "verified_snippets": [
+        "\"acquired that separate company through a reverse triangular merger\""
+      ]
+    },
+    {
+      "case_name": "Branmar Theatre Co. v. Branmar, Inc.",
+      "citation": [
+        "264 A.2d 526",
+        "1970 Del. Ch. LEXIS 101"
+      ],
+      "court": "Court of Chancery of Delaware",
+      "court_id": "delch",
+      "date_filed": "1970-03-24",
+      "docket_number": null,
+      "judge": "Short",
+      "absolute_url": "https://www.courtlistener.com/opinion/2105570/branmar-theatre-co-v-branmar-inc/",
+      "courtlistener_cluster_id": 2105570,
+      "cite_count_on_courtlistener": 4,
+      "transaction_type": "Stock sale",
+      "holding_summary": "Held that a sale of all of the tenant corporation's stock was not an assignment of its lease in breach of the lease's anti-assignment clause. The corporate tenant stayed the same legal entity, and the lease did not reach changes in stock ownership.",
+      "verified_snippets": []
+    },
+    {
+      "case_name": "Ppg Industries, Inc., (77-3166), (77-3167) v. Guardian Industries Corporation, (77-3166), (77-3167)",
+      "citation": [
+        "597 F.2d 1090",
+        "202 U.S.P.Q. (BNA) 95",
+        "49 A.L.R. Fed. 878",
+        "13 Ohio Op. 3d 260",
+        "1979 U.S. App. LEXIS 14910"
+      ],
+      "court": "Court of Appeals for the Sixth Circuit",
+      "court_id": "ca6",
+      "date_filed": "1979-05-04",
+      "docket_number": "77-3166, 77-3167",
+      "judge": "Lively, Keith, Merritt",
+      "absolute_url": "https://www.courtlistener.com/opinion/365908/ppg-industries-inc-77-3166-77-3167-v-guardian-industries/",
+      "courtlistener_cluster_id": 365908,
+      "cite_count_on_courtlistener": 37,
+      "transaction_type": "Forward merger (licensee merged out of existence)",
+      "holding_summary": "Under federal patent-license law, a nonassignable patent license did not pass to the surviving corporation when the licensee merged into it. A merger transfers the license by operation of law, and that transfer is barred without the licensor's consent.",
+      "verified_snippets": []
+    },
+    {
+      "case_name": "Cincom Systems, Inc. v. Novelis Corp.",
+      "citation": [
+        "581 F.3d 431",
+        "92 U.S.P.Q. 2d (BNA) 1085",
+        "2009 U.S. App. LEXIS 21172",
+        "2009 WL 3048436"
+      ],
+      "court": "Court of Appeals for the Sixth Circuit",
+      "court_id": "ca6",
+      "date_filed": "2009-09-25",
+      "docket_number": "07-4142",
+      "judge": "Boggs, Gibbons, Griffin",
+      "absolute_url": "https://www.courtlistener.com/opinion/1264740/cincom-systems-inc-v-novelis-corp/",
+      "courtlistener_cluster_id": 1264740,
+      "cite_count_on_courtlistener": 37,
+      "transaction_type": "Internal forward merger / reorganization",
+      "holding_summary": "Held that an internal merger among affiliates transferred a nontransferable software license to a new legal entity, which breached the license. The court applied Ohio law and federal IP policy.",
+      "verified_snippets": []
+    },
+    {
+      "case_name": "Netbula, LLC v. BindView Development Corp.",
+      "citation": [
+        "516 F. Supp. 2d 1137",
+        "2007 U.S. Dist. LEXIS 74416",
+        "2007 WL 2807597"
+      ],
+      "court": "District Court, N.D. California",
+      "court_id": "cand",
+      "date_filed": "2007-09-10",
+      "docket_number": "C06-00711 MJJ",
+      "judge": "Martin J. Jenkins",
+      "absolute_url": "https://www.courtlistener.com/opinion/1579150/netbula-llc-v-bindview-development-corp/",
+      "courtlistener_cluster_id": 1579150,
+      "cite_count_on_courtlistener": 16,
+      "transaction_type": "Reverse triangular merger (RTM)",
+      "holding_summary": "On software copyright license claims, the court found that Symantec's acquisition of BindView by reverse triangular merger did not transfer BindView's license, because BindView survived as the licensee.",
+      "verified_snippets": [
+        "\"Symantec acquired BindView through a reverse triangular merger, by which Symantec created a wholly-owned\"",
+        "\"According to Plaintiff, a transfer of rights is no less a transfer just because it occurs by operation\""
+      ]
+    },
+    {
+      "case_name": "MTA Canada Royalty, Corp. v. Compania Minera Pangea, S.A. DE C.V.",
+      "citation": [],
+      "court": "Superior Court of Delaware",
+      "court_id": "delsuperct",
+      "date_filed": "2020-09-16",
+      "docket_number": "N19C-11-228 AML CCLD",
+      "judge": "LeGrow J.",
+      "absolute_url": "https://www.courtlistener.com/opinion/4785907/mta-canada-royalty-corp-v-compania-minera-pangea-sa-de-cv/",
+      "courtlistener_cluster_id": 4785907,
+      "cite_count_on_courtlistener": 0,
+      "transaction_type": "Merger / operation of law under an anti-assignment clause",
+      "holding_summary": "Delaware Superior Court decision on whether an anti-assignment clause reached a successor by merger and assignments by operation of law. It discusses reverse triangular mergers. The disposition was not summarized here because only search snippets could be read without a token. Read the full opinion before relying on it.",
+      "verified_snippets": [
+        "\"clause unambiguously applies to assignments by operation of law. Buyer argues the anti-assignment clause\"",
+        "\"the anti-assignment clause does not apply to the merger because the agreement does not expressly include mergers within the scope of the clause\"",
+        "\"provision by employing a “reverse triangular merger.” In a reverse triangular merger, the contracting party\"",
+        "\"Upon Defendant’s Motion to Dismiss: GRANTED\""
+      ]
+    }
+  ],
+  "related_not_included": [
+    {
+      "case_name": "Meso Scale Diagnostics, LLC v. Roche Diagnostics GmbH (post-trial)",
+      "date_filed": "2014-06-25",
+      "court": "Court of Chancery of Delaware",
+      "absolute_url": "https://www.courtlistener.com/opinion/2704906/meso-scale-diagnostics-llc-v-roche-diagnostics-gmbh/",
+      "note": "Later opinion in the same case; no reporter citation returned by CourtListener"
+    }
+  ]
+}

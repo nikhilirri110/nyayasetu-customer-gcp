@@ -1,0 +1,71 @@
+# Nyaya Setu on the India server
+
+Each firm gets a private instance at `https://<sub>.nyayasetu.councilgpt.com`. The super admin console is at `https://nyayasetu.councilgpt.com`. Everything sits beside the live site (`app.in.councilgpt.com`) and touches it in only one way: its Traefik container is attached to each `ns-*-edge` network at runtime.
+
+## Layout
+
+| Path | What |
+|---|---|
+| `/opt/nyayasetu/src` | `v5-India` source. `.ns-version` holds its commit. |
+| `/opt/nyayasetu/base.env` | Shared keys copied from the live `.env.prod`: AI, GCP, Indian Kanoon, SES, backup bucket. |
+| `/opt/nyayasetu/secrets/gcp.json` | Google service account (voice, transcription). |
+| `/opt/nyayasetu/console/.env` | Console settings and secrets. |
+| `/opt/nyayasetu/firms/<sub>/.env` | One firm: version, secrets, console key (mode 600). |
+| `/opt/nyayasetu/shared-source.env` | Read-only access to the live PocketBase, for `ns import-shared`. |
+
+## Containers
+
+- **Console** (compose project `ns-console`):
+  - `ns-console-app`: the console UI;
+  - `ns-console-pb`: the console's database;
+  - `ns-console-provisioner`: runs `ns`; holds the Docker socket; private network only;
+  - `ns-causelist`: the shared High Court cause-list reader.
+- **Each firm** (`ns-<sub>`): `ns-<sub>-app`, `ns-<sub>-pb`, `engine`, `voice`, `gotenberg`, on the networks `ns-<sub>-int` and `ns-<sub>-edge`.
+
+## Everyday commands
+
+Run these on the server as root.
+
+```sh
+docker exec ns-console-provisioner ns status
+docker exec ns-console-provisioner ns backup medhaslaw manual
+docker exec ns-console-provisioner ns restore medhaslaw s3://<bucket>/nyayasetu/medhaslaw/nightly/<file>.zip
+docker exec ns-console-provisioner ns upgrade medhaslaw            # newest version, backup first
+docker exec ns-console-provisioner ns rollback medhaslaw
+```
+
+## Releasing a new version
+
+```sh
+# from the Mac: copy the branch to the server
+git -C lisa archive --format=tar v5-India | ssh root@app.in.councilgpt.com 'rm -rf /opt/nyayasetu/src.new && mkdir -p /opt/nyayasetu/src.new && tar -x -C /opt/nyayasetu/src.new'
+ssh root@app.in.councilgpt.com 'cd /opt/nyayasetu && echo <commit> > src.new/.ns-version && rm -rf src.old && mv src src.old && mv src.new src && src/deploy/nyayasetu/ns build && src/deploy/nyayasetu/ns console-up'
+```
+
+After that, firms upgrade from the console: click Upgrade, or turn on Auto-upgrade and the console upgrades the firm at 02:00 IST.
+
+## Backups
+
+- **Nightly:** at 01:30 IST through `/etc/cron.d/nyayasetu`, to `s3://$BACKUP_S3_BUCKET/nyayasetu/<sub>/nightly/`. The 14 newest are kept.
+- **Pre-upgrade:** one before every upgrade, under `.../pre-upgrade/`. The 5 newest are kept.
+- **Console:** the console's own database goes to `nyayasetu/_console/`.
+
+Each backup holds the PocketBase database and every uploaded file. Logs are in `/var/log/nyayasetu-backup.log`.
+
+## Re-attaching Traefik
+
+The live site's deploys can recreate its Traefik. `ns-attach.timer` re-attaches it every minute, so firm sites come back within a minute.
+
+## Removing Nyaya Setu
+
+1. Run the following on the server:
+
+   ```sh
+   docker exec ns-console-provisioner ns destroy-all
+   systemctl disable --now ns-attach.timer
+   rm /etc/cron.d/nyayasetu /etc/systemd/system/ns-attach.*
+   rm -rf /opt/nyayasetu
+   ```
+
+2. Delete the `nyayasetu` and `*.nyayasetu` DNS records in Cloudflare.
+3. Delete `s3://<bucket>/nyayasetu/` if the backups are no longer wanted.

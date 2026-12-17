@@ -1,0 +1,54 @@
+# Dependency update PRs into the core branch (v5-matter-os). Weekly, grouped
+# so each package gets at most one routine PR a week; security updates come
+# as soon as GitHub knows about them. Nothing merges by itself: CI must pass
+# and a person merges, then ships to a site as usual (docs/v5/DEPLOY.md).
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    target-branch: v5-matter-os
+    schedule: { interval: weekly, day: monday }
+    open-pull-requests-limit: 5
+    groups:
+      minor-and-patch:
+        update-types: [minor, patch]
+  - package-ecosystem: npm
+    directory: /engine
+    target-branch: v5-matter-os
+    schedule: { interval: weekly, day: monday }
+    open-pull-requests-limit: 3
+    groups:
+      minor-and-patch:
+        update-types: [minor, patch]
+  - package-ecosystem: npm
+    directory: /voice
+    target-branch: v5-matter-os
+    schedule: { interval: weekly, day: monday }
+    open-pull-requests-limit: 3
+    groups:
+      minor-and-patch:
+        update-types: [minor, patch]
+  - package-ecosystem: npm
+    directory: /browser
+    target-branch: v5-matter-os
+    schedule: { interval: weekly, day: monday }
+    open-pull-requests-limit: 3
+    groups:
+      minor-and-patch:
+        update-types: [minor, patch]
+  # Base images (node, playwright, alpine) and the pinned compose images.
+  - package-ecosystem: docker
+    directories: [/, /engine, /voice, /browser, /infra/v5/pocketbase]
+    target-branch: v5-matter-os
+    schedule: { interval: weekly, day: monday }
+    open-pull-requests-limit: 3
+  - package-ecosystem: docker-compose
+    directory: /
+    target-branch: v5-matter-os
+    schedule: { interval: weekly, day: monday }
+    open-pull-requests-limit: 2
+  - package-ecosystem: github-actions
+    directory: /
+    target-branch: v5-matter-os
+    schedule: { interval: monthly }
+    open-pull-requests-limit: 2

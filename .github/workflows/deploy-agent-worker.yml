@@ -1,0 +1,50 @@
+name: Deploy agent-worker
+
+# Auto-deploys the Cloud Run agent worker whenever the worker code changes on dev.
+# The Next.js app deploys separately via Firebase App Hosting (also on dev), so this
+# workflow is scoped to agent-worker/** and never fires for app-only commits.
+on:
+  push:
+    branches: [dev]
+    paths:
+      - "agent-worker/**"
+      - ".github/workflows/deploy-agent-worker.yml"
+  # Allow manual redeploys from the Actions tab.
+  workflow_dispatch:
+
+# Never run two deploys of the same service at once; cancel an in-flight one.
+concurrency:
+  group: deploy-agent-worker
+  cancel-in-progress: true
+
+env:
+  GCP_PROJECT: lisa-councilgpt
+  GCP_REGION: us-central1
+  SERVICE: lisa-agent-worker
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write # required for Workload Identity Federation
+    steps:
+      - uses: actions/checkout@v4
+
+      - id: auth
+        name: Authenticate to Google Cloud (WIF)
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ vars.GCP_WIF_PROVIDER }}
+          service_account: ${{ vars.GCP_DEPLOY_SA }}
+
+      - name: Set up Cloud SDK
+        uses: google-github-actions/setup-gcloud@v2
+
+      - name: Deploy to Cloud Run
+        run: |
+          gcloud run deploy "$SERVICE" \
+            --source agent-worker \
+            --project "$GCP_PROJECT" \
+            --region "$GCP_REGION" \
+            --quiet

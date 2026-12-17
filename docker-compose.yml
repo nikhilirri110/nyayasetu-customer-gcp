@@ -1,0 +1,59 @@
+# Local stack for CouncilGPT / LISA v3.
+#
+#   docker compose up --build            # app on :3000, worker on :8080
+#   docker compose up --build worker     # just the agent worker
+#
+# Both services talk to the HOSTED PocketBase named in .env / agent-worker/.env
+# (staging by default). Secrets are read from those env files — never put keys
+# in this file. The worker container is the same image Cloud Run runs, so
+# anything that works here (python-docx, poppler, the Agent SDK binary) works
+# in production; when you are ready to scale, push the image and point the
+# Cloud Tasks queue at it (docs/INFRASTRUCTURE.md).
+services:
+  worker:
+    build:
+      context: ./agent-worker
+      dockerfile: Dockerfile
+    env_file:
+      - ./agent-worker/.env
+    environment:
+      PORT: "8080"
+      # Local dev: skip Cloud Tasks OIDC verification and push notifications.
+      ALLOW_UNAUTHENTICATED: "1"
+      ENABLE_PUSH: "0"
+      WORKSPACE_ROOT: /tmp/runs
+      SKILLS_SRC_DIR: /app/skills
+      # v3 defaults (override in agent-worker/.env if needed)
+      AGENT_ROUTER: "1"
+      AGENT_SESSION_CONTINUITY: "1"
+      MODEL_STANDARD: claude-sonnet-5
+      MODEL_DRAFTING: claude-opus-5
+    ports:
+      - "8080:8080"
+    # The subscription provider needs the host's Claude Code login; the
+    # anthropic provider needs only ANTHROPIC_API_KEY (set in agent-worker/.env).
+    volumes:
+      - ${USERPROFILE:-~}/.claude:/root/.claude:ro
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://localhost:8080/healthz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    restart: unless-stopped
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile.app
+    env_file:
+      - ./.env
+    environment:
+      PORT: "3000"
+      AGENT_WORKER_URL: http://worker:8080
+      NEXT_TELEMETRY_DISABLED: "1"
+    ports:
+      - "3000:3000"
+    depends_on:
+      worker:
+        condition: service_healthy
+    restart: unless-stopped

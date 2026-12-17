@@ -1,0 +1,148 @@
+{
+  "run": "dbg-verify",
+  "matter": "u6biqq988vlrz4d",
+  "case": "NTSB HWY18MH010, Tempe AZ, March 18 2018",
+  "started": "2026-10-01T02:27:50.264Z",
+  "questions_sha256": "e9d956e2d43ef158bfd2f30665d28bbe796542209ad571fd7936d77be7ba20fc",
+  "answer_model": "claude-sonnet-5",
+  "graph": {
+    "built_at": "2026-10-01 01:55:37.209Z",
+    "stats": {
+      "relations": 420,
+      "verified_pct": 98,
+      "by_type": {
+        "document": 29,
+        "event": 28,
+        "law": 41,
+        "organization": 34,
+        "person": 20,
+        "place": 8,
+        "asset": 33,
+        "claim": 118
+      },
+      "communities": 14,
+      "documents": 29,
+      "entities": 282
+    },
+    "cost_usd": 4.8784
+  },
+  "modes": [
+    "brief"
+  ],
+  "finished": "2026-10-01T02:30:46.963Z",
+  "answers": [
+    {
+      "qid": "q10",
+      "category": "timeline",
+      "mode": "brief",
+      "used_mode": "brief",
+      "verification": {
+        "status": "partly_verified",
+        "checked": 17,
+        "fixed": 2,
+        "unverified": 2
+      },
+      "answer": "## Driver Attention Timeline – March 18, 2018 Trip\n\n**9:16–9:17 p.m.** — The Human Performance Group Factual Report states that search warrants were sent to streaming service providers and that \"Data obtained from Hulu showed that the account had been continuously streaming video from 9:16 p.m. until 9:59 p.m. (the crash occurred at approximately 9:58 p.m.)\" [P3].\n\nAt **9:17 p.m.**, the same report records that the vehicle operator (VO) \"appeared to reach toward an item in the lower center console area, near her right knee, out of sight of the dashcam,\" in an area equipped with \"a slot ... where a cell phone could be placed, located under the Uber ATG-mounted tablet computer\" [P1].\n\n**9:19 p.m.** — The vehicle exited the parking lot [P1].\n\n**9:19 p.m. onward** — \"From the time the VO exited the parking lot to the time of the crash, the VO frequently glanced down towards the lower center console area\" [P1].\n\n**9:31–9:58 p.m. (27-minute tabulated window)** — Tempe Police counted the VO's downward glances toward that same spot: **204 glances total**, of which **166 occurred while the vehicle was in motion**. Of the roughly 21 minutes 48 seconds the vehicle was estimated to be in motion, her eyes were averted from the roadway for **6 minutes 47.2 seconds, or about 32% of that driving time** [P1].\n\n**~19 minutes 25 seconds before the crash (roughly 9:39 p.m., within the tabulated window above)** — A separate tablet episode: the ADS alerted her that it was disengaging; she took manual control 3 seconds later and tagged the disengagement event, then reengaged autonomous mode 10 seconds after that. \"For the remainder of the crash trip, the operator did not interact with the tablet\" [P7] — so after this point there was no further tablet interaction, though the downward glancing documented above continued through the rest of the drive.\n\n**Last few seconds before impact:**\n- **~2 seconds before collision** — The pedestrian became visible on the dashcam/forward video; her white shoes appeared first, then the bicycle's wheel rims [P5], [P6].\n- **~1 second before collision** — The pedestrian \"is seen on the dashcam recording looking over her right shoulder at the vehicle\" [P5], [P6].\n- **1.3 seconds before impact** — The self-driving system determined an emergency braking maneuver would be needed [P2].\n- **0.5 seconds** — Tempe Police's determination of the VO's actual reaction time \"upon seeing the pedestrian in the roadway\" [P3], consistent with the Human Performance report's statement that she \"had 0.5 seconds to perceive and react to the presence of the pedestrian\" [P5].\n- **0.02 seconds before impact** — Per Uber's SDS data, the VO \"initiated an evasive maneuver with the steering wheel\" [P5]; the Preliminary Report similarly says she \"intervened less than a second before impact by engaging the steering wheel\" [P2].\n- **At impact** — Vehicle speed was 39 mph per the Preliminary Report [P2]. Separately, the Human Performance Group Factual Report uses \"the vehicle's reported speed of 43.5 mph (63.8 feet/second)\" as an input to Tempe Police's avoidability calculation; that report does not state this figure as the impact speed [P3].\n- **0.72 seconds after impact** — Braking was initiated [P5]; the Preliminary Report similarly states \"the operator began braking less than a second after the impact\" [P2].\n\n**Lisa's view:** This is a recurring pattern across the final half hour of the trip, not an isolated lapse — the tabulated glances total nearly a third of her driving time right up to the point the pedestrian became visible for only about two seconds before being struck. There is tension between this console-glancing/streaming pattern and the VO's own statements: in her postcrash interview, she \"stated that she had been monitoring the self-driving system interface,\" and \"further stated that although her personal and business phones were in the vehicle, neither was in use until after the crash, when she called 911\" [P2]. She also told investigators that she had placed her personal phone in her purse behind her before driving, with her company-issued phone on the front passenger seat connected to a charging cord [P10], and separately described looking at the iPad and reviewing an error list in the moments before the crash [P4]. That tension between her account and the glance/streaming data is central to this matter.\n\n---\n**Not verified against the record.** Lisa's accuracy check could not confirm the following; check them against the sources before relying on them:\n- 1.3 seconds before impact the self-driving system determined that emergency braking was needed (listed after the ~1 second entry in the timeline) (P2 gives the figure as \"about 1.3 seconds before impact\", and the draft drops the hedge. The ordering is also wrong. At about 1.3 s before impact, this event comes before the ~1 s pedestrian head-turn, but the draft lists it after that entry in a chronological timeline.)\n- Her personal phone was in her purse behind her, and her company phone was on the front passenger seat connected to a charging cord (P10 says the ATG phone \"was connected to a USB cord that is plugged in \\\"all the way back\\\"\" and was next to the laptop. The record does not say it was a charging cord. Calling it \"charging\" is an inference.)",
+      "citations": [
+        {
+          "key": "P1",
+          "source": "8ei9nw8kjn67105",
+          "label": "Human Performance Group Factual Report ¶7",
+          "locator": "¶7",
+          "quote": "Tempe, AZ –Human Performance Factua l Pa ge 7 of 21\nwith a black case. She exited the facility and parked in the adjoining lot, where she then focused\nmost of her attention on the center console of the SDV, where an Uber ATG-installed tablet\ncomputer was mounted. At 9:17 p .m., the VO appeared to reach toward an item in the lower center\nconsole area, near her right knee, out of sight of the dashcam. As shown in figure 1, the SDV was\nequipped with a slot in the lower console area where a cell phone could be placed, located under\nthe Uber ATG-mounted tablet computer. The vehicle exited the parki",
+          "start": 16268,
+          "end": 18674,
+          "verified": true
+        },
+        {
+          "key": "P2",
+          "source": "q5wyfw2nam4o6vr",
+          "label": "NTSB Preliminary Report ¶3",
+          "locator": "¶3",
+          "quote": "Page 3 of 4\nFigure 2. View of the self-driving system data playback at about 1.3 seconds before impact, when the\nsystem determined an emergency braking maneuver would be needed to mitigate a collision. Yellow\nbands are shown in meters ahead. Orange lines show the center of mapped travel lanes. The purple\nshaded area shows the path the vehicle traveled, with the green line showing the center of that path.\nThe self-driving system data showed that the vehicle operator intervened less than a second before\nimpact by engaging the steering wheel. The vehicle speed at impact was 39 mph. The operator b",
+          "start": 5240,
+          "end": 7456,
+          "verified": true
+        },
+        {
+          "key": "P3",
+          "source": "8ei9nw8kjn67105",
+          "label": "Human Performance Group Factual Report ¶11",
+          "locator": "¶11",
+          "quote": "Tempe, AZ –Human Performance Factua l Pa ge 11 of 21\nThe Tempe Police analyzed the dash cam video and determined that the VOs actual\nreaction time upon seeing the pedestrian in the roadway was 0 .5 seconds. Using the 85th percentile\nsight distance of 143 feet, the driver's actual reaction time of 0.5 seconds, the vehicle's reported\nspeed of 43.5 mph (63.8 feet/second), and the average drag factor determined from skid testing of\n0.92, the Tempe Police determined that had this VO been alert to the roadway ahead, she could\nhave reacted and brought the vehicle to rest 42.6 feet prior to the pedest",
+          "start": 25060,
+          "end": 28744,
+          "verified": true
+        },
+        {
+          "key": "P4",
+          "source": "2w4ya3xtq7avxih",
+          "label": "Vehicle Operator Interview §5",
+          "locator": "§5",
+          "quote": "The mentors did this for about 2 weeks, so in rea lit y,\nthe training in Tempe lasted 3 weeks (one week job training and t w o\n\n5. Working at ATG\nweeks hands on with a mentor). She was not a llowed to pick up\npassengers until her t ime w ith the mentors was completed.\na. When she started working at ATG, her schedule was a rigid 4 days on and 2 days off (10\nhour shifts). There is more flexibility now.\nb. When she was hired, ATG still staffed each vehicle with two VOs. The left VO (steering\nposition) was tasked with hovering over the steering wheel, scanning the forward vie w,\nand taking over fo",
+          "start": 9050,
+          "end": 12347,
+          "verified": true
+        },
+        {
+          "key": "P5",
+          "source": "8ei9nw8kjn67105",
+          "label": "Human Performance Group Factual Report ¶8",
+          "locator": "¶8",
+          "quote": "Tempe, AZ –Human Performance Factua l Pa ge 8 of 21\nroadway, she had 0.5 seconds to perceive and react to the presence of the pedestrian. According to\ndata supplied by Uber ATG of the SDS data, the VO initiated an evasive maneuver with the\nsteering wheel 0.02 seconds prior to impact, and initiated braking 0.72 seconds after impact.\nThe pedestrian was visible on the video clip for about 2 seconds prior to the collision. Her\nshoes were the first objects to become visible, followed by the wheel rims of the bicycle she was\npushing besides her. About a second before the collision, the pedestrian is",
+          "start": 18676,
+          "end": 22127,
+          "verified": true
+        },
+        {
+          "key": "P6",
+          "source": "hmv7fnnkohjzlle",
+          "label": "Onboard Image and Data Recorder Factual Report ¶8",
+          "locator": "¶8",
+          "quote": "HWY18MH010\nOnboard Image Recorder Factual Report\nPage 8\n4.4.2. Outward Facing Video:\nThe outward facing video was reviewed in synchronization with the other video\nand parametric data that was available. In general, due to the lighting conditions,\ncamera resolution and camera light metering effects, the outward facing video is\nnot representative of how the VO would have perceived the environment around\nthe vehicle.\nWhen examining the video, the pedestrian is visible on the camera recording\nabout 2 seconds prior to the collision. The pedestrian shoes were the objects\nvisible on the recording. Th",
+          "start": 13537,
+          "end": 14632,
+          "verified": true
+        },
+        {
+          "key": "P7",
+          "source": "882ghp91b7vxgek",
+          "label": "Vehicle Automation Report ¶13",
+          "locator": "¶13",
+          "quote": "Tempe, AZ – Vehicle Automation Report Page 13 of 16\n1.8 Human Machine Interface (HMI)\nAs part of the interaction between the vehicle operator and the ADS, ATG mounted a tablet\nonto the center console, covering Volvo’s infotainment screen. While the vehicle was in motion,\nthe tablet would depict the navigation screen showing the movement of the vehicle, and its\ninteractive functionality was limited. In motion, operator could tag (1) an outside event of interest,\nsuch as when encountering a stopped school bus, (2) an unusual action of the ADS, such as the\nsystem incorrectly reacting to a situati",
+          "start": 27265,
+          "end": 29219,
+          "verified": true
+        },
+        {
+          "key": "P10",
+          "source": "2w4ya3xtq7avxih",
+          "label": "Vehicle Operator Interview §5",
+          "locator": "§5",
+          "quote": "j . She stated that it may take 5-10 seconds for the Autonomy button to disappear over the\nlabeling buttons\nk. Ms. Vasquez stated that she had placed her personal phone in her purse behind her prior\nto driving the vehicle. Her ATG phone (company provided phone) was on the front\npassenger seat next to the laptop. It was connected to a USB cord that is plugged in \"all\nthe way back\"\n7. About the XC90\na. According to the Ms. Vasquez, the ATG vehicles do react to incidents w ith hard braking.\nb. She also stated that the vehicles never warned her if they were about to automatically\ndisengage.\nc. Acc",
+          "start": 12349,
+          "end": 13650,
+          "verified": true
+        }
+      ],
+      "trail": [],
+      "timings": {
+        "context_ms": 10400,
+        "research_ms": 0,
+        "answer_ms": 84173,
+        "verify_ms": 82123,
+        "total_ms": 176696
+      },
+      "cost": {
+        "answer": 0.657859,
+        "research": 0,
+        "search": 0.06686820000000002,
+        "verify": 2.3073623999999997,
+        "total": 3.0320896
+      },
+      "tokens_in": 2162632,
+      "tokens_out": 9467,
+      "model": "claude-sonnet-5"
+    }
+  ]
+}

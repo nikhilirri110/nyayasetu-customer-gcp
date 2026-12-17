@@ -1,0 +1,190 @@
+# Settings for Backend (on Cloud Run).
+# See https://firebase.google.com/docs/app-hosting/configure#cloud-run
+runConfig:
+  minInstances: 0
+  maxInstances: 2
+  # concurrency: 80
+  # cpu: 1
+  # memoryMiB: 512
+
+#Environment variables and secrets.
+env:
+  # Configure environment variables.
+  # See https://firebase.google.com/docs/app-hosting/configure#user-defined-environment
+  # - variable: MESSAGE
+  #   value: Hello world!
+  #   availability:
+  #     - BUILD
+  #     - RUNTIME
+
+  # Grant access to secrets in Cloud Secret Manager.
+  # See https://firebase.google.com/docs/app-hosting/configure#secret-parameters
+  # firebase apphosting:secrets:grantaccess YOUR_SECRET_NAME --backend YOUR_BACKEND_NAME --project YOUR_PROJECT_ID
+  # firebase apphosting:secrets:grantaccess GOOGLE_VERTEX_AI_WEB_CREDENTIALS --backend app --project lisa-councilgpt
+
+  # ---- AI for the app's lightweight server-side routes (OpenAI) ----
+  # SOC2: only OpenAI / Gemini / Claude are used; no third-party gateways. These
+  # routes (refine, suggested-questions, intake cards, summary, review, titles,
+  # structure-converter) run on OpenAI via lib/ai-gateway.ts. The Claude
+  # assistant agent runs separately in agent-worker (Anthropic Agent SDK).
+  - variable: AI_MODEL
+    value: gpt-5.6-luna
+  # OpenAI key as a Secret Manager secret (no plaintext in git — SOC2). NOTE:
+  # the App Hosting preparer resolves secrets at BUILD time (even RUNTIME-marked
+  # ones), and it needs BOTH secretmanager.versions.access AND .get. The build
+  # SA is firebase-app-hosting-compute@. Grant once (accessor alone is NOT
+  # enough — that was the long-standing "Misconfigured Secret" cause):
+  #   gcloud secrets create OPENAI_API_KEY --replication-policy=automatic --project=lisa-councilgpt
+  #   printf '%s' "<sk-...>" | gcloud secrets versions add OPENAI_API_KEY --data-file=- --project=lisa-councilgpt
+  #   gcloud secrets add-iam-policy-binding OPENAI_API_KEY --project=lisa-councilgpt \
+  #     --member="serviceAccount:firebase-app-hosting-compute@lisa-councilgpt.iam.gserviceaccount.com" \
+  #     --role=roles/secretmanager.secretAccessor
+  #   gcloud secrets add-iam-policy-binding OPENAI_API_KEY --project=lisa-councilgpt \
+  #     --member="serviceAccount:firebase-app-hosting-compute@lisa-councilgpt.iam.gserviceaccount.com" \
+  #     --role=roles/secretmanager.viewer
+  - variable: OPENAI_API_KEY
+    secret: OPENAI_API_KEY
+    availability: [RUNTIME]
+  # Gemini is used ONLY for audio transcription (app/api/intake/transcribe,
+  # model gemini-3.5-flash) — no text model can transcribe audio. Real key set
+  # in Secret Manager (GEMINI_API_KEY), build SA has accessor + viewer.
+  - variable: GEMINI_API_KEY
+    secret: GEMINI_API_KEY
+    availability: [RUNTIME]
+
+  # ---- PocketBase superuser (lib/pocketbase-admin.ts) ----
+  # Settings > Capabilities and Settings > Skills write the `global` collection,
+  # and the connectors routes write `connectors`; both are locked against direct
+  # client writes, so those saves 500 without a superuser client. Same creds the
+  # worker already uses. The password lives in Secret Manager; the App Hosting
+  # compute SA was granted accessor + viewer on it (the preparer needs both):
+  #   gcloud secrets add-iam-policy-binding POCKETBASE_ADMIN_PASSWORD --project=lisa-councilgpt \
+  #     --member="serviceAccount:firebase-app-hosting-compute@lisa-councilgpt.iam.gserviceaccount.com" \
+  #     --role=roles/secretmanager.secretAccessor   # and again with roles/secretmanager.viewer
+  - variable: POCKETBASE_ADMIN_EMAIL
+    value: lisa@councilgpt.com
+    availability: [RUNTIME]
+  - variable: POCKETBASE_ADMIN_PASSWORD
+    secret: POCKETBASE_ADMIN_PASSWORD
+    availability: [RUNTIME]
+
+  # ---- Connectors: Gmail / Calendar / Meet / Drive / Sheets / Outlook ----
+  # Settings > Connectors runs its own OAuth (separate app registration from the
+  # "Continue with Google/Microsoft" LOGIN providers, which only need identity —
+  # connectors need Gmail/Calendar/Graph API scopes). Without these three,
+  # connectorsConfigured() is false and every Connect toggle 503s with
+  # "not configured on this server" — that was the original prod symptom.
+  #
+  # The client IDs are NOT secret: they are visible in the consent URL the user's
+  # browser navigates to. Only the client secrets and the state-signing key are.
+  #
+  # ⚠️ Secrets alone are not enough. The OAuth client must ALSO list this origin's
+  # callback in its Authorized redirect URIs, or consent fails with
+  # redirect_uri_mismatch. redirectUri() derives it from NEXT_PUBLIC_APP_URL below:
+  #   https://lisa.councilgpt.com/api/connectors/google/callback
+  #   https://lisa.councilgpt.com/api/connectors/microsoft/callback
+  # Add them in console.cloud.google.com/apis/credentials and (for Microsoft) the
+  # Azure app registration. This cannot be done from gcloud.
+  #
+  # Create the secrets and grant the build/compute SA BOTH accessor and viewer
+  # (the App Hosting preparer needs both — accessor alone is the long-standing
+  # "Misconfigured Secret" cause):
+  #   printf '%s' "<secret>" | gcloud secrets create GOOGLE_CONNECTOR_CLIENT_SECRET \
+  #     --data-file=- --replication-policy=automatic --project=lisa-councilgpt
+  #   openssl rand -hex 32 | tr -d '\n' | gcloud secrets create CONNECTOR_STATE_SECRET \
+  #     --data-file=- --replication-policy=automatic --project=lisa-councilgpt
+  #   for R in secretAccessor viewer; do for S in GOOGLE_CONNECTOR_CLIENT_SECRET CONNECTOR_STATE_SECRET; do \
+  #     gcloud secrets add-iam-policy-binding $S --project=lisa-councilgpt \
+  #       --member="serviceAccount:firebase-app-hosting-compute@lisa-councilgpt.iam.gserviceaccount.com" \
+  #       --role=roles/secretmanager.$R; done; done
+  - variable: GOOGLE_CONNECTOR_CLIENT_ID
+    value: 978967972010-2gn314jq9a2igvbcschblev4kp87aeta.apps.googleusercontent.com
+    availability: [RUNTIME]
+  - variable: GOOGLE_CONNECTOR_CLIENT_SECRET
+    secret: GOOGLE_CONNECTOR_CLIENT_SECRET
+    availability: [RUNTIME]
+  # Signs the short-lived OAuth `state` param (lib/connectors/shared.ts). The
+  # callback is a top-level nav from the vendor with no Authorization header, so
+  # this signature is the ONLY proof of which user/provider a callback belongs to.
+  # Any high-entropy random value; rotating it just invalidates in-flight consents.
+  - variable: CONNECTOR_STATE_SECRET
+    secret: CONNECTOR_STATE_SECRET
+    availability: [RUNTIME]
+  # Microsoft (Outlook Mail / Outlook Calendar). connectorsConfigured() is evaluated
+  # per vendor, so Google and Microsoft fail independently.
+  - variable: MICROSOFT_CONNECTOR_CLIENT_ID
+    value: 312ee789-c1bc-48c2-95a6-050121023410
+    availability: [RUNTIME]
+  - variable: MICROSOFT_CONNECTOR_CLIENT_SECRET
+    secret: MICROSOFT_CONNECTOR_CLIENT_SECRET
+    availability: [RUNTIME]
+  # "common" accepts BOTH personal Microsoft accounts and work/school (Azure AD)
+  # accounts. Pinning a tenant GUID here restricts sign-in to that single org and
+  # rejects personal accounts with AADSTS50020 at token refresh.
+  - variable: MICROSOFT_CONNECTOR_TENANT
+    value: common
+    availability: [RUNTIME]
+
+  # ---- PocketBase / app URLs (NEXT_PUBLIC_* must be inlined at build) ----
+  - variable: NEXT_PUBLIC_POCKETBASE_URL
+    value: https://us.councilgpt.com
+    availability: [BUILD, RUNTIME]
+  # This backend's custom domain. NOT app.councilgpt.com — that host serves a
+  # different product. Getting this wrong silently points the connector OAuth
+  # callback at the wrong app.
+  - variable: NEXT_PUBLIC_APP_URL
+    value: https://lisa.councilgpt.com
+    availability: [BUILD, RUNTIME]
+
+  # ---- Firebase web config (public; powers FCM web push in lib/push.ts) ----
+  # Push stays a safe no-op until the VAPID key is also set. Generate it in
+  # Firebase console → Cloud Messaging → Web Push certificates, then add
+  # NEXT_PUBLIC_FIREBASE_VAPID_KEY here (BUILD + RUNTIME).
+  - variable: NEXT_PUBLIC_FIREBASE_API_KEY
+    value: AIzaSyDqMqyZaaxhtLjigxhozcVsg1GyxuVZk8A
+    availability: [BUILD, RUNTIME]
+  - variable: NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN
+    value: lisa-councilgpt.firebaseapp.com
+    availability: [BUILD, RUNTIME]
+  - variable: NEXT_PUBLIC_FIREBASE_PROJECT_ID
+    value: lisa-councilgpt
+    availability: [BUILD, RUNTIME]
+  - variable: NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID
+    value: "978967972010"
+    availability: [BUILD, RUNTIME]
+  - variable: NEXT_PUBLIC_FIREBASE_APP_ID
+    value: 1:978967972010:web:eca214e1f8e67d7baa68d3
+    availability: [BUILD, RUNTIME]
+  - variable: NEXT_PUBLIC_FIREBASE_VAPID_KEY
+    value: BFTSJvfKBBEOrmEhB-61LUZ6D1K4xO05IQl3bP4F0UutDBGfZIc-ssT0MEpyZ7xb4TH-lnx8m7P7p0vDTsORe4s
+    availability: [BUILD, RUNTIME]
+
+  # ---- n8n workflow endpoints ----
+  - variable: WORKFLOW_WEBHOOK
+    value: https://n8n.councilgpt.com
+  - variable: WORKFLOW_HOST
+    value: https://n8n.councilgpt.com/webhook
+  - variable: NODE_ENV
+    value: production
+
+  # ---- Background agent worker (Cloud Tasks producer) ----
+  # The producer route (app/api/assistant/run) enqueues runs to the agent-worker
+  # Cloud Run service. Fill AGENT_WORKER_URL + TASKS_INVOKER_SA after deploying
+  # the worker (see agent-worker/README.md).
+  - variable: GCP_PROJECT_ID
+    value: lisa-councilgpt
+  - variable: TASKS_LOCATION
+    value: us-central1
+  - variable: TASKS_QUEUE
+    value: lisa-runs
+  - variable: AGENT_WORKER_URL
+    value: https://lisa-agent-worker-om2kn5oaqq-uc.a.run.app
+  - variable: TASKS_INVOKER_SA
+    value: cloud-tasks-invoker@lisa-councilgpt.iam.gserviceaccount.com
+  # Default model the producer stamps on each agent run; the worker runs it.
+  # Must match what the worker serves. Worker is now on native Anthropic, so
+  # this is a real Claude model. (The app's lightweight AI routes still use the
+  # cheaper glm gateway via AI_MODEL above — only the agent uses Claude, to
+  # conserve the limited Anthropic credits.)
+  - variable: ORCHESTRATOR_MODEL
+    value: claude-sonnet-5

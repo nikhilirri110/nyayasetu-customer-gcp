@@ -1,0 +1,10 @@
+import { db } from '../src/pb.js';
+const pb = await db();
+const w = await pb.collection('work_products').getFirstListItem<any>('kind = "change_report" && status != "superseded"', { sort: '-created' });
+const plan = await pb.collection('plans').getOne<any>(w.plan);
+const dl = await pb.collection('deadlines').getFullList<any>({ filter: pb.filter('matter = {:m} && created >= {:t}', { m: w.matter, t: plan.created }) });
+const cal = dl.length ? `## Calendar\n` + dl.map((d) => `- ${d.title} — ${d.due ? String(d.due).slice(0, 10) : d.due_text}`).join('\n') : '';
+const content = w.content.split('\n## Calendar')[0].trimEnd() + (cal ? `\n\n${cal}` : '');
+await pb.collection('work_products').update(w.id, { content, data: { ...w.data, deadlines: dl.map((d) => d.id) } });
+console.log(cal);
+process.exit(0);

@@ -1,0 +1,374 @@
+# CouncilGPT OS — production (single server, single file).
+#
+#   cp .env.prod.example .env.prod   # fill in DOMAIN, secrets, keys
+#   docker compose -f docker-compose.prod.yml --env-file .env.prod up -d --build
+#
+# One deployment serves several law firms (tenants), each walled off from the
+# others. The super admin (PLATFORM_ADMIN_EMAIL) onboards firms and people at
+# https://${DOMAIN}/platform, with an authenticator-app code.
+#
+# Traefik terminates TLS (Let's Encrypt) for ${DOMAIN}. Public: the app, a
+# small part of the PocketBase API (health, realtime, files; record and
+# sign-in calls go through the app's allow-listed /pb proxy, never the
+# superuser, settings, backups or logs API) and the Lisa voice socket
+# (/voice/ws, ticket-signed). Private to the internal network: the PocketBase
+# admin UI, the Lisa engine, Word-to-PDF conversion. Use an SSH tunnel for the
+# PocketBase admin UI:
+#   ssh -L 8090:localhost:8090 <server>  then  docker compose ... port pocketbase
+#
+# Secrets have no defaults here: an unset PB_ADMIN_PASSWORD, ENGINE_KEY or
+# VOICE_SECRET stops compose before anything starts (fail closed), on top of
+# deploy/check-env.sh.
+name: councilgpt
+
+x-gcp-key: &gcp-key ${GCP_KEY_FILE:-./.secrets/gcp.json}:/secrets/gcp.json:ro
+
+# Docker logs rotate (20 MB x 5 per container) so they cannot fill the disk.
+# India keeps 180 days of logs off the containers: docs/v5/OPS.md, "India: CERT-In".
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "20m"
+    max-file: "5"
+
+services:
+  traefik:
+    image: traefik:v3.6.25
+    logging: *logging
+    command:
+      - --providers.docker=true
+      - --providers.docker.exposedbydefault=false
+      - --entrypoints.web.address=:80
+      - --entrypoints.web.http.redirections.entrypoint.to=websecure
+      - --entrypoints.web.http.redirections.entrypoint.scheme=https
+      - --entrypoints.websecure.address=:443
+      - --entrypoints.websecure.http.tls.certresolver=le
+      # Traefik v3 cuts a request whose body takes over 60 s to arrive (502), so
+      # a phone photo or a scanned PDF over a slow link failed to upload. Uploads
+      # are capped at 50 MB by the app; 10 minutes covers that on a slow line.
+      - --entrypoints.websecure.transport.respondingTimeouts.readTimeout=600s
+      - --certificatesresolvers.le.acme.email=${ACME_EMAIL}
+      - --certificatesresolvers.le.acme.storage=/letsencrypt/acme.json
+      - --certificatesresolvers.le.acme.httpchallenge.entrypoint=web
+      - --api.dashboard=false
+      - --log.level=WARN
+      - --accesslog=true
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - letsencrypt:/letsencrypt
+    networks: [default, browsernet]
+    restart: unless-stopped
+
+  pocketbase:
+    build: ./infra/v5/pocketbase
+    logging: *logging
+    # SQLite needs time to close cleanly on a stop.
+    stop_grace_period: 60s
+    environment:
+      PB_ADMIN_EMAIL: ${PB_ADMIN_EMAIL:?PB_ADMIN_EMAIL is required}
+      PB_ADMIN_PASSWORD: ${PB_ADMIN_PASSWORD:?PB_ADMIN_PASSWORD is required}
+      # Nightly snapshot (database + files) at 03:00 server time, 14 kept.
+      # With BACKUP_S3_BUCKET they go to that bucket, off this server.
+      BACKUP_CRON: ${BACKUP_CRON:-0 3 * * *}
+      BACKUP_KEEP: ${BACKUP_KEEP:-14}
+      BACKUP_S3_BUCKET: ${BACKUP_S3_BUCKET:-}
+      BACKUP_S3_REGION: ${BACKUP_S3_REGION:-}
+      BACKUP_S3_ENDPOINT: ${BACKUP_S3_ENDPOINT:-}
+      BACKUP_S3_ACCESS_KEY: ${BACKUP_S3_ACCESS_KEY:-}
+      BACKUP_S3_SECRET: ${BACKUP_S3_SECRET:-}
+      BACKUP_S3_FORCE_PATH_STYLE: ${BACKUP_S3_FORCE_PATH_STYLE:-false}
+      # Uploaded files (documents, work product, attachments) in an S3 bucket
+      # instead of this server's disk (storage.pb.js). Unset S3_BUCKET: local disk.
+      S3_BUCKET: ${S3_BUCKET:-}
+      S3_REGION: ${S3_REGION:-}
+      S3_ENDPOINT: ${S3_ENDPOINT:-}
+      S3_ACCESS_KEY: ${S3_ACCESS_KEY:-}
+      S3_SECRET: ${S3_SECRET:-}
+      S3_FORCE_PATH_STYLE: ${S3_FORCE_PATH_STYLE:-false}
+      # Outgoing email (password resets): Amazon SES SMTP (mail.pb.js).
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USERNAME: ${SMTP_USERNAME:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SMTP_TLS: ${SMTP_TLS:-false}
+      SMTP_SENDER_ADDRESS: ${SMTP_SENDER_ADDRESS:-}
+      SMTP_SENDER_NAME: ${SMTP_SENDER_NAME:-CouncilGPT}
+      # Public address of this site: links in PocketBase's own emails.
+      APP_URL: https://${DOMAIN}
+      # SES bounces and complaints via SNS (ses_feedback.pb.js). Unset: route off.
+      SES_FEEDBACK_TOKEN: ${SES_FEEDBACK_TOKEN:-}
+      SES_FEEDBACK_TOPIC_ARN: ${SES_FEEDBACK_TOPIC_ARN:-}
+    volumes:
+      - pb_data:/pb/pb_data
+    ports:
+      # Admin UI for an SSH tunnel only (bound to the server's loopback).
+      - "127.0.0.1:8090:8090"
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8090/api/health"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+      # The US database takes about five minutes to open; without this grace the
+      # app, engine and voice gave up waiting and a deploy left the site down.
+      start_period: 600s
+      start_interval: 5s
+    labels:
+      - traefik.enable=true
+      # Only health, realtime and files go straight to PocketBase. Everything
+      # else under /pb/api (records, sign-in) falls through to the app, whose
+      # /pb proxy passes only the app's own collections: the superuser,
+      # settings, backups, logs, crons, batch and schema API are never public.
+      # The /pb/_/ admin UI is not routed.
+      - traefik.http.routers.pb.rule=Host(`${DOMAIN}`) && (Path(`/pb/api/health`) || PathPrefix(`/pb/api/realtime`) || PathPrefix(`/pb/api/files/`))
+      - traefik.http.routers.pb.entrypoints=websecure
+      - traefik.http.routers.pb.tls.certresolver=le
+      - traefik.http.routers.pb.middlewares=pb-strip,sec-headers
+      - traefik.http.middlewares.pb-strip.stripprefix.prefixes=/pb
+      - traefik.http.services.pb.loadbalancer.server.port=8090
+    restart: unless-stopped
+
+  engine:
+    build:
+      context: .
+      dockerfile: engine/Dockerfile
+    logging: *logging
+    # A real init as PID 1 forwards SIGTERM and reaps children; model calls
+    # get a minute to finish on a deploy.
+    init: true
+    stop_grace_period: 60s
+    environment:
+      OS_PB_URL: http://pocketbase:8090
+      OS_PB_ADMIN_EMAIL: ${PB_ADMIN_EMAIL:?PB_ADMIN_EMAIL is required}
+      OS_PB_ADMIN_PASSWORD: ${PB_ADMIN_PASSWORD:?PB_ADMIN_PASSWORD is required}
+      ENGINE_KEY: ${ENGINE_KEY:?ENGINE_KEY is required}
+      COUNTRY_CODE: ${COUNTRY_CODE:-US}
+      # anthropic (Anthropic API key) or bedrock (AWS). Never the subscription.
+      LLM_PROVIDER: ${LLM_PROVIDER:-anthropic}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      # "us" only once the Anthropic workspace's default inference geography is US (Console, Data residency).
+      ANTHROPIC_INFERENCE_GEO: ${ANTHROPIC_INFERENCE_GEO:-}
+      AWS_REGION: ${AWS_REGION:-}
+      AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID:-}
+      AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY:-}
+      AWS_BEARER_TOKEN_BEDROCK: ${AWS_BEARER_TOKEN_BEDROCK:-}
+      MODEL_PLANNER: ${MODEL_PLANNER}
+      MODEL_REVIEW: ${MODEL_REVIEW}
+      MODEL_COUNCIL: ${MODEL_COUNCIL}
+      MODEL_DRAFTING: ${MODEL_DRAFTING}
+      MODEL_CHAT: ${MODEL_CHAT}
+      MODEL_FAST: ${MODEL_FAST}
+      MODEL_READER: ${MODEL_READER:-}
+      MODEL_COUNCIL_ALT: ${MODEL_COUNCIL_ALT:-}
+      ALLOWED_MODELS: ${ALLOWED_MODELS}
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
+      OPENROUTER_BUDGET_USD: ${OPENROUTER_BUDGET_USD:-10}
+      # Lawyer workflow: mailbox and calendar connections (the engine reads and
+      # refreshes them). Unset: nobody can connect a mailbox on this site.
+      CONNECTOR_ENC_KEY: ${CONNECTOR_ENC_KEY:-}
+      GOOGLE_CONNECTOR_CLIENT_ID: ${GOOGLE_CONNECTOR_CLIENT_ID:-}
+      GOOGLE_CONNECTOR_CLIENT_SECRET: ${GOOGLE_CONNECTOR_CLIENT_SECRET:-}
+      MICROSOFT_CONNECTOR_CLIENT_ID: ${MICROSOFT_CONNECTOR_CLIENT_ID:-}
+      MICROSOFT_CONNECTOR_CLIENT_SECRET: ${MICROSOFT_CONNECTOR_CLIENT_SECRET:-}
+      MICROSOFT_CONNECTOR_TENANT: ${MICROSOFT_CONNECTOR_TENANT:-common}
+      MODEL_TRIAGE_DECISIONS: ${MODEL_TRIAGE_DECISIONS:-}
+      # Phone app push notices (FCM). Unset: no push is sent.
+      FCM_PROJECT_ID: ${FCM_PROJECT_ID:-}
+      FCM_SERVICE_ACCOUNT_JSON: ${FCM_SERVICE_ACCOUNT_JSON:-}
+      COURTLISTENER_TOKEN: ${COURTLISTENER_TOKEN:-}
+      INDIAN_KANOON_API_KEY: ${INDIAN_KANOON_API_KEY:-}
+      LLM_CONCURRENCY: ${LLM_CONCURRENCY:-6}
+      DOC_READER: ${DOC_READER:-model}
+      STATE_DIR: /app/engine/state
+      # Lisa's browser (US site only: BROWSER_ENABLED=1 and COMPOSE_PROFILES=browser).
+      BROWSER_URL: ${BROWSER_ENABLED:+http://browser:8795}
+      BROWSER_KEY: ${BROWSER_KEY:-}
+      MODEL_BROWSER: ${MODEL_BROWSER:-}
+    networks: [default, browsernet]
+    volumes:
+      - engine_state:/app/engine/state
+    depends_on:
+      pocketbase:
+        condition: service_healthy
+    restart: unless-stopped
+
+  # Word and PowerPoint to PDF for previews and exports. Internal only.
+  gotenberg:
+    image: gotenberg/gotenberg:8.37.0
+    logging: *logging
+    command: ["gotenberg", "--api-timeout=60s", "--chromium-auto-start=false", "--libreoffice-auto-start=true"]
+    restart: unless-stopped
+
+  # Lisa voice: relays the browser to Gemini Live on Vertex AI. Holds no matter
+  # data; the browser connects with a short ticket signed by the app.
+  voice:
+    build:
+      context: .
+      dockerfile: voice/Dockerfile
+    logging: *logging
+    # Live calls (app and phone) get two minutes to wind down on a deploy.
+    init: true
+    stop_grace_period: 120s
+    environment:
+      VOICE_SECRET: ${VOICE_SECRET:?VOICE_SECRET is required}
+      VOICE_ALLOWED_ORIGINS: https://${DOMAIN}
+      VOICE_GCP_PROJECT: ${GCP_PROJECT}
+      VOICE_GCP_LOCATION: ${VOICE_GCP_LOCATION:-us-central1}
+      VOICE_LIVE_MODEL: ${VOICE_LIVE_MODEL:-gemini-3.8-live}
+      GOOGLE_APPLICATION_CREDENTIALS: /secrets/gcp.json
+      # Phone line: the gateway runs every phone tool through the app, internally.
+      PHONE_APP_URL: http://app:3000
+      PHONE_MAX_CALL_MIN: ${PHONE_MAX_CALL_MIN:-30}
+    volumes:
+      - *gcp-key
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.voice.rule=Host(`${DOMAIN}`) && PathPrefix(`/voice/`)
+      - traefik.http.routers.voice.entrypoints=websecure
+      - traefik.http.routers.voice.tls.certresolver=le
+      - traefik.http.services.voice.loadbalancer.server.port=8790
+    restart: unless-stopped
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile.os
+      args:
+        NEXT_PUBLIC_OS_PB_URL: https://${DOMAIN}/pb
+        NEXT_PUBLIC_DEMO_MODE: ${NEXT_PUBLIC_DEMO_MODE:-0}
+    logging: *logging
+    init: true
+    stop_grace_period: 30s
+    environment:
+      APP_URL: https://${DOMAIN}
+      OS_PB_URL: http://pocketbase:8090
+      OS_PB_ADMIN_EMAIL: ${PB_ADMIN_EMAIL:?PB_ADMIN_EMAIL is required}
+      OS_PB_ADMIN_PASSWORD: ${PB_ADMIN_PASSWORD:?PB_ADMIN_PASSWORD is required}
+      ENGINE_URL: http://engine:8787
+      ENGINE_KEY: ${ENGINE_KEY:?ENGINE_KEY is required}
+      COUNTRY_CODE: ${COUNTRY_CODE:-US}
+      # Set by deploy/server-deploy.sh; served at /api/version.
+      GIT_COMMIT: ${GIT_COMMIT:-}
+      # Where models run, shown to firms (must match the engine's).
+      LLM_PROVIDER: ${LLM_PROVIDER:-anthropic}
+      AWS_REGION: ${AWS_REGION:-}
+      ANTHROPIC_INFERENCE_GEO: ${ANTHROPIC_INFERENCE_GEO:-}
+      # Shown on Model governance (must match the voice service's).
+      VOICE_GCP_LOCATION: ${VOICE_GCP_LOCATION:-us-central1}
+      # Super admin: created at start if missing. The password is only used then.
+      PLATFORM_ADMIN_EMAIL: ${PLATFORM_ADMIN_EMAIL}
+      PLATFORM_ADMIN_PASSWORD: ${PLATFORM_ADMIN_PASSWORD}
+      PLATFORM_SECRET: ${PLATFORM_SECRET}
+      GOTENBERG_URL: http://gotenberg:3000
+      # Intake transcription: Gemini 3.5 Transcribe on Vertex AI.
+      TRANSCRIBE_PROVIDER: ${TRANSCRIBE_PROVIDER:-gemini}
+      TRANSCRIBE_GCP_LOCATION: ${TRANSCRIBE_GCP_LOCATION:-global}
+      # Listening mode: the diarizing model on Vertex (default gemini-3.5-flash).
+      TRANSCRIBE_DIARIZE_MODEL: ${TRANSCRIBE_DIARIZE_MODEL:-}
+      # Listening mode fallback (TRANSCRIBE_PROVIDER=openai-diarize): OpenAI's diarizing model.
+      # Empty TRANSCRIBE_URL / TRANSCRIBE_MODEL keep each provider's own default.
+      TRANSCRIBE_KEY: ${TRANSCRIBE_KEY:-}
+      TRANSCRIBE_URL: ${TRANSCRIBE_URL:-}
+      TRANSCRIBE_MODEL: ${TRANSCRIBE_MODEL:-}
+      GOOGLE_APPLICATION_CREDENTIALS: /secrets/gcp.json
+      VOICE_GCP_PROJECT: ${GCP_PROJECT}
+      VOICE_WS_URL: wss://${DOMAIN}/voice/ws
+      VOICE_SECRET: ${VOICE_SECRET:?VOICE_SECRET is required}
+      # Billing (Stripe). Test keys until launch; a live key also needs STRIPE_LIVE=1.
+      STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY:-}
+      STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET:-}
+      STRIPE_LIVE: ${STRIPE_LIVE:-}
+      STRIPE_SUSPEND_UNPAID: ${STRIPE_SUSPEND_UNPAID:-}
+      # Phone line (Plivo): lawyers call PLIVO_NUMBER from their verified mobile.
+      # Off unless all three are set. Plivo signs https://${DOMAIN}/api/phone/*.
+      PLIVO_AUTH_ID: ${PLIVO_AUTH_ID:-}
+      PLIVO_AUTH_TOKEN: ${PLIVO_AUTH_TOKEN:-}
+      PLIVO_NUMBER: ${PLIVO_NUMBER:-}
+      PHONE_MAX_CALLS: ${PHONE_MAX_CALLS:-4}
+      PHONE_MAX_CALL_MIN: ${PHONE_MAX_CALL_MIN:-30}
+      # Lisa's browser: the live-view tickets (the engine drives the browser).
+      BROWSER_ENABLED: ${BROWSER_ENABLED:-}
+      BROWSER_KEY: ${BROWSER_KEY:-}
+      # Lawyer workflow: lawyers connect their own mailbox and calendar (OAuth
+      # popups return to https://${DOMAIN}/api/connectors/{google,microsoft}/callback,
+      # registered in the Google and Microsoft app registrations).
+      CONNECTOR_ENC_KEY: ${CONNECTOR_ENC_KEY:-}
+      CONNECTOR_STATE_SECRET: ${CONNECTOR_STATE_SECRET:-}
+      CONNECTOR_REDIRECT_BASE: https://${DOMAIN}
+      GOOGLE_CONNECTOR_CLIENT_ID: ${GOOGLE_CONNECTOR_CLIENT_ID:-}
+      GOOGLE_CONNECTOR_CLIENT_SECRET: ${GOOGLE_CONNECTOR_CLIENT_SECRET:-}
+      MICROSOFT_CONNECTOR_CLIENT_ID: ${MICROSOFT_CONNECTOR_CLIENT_ID:-}
+      MICROSOFT_CONNECTOR_CLIENT_SECRET: ${MICROSOFT_CONNECTOR_CLIENT_SECRET:-}
+      MICROSOFT_CONNECTOR_TENANT: ${MICROSOFT_CONNECTOR_TENANT:-common}
+      # Google Drive picker: a browser key limited to the Picker API and this domain.
+      GOOGLE_PICKER_API_KEY: ${GOOGLE_PICKER_API_KEY:-}
+      # Phone app universal links / app links (the .well-known files 404 until set).
+      IOS_TEAM_ID: ${IOS_TEAM_ID:-}
+      ANDROID_CERT_SHA256: ${ANDROID_CERT_SHA256:-}
+    volumes:
+      - *gcp-key
+    depends_on:
+      pocketbase:
+        condition: service_healthy
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.app.rule=Host(`${DOMAIN}`)
+      - traefik.http.routers.app.entrypoints=websecure
+      - traefik.http.routers.app.tls.certresolver=le
+      - traefik.http.routers.app.middlewares=sec-headers
+      - traefik.http.services.app.loadbalancer.server.port=3000
+      - traefik.http.middlewares.sec-headers.headers.stsSeconds=31536000
+      - traefik.http.middlewares.sec-headers.headers.stsIncludeSubdomains=true
+      - traefik.http.middlewares.sec-headers.headers.contentTypeNosniff=true
+      - traefik.http.middlewares.sec-headers.headers.referrerPolicy=strict-origin-when-cross-origin
+      # Office add-ins are framed by Word/Outlook — do not send X-Frame-Options DENY.
+    restart: unless-stopped
+
+  # Lisa's browser: a real Chrome per lawyer on a virtual display, driven by the
+  # engine, shown live in the app (/browser/ws) where the lawyer can take over.
+  # Only on sites with COMPOSE_PROFILES=browser. It sits on its own network with
+  # the engine and Traefik: it can reach the internet but not PocketBase or the app.
+  browser:
+    profiles: [browser]
+    build:
+      context: .
+      dockerfile: browser/Dockerfile
+    logging: *logging
+    init: true
+    stop_grace_period: 30s
+    # Chrome runs as pwuser with its own sandbox; Docker's default seccomp
+    # profile blocks the namespaces the sandbox needs, so this one (from
+    # Playwright, utils/docker/seccomp_profile.json) allows them.
+    security_opt:
+      - seccomp=./deploy/browser-seccomp.json
+      - no-new-privileges:true
+    environment:
+      BROWSER_KEY: ${BROWSER_KEY:-}
+      BROWSER_ALLOWED_ORIGINS: https://${DOMAIN}
+      BROWSER_MAX: ${BROWSER_MAX:-6}
+      # 0 turns Chrome's sandbox off (only if it cannot start on a host; see docs/v5/OPS.md).
+      BROWSER_SANDBOX: ${BROWSER_SANDBOX:-1}
+    shm_size: 2gb
+    volumes:
+      - browser_profiles:/profiles
+    networks: [browsernet]
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=councilgpt-browsernet
+      - traefik.http.routers.browser.rule=Host(`${DOMAIN}`) && PathPrefix(`/browser/ws`)
+      - traefik.http.routers.browser.entrypoints=websecure
+      - traefik.http.routers.browser.tls.certresolver=le
+      - traefik.http.services.browser.loadbalancer.server.port=8795
+    restart: unless-stopped
+
+networks:
+  browsernet:
+    name: councilgpt-browsernet
+
+volumes:
+  pb_data:
+  letsencrypt:
+  engine_state:
+  browser_profiles:

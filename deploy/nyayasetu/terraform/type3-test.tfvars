@@ -1,0 +1,12 @@
+project_id                   = "main-i59jif"
+region                       = "asia-south1"
+zone                         = "asia-south1-a"
+firm_slug                    = "type3-test"
+firm_name                    = "Nyaya Setu Type 3 Test"
+machine_type                 = "e2-standard-4"
+boot_disk_gb                 = 50
+admin_email                  = "YOUR_ADMIN_EMAIL"
+worker_service_account_email = "ns-type3-worker@main-i59jif.iam.gserviceaccount.com"
+letsencrypt_email            = "YOUR_EMAIL"
+git_ref                      = "dev"
+create_firm_vm               = false

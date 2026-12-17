@@ -1,0 +1,14 @@
+# Copy to android/key.properties (gitignored) and fill in the upload keystore.
+# Without key.properties, release builds fall back to the debug key, which
+# Google Play rejects; Gradle prints a warning when that happens.
+#
+# The upload keystore was created once with:
+#   keytool -genkeypair -keystore ~/councilgpt-os-release.jks -storetype PKCS12 \
+#     -alias councilgpt-os -keyalg RSA -keysize 2048 -validity 10000 \
+#     -dname "CN=CouncilGPT, O=CouncilGPT, C=US"
+#
+# storeFile is an absolute path (or relative to android/app).
+storeFile=/Users/YOU/councilgpt-os-release.jks
+storePassword=YOUR_STORE_PASSWORD
+keyAlias=councilgpt-os
+keyPassword=YOUR_KEY_PASSWORD

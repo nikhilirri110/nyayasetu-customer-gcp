@@ -1,0 +1,2828 @@
+[
+{
+"id":"acca",
+"full_name":"Army Court of Criminal Appeals",
+"citation_string":"A.C.C.A.",
+"jurisdiction":"MA"
+},
+{
+"id":"afcca",
+"full_name":"United States Air Force Court of Criminal Appeals",
+"citation_string":"A.F.C.C.A.",
+"jurisdiction":"MA"
+},
+{
+"id":"akb",
+"full_name":"United States Bankruptcy Court, D. Alaska",
+"citation_string":"Bankr. D. Alaska",
+"jurisdiction":"FB"
+},
+{
+"id":"akd",
+"full_name":"District Court, D. Alaska",
+"citation_string":"D. Alaska",
+"jurisdiction":"FD"
+},
+{
+"id":"ala",
+"full_name":"Supreme Court of Alabama",
+"citation_string":"Ala.",
+"jurisdiction":"S"
+},
+{
+"id":"alacivapp",
+"full_name":"Court of Civil Appeals of Alabama",
+"citation_string":"Ala. Civ. App.",
+"jurisdiction":"SA"
+},
+{
+"id":"alacrimapp",
+"full_name":"Court of Criminal Appeals of Alabama",
+"citation_string":"Ala. Crim. App.",
+"jurisdiction":"SA"
+},
+{
+"id":"alactapp",
+"full_name":"Alabama Court of Appeals",
+"citation_string":"Ala. Ct. App.",
+"jurisdiction":"SA"
+},
+{
+"id":"alaska",
+"full_name":"Alaska Supreme Court",
+"citation_string":"Alaska",
+"jurisdiction":"S"
+},
+{
+"id":"alaskactapp",
+"full_name":"Court of Appeals of Alaska",
+"citation_string":"Alaska Ct. App.",
+"jurisdiction":"SA"
+},
+{
+"id":"almb",
+"full_name":"United States Bankruptcy Court, M.D. Alabama",
+"citation_string":"Bankr. M.D. Ala.",
+"jurisdiction":"FB"
+},
+{
+"id":"almd",
+"full_name":"District Court, M.D. Alabama",
+"citation_string":"M.D. Ala.",
+"jurisdiction":"FD"
+},
+{
+"id":"alnb",
+"full_name":"United States Bankruptcy Court, N.D. Alabama",
+"citation_string":"Bankr. N.D. Ala.",
+"jurisdiction":"FB"
+},
+{
+"id":"alnd",
+"full_name":"District Court, N.D. Alabama",
+"citation_string":"N.D. Ala.",
+"jurisdiction":"FD"
+},
+{
+"id":"alsb",
+"full_name":"United States Bankruptcy Court, S.D. Alabama",
+"citation_string":"Bankr. S.D. Ala.",
+"jurisdiction":"FB"
+},
+{
+"id":"alsd",
+"full_name":"District Court, S.D. Alabama",
+"citation_string":"S.D. Ala.",
+"jurisdiction":"FD"
+},
+{
+"id":"amsamoa",
+"full_name":"High Court of American Samoa",
+"citation_string":"Am. Samoa",
+"jurisdiction":"TS"
+},
+{
+"id":"amsamoatc",
+"full_name":"American Samoa District Court",
+"citation_string":"D. Am. Sam.",
+"jurisdiction":"TT"
+},
+{
+"id":"arb",
+"full_name":"United States Bankruptcy Court, D. Arizona",
+"citation_string":"Bankr. D. Ariz.",
+"jurisdiction":"FB"
+},
+{
+"id":"areb",
+"full_name":"United States Bankruptcy Court, E.D. Arkansas",
+"citation_string":"Bankr. E.D. Ark.",
+"jurisdiction":"FB"
+},
+{
+"id":"ared",
+"full_name":"District Court, E.D. Arkansas",
+"citation_string":"E.D. Ark.",
+"jurisdiction":"FD"
+},
+{
+"id":"ariz",
+"full_name":"Arizona Supreme Court",
+"citation_string":"Ariz.",
+"jurisdiction":"S"
+},
+{
+"id":"arizctapp",
+"full_name":"Court of Appeals of Arizona",
+"citation_string":"Ariz. Ct. App.",
+"jurisdiction":"SA"
+},
+{
+"id":"ariztaxct",
+"full_name":"Arizona Tax Court",
+"citation_string":"Ariz. T.C.",
+"jurisdiction":"SS"
+},
+{
+"id":"ark",
+"full_name":"Supreme Court of Arkansas",
+"citation_string":"Ark.",
+"jurisdiction":"S"
+},
+{
+"id":"arkag",
+"full_name":"Arkansas Attorney General Reports",
+"citation_string":"Ark. Att'y Gen.",
+"jurisdiction":"SAG"
+},
+{
+"id":"arkctapp",
+"full_name":"Court of Appeals of Arkansas",
+"citation_string":"Ark. Ct. App.",
+"jurisdiction":"SA"
+},
+{
+"id":"arkworkcompcom",
+"full_name":"Arkansas Workers' Compensation Commission",
+"citation_string":"Ark. Workers' Comp.",
+"jurisdiction":"SS"
+},
+{
+"id":"armfor",
+"full_name":"Court of Appeals for the Armed Forces",
+"citation_string":"C.A.A.F.",
+"jurisdiction":"MA"
+},
+{
+"id":"arwb",
+"full_name":"United States Bankruptcy Court, W.D. Arkansas",
+"citation_string":"Bankr. W.D. Ark.",
+"jurisdiction":"FB"
+},
+{
+"id":"arwd",
+"full_name":"District Court, W.D. Arkansas",
+"citation_string":"W.D. Ark.",
+"jurisdiction":"FD"
+},
+{
+"id":"asbca",
+"full_name":"Armed Services Board of Contract Appeals",
+"citation_string":"A.S.B.C.A.",
+"jurisdiction":"FS"
+},
+{
+"id":"azd",
+"full_name":"District Court, D. Arizona",
+"citation_string":"D. Ariz.",
+"jurisdiction":"FD"
+},
+{
+"id":"bap1",
+"full_name":"Bankruptcy Appellate Panel of the First Circuit",
+"citation_string":"1st Cir. BAP",
+"jurisdiction":"FBP"
+},
+{
+"id":"bap10",
+"full_name":"Bankruptcy Appellate Panel of the Tenth Circuit",
+"citation_string":"10th Cir. BAP",
+"jurisdiction":"FBP"
+},
+{
+"id":"bap2",
+"full_name":"Bankruptcy Appellate Panel of the Second Circuit",
+"citation_string":"2d Cir. BAP",
+"jurisdiction":"FBP"
+},
+{
+"id":"bap6",
+"full_name":"Bankruptcy Appellate Panel of the Sixth Circuit",
+"citation_string":"6th Cir. BAP",
+"jurisdiction":"FBP"
+},
+{
+"id":"bap8",
+"full_name":"United States Bankruptcy Appellate Panel for the Eighth Circuit",
+"citation_string":"8th Cir. BAP",
+"jurisdiction":"FBP"
+},
+{
+"id":"bap9",
+"full_name":"United States Bankruptcy Appellate Panel for the Ninth Circuit",
+"citation_string":"9th Cir. BAP",
+"jurisdiction":"FBP"
+},
+{
+"id":"bapma",
+"full_name":"Bankruptcy Appellate Panel of Massachusetts",
+"citation_string":"Mass. BAP",
+"jurisdiction":"FBP"
+},
+{
+"id":"bapme",
+"full_name":"Bankruptcy Appellate Panel, D. Maine",
+"citation_string":"Me. BAP",
+"jurisdiction":"FBP"
+},
+{
+"id":"bia",
+"full_name":"Board of Immigration Appeals",
+"citation_string":"BIA",
+"jurisdiction":"FS"
+},
+{
+"id":"bta",
+"full_name":"United States Board of Tax Appeals",
+"citation_string":"B.T.A.",
+"jurisdiction":"FS"
+},
+{
+"id":"bva",
+"full_name":"Board of Veterans' Appeals",
+"citation_string":"Board of Vet. App.",
+"jurisdiction":"FS"
+},
+{
+"id":"ca1",
+"full_name":"Court of Appeals for the First Circuit",
+"citation_string":"1st Cir.",
+"jurisdiction":"F"
+},
+{
+"id":"ca10",
+"full_name":"Court of Appeals for the Tenth Circuit",
+"citation_string":"10th Cir.",
+"jurisdiction":"F"
+},
+{
+"id":"ca11",
+"full_name":"Court of Appeals for the Eleventh Circuit",
+"citation_string":"11th Cir.",
+"jurisdiction":"F"
+},
+{
+"id":"ca2",
+"full_name":"Court of Appeals for the Second Circuit",
+"citation_string":"2d Cir.",
+"jurisdiction":"F"
+},
+{
+"id":"ca3",
+"full_name":"Court of Appeals for the Third Circuit",
+"citation_string":"3rd Cir.",
+"jurisdiction":"F"
+},
+{
+"id":"ca4",
+"full_name":"Court of Appeals for the Fourth Circuit",
+"citation_string":"4th Cir.",
+"jurisdiction":"F"
+},
+{
+"id":"ca5",
+"full_name":"Court of Appeals for the Fifth Circuit",
+"citation_string":"5th Cir.",
+"jurisdiction":"F"
+},
+{
+"id":"ca6",
+"full_name":"Court of Appeals for the Sixth Circuit",
+"citation_string":"6th Cir.",
+"jurisdiction":"F"
+},
+{
+"id":"ca7",
+"full_name":"Court of Appeals for the Seventh Circuit",
+"citation_string":"7th Cir.",
+"jurisdiction":"F"
+},
+{
+"id":"ca8",
+"full_name":"Court of Appeals for the Eighth Circuit",
+"citation_string":"8th Cir.",
+"jurisdiction":"F"
+},
+{
+"id":"ca9",
+"full_name":"Court of Appeals for the Ninth Circuit",
+"citation_string":"9th Cir.",
+"jurisdiction":"F"
+},
+{
+"id":"cacb",
+"full_name":"United States Bankruptcy Court, C.D. California",
+"citation_string":"Bankr. C.D. Cal.",
+"jurisdiction":"FB"
+},
+{
+"id":"cacd",
+"full_name":"District Court, C.D. California",
+"citation_string":"C.D. Cal.",
+"jurisdiction":"FD"
+},
+{
+"id":"cadc",
+"full_name":"Court of Appeals for the D.C. Circuit",
+"citation_string":"D.C. Cir.",
+"jurisdiction":"F"
+},
+{
+"id":"caeb",
+"full_name":"United States Bankruptcy Court, E.D. California",
+"citation_string":"Bankr. E.D. Cal.",
+"jurisdiction":"FB"
+},
+{
+"id":"caed",
+"full_name":"District Court, E.D. California",
+"citation_string":"E.D. Cal.",
+"jurisdiction":"FD"
+},
+{
+"id":"cafc",
+"full_name":"Court of Appeals for the Federal Circuit",
+"citation_string":"Fed. Cir.",
+"jurisdiction":"F"
+},
+{
+"id":"cal",
+"full_name":"California Supreme Court",
+"citation_string":"Cal.",
+"jurisdiction":"S"
+},
+{
+"id":"calag",
+"full_name":"California Attorney General Reports",
+"citation_string":"Cal. Att'y Gen.",
+"jurisdiction":"SAG"
+},
+{
+"id":"calappdeptsuper",
+"full_name":"Appellate Division of the Superior Court of California",
+"citation_string":"Cal. App. Dep’t Super. Ct.",
+"jurisdiction":"SA"
+},
+{
+"id":"calctapp",
+"full_name":"California Court of Appeal",
+"citation_string":"Cal. Ct. App.",
+"jurisdiction":"SA"
+},
+{
+"id":"californiad",
+"full_name":"District Court, D. California",
+"citation_string":"D. Cal.",
+"jurisdiction":"FD"
+},
+{
+"id":"canalzoned",
+"full_name":"District Court, Canal Zone",
+"citation_string":"D.C.Z.",
+"jurisdiction":"FD"
+},
+{
+"id":"canb",
+"full_name":"United States Bankruptcy Court, N.D. California",
+"citation_string":"Bankr. N.D. Cal.",
+"jurisdiction":"FB"
+},
+{
+"id":"cand",
+"full_name":"District Court, N.D. California",
+"citation_string":"N.D. Cal.",
+"jurisdiction":"FD"
+},
+{
+"id":"casb",
+"full_name":"United States Bankruptcy Court, S.D. California",
+"citation_string":"Bankr. S.D. Cal.",
+"jurisdiction":"FB"
+},
+{
+"id":"casd",
+"full_name":"District Court, S.D. California",
+"citation_string":"S.D. Cal.",
+"jurisdiction":"FD"
+},
+{
+"id":"cavc",
+"full_name":"United States Court of Appeals for Veterans Claims",
+"citation_string":"Vet. App.",
+"jurisdiction":"FS"
+},
+{
+"id":"cc",
+"full_name":"United States Court of Claims",
+"citation_string":"Ct. Cl.",
+"jurisdiction":"FS"
+},
+{
+"id":"ccpa",
+"full_name":"Court of Customs and Patent Appeals",
+"citation_string":"C.C.P.A.",
+"jurisdiction":"FS"
+},
+{
+"id":"cgcomilrev",
+"full_name":"U S Coast Guard Court of Military Review",
+"citation_string":"",
+"jurisdiction":"MA"
+},
+{
+"id":"cherokee",
+"full_name":"Cherokee Nation Supreme Court",
+"citation_string":"",
+"jurisdiction":"TRS"
+},
+{
+"id":"cherokeeapp",
+"full_name":"Cherokee Nation Judicial Appeals Tribunal",
+"citation_string":"",
+"jurisdiction":"TRA"
+},
+{
+"id":"cherokeetribct",
+"full_name":"Cherokee Indian Tribal Court",
+"citation_string":"",
+"jurisdiction":"TRT"
+},
+{
+"id":"cheyrsiouxctapp",
+"full_name":"Cheyenne River Sioux Tribal Court of Appeals",
+"citation_string":"",
+"jurisdiction":"TRA"
+},
+{
+"id":"cit",
+"full_name":"United States Court of International Trade",
+"citation_string":"Ct. Intl. Trade",
+"jurisdiction":"FS"
+},
+{
+"id":"cjdpa",
+"full_name":"Court of Judicial Discipline of Pennsylvania",
+"citation_string":"Ct. Jud. Disc. Pa",
+"jurisdiction":"SS"
+},
+{
+"id":"cma",
+"full_name":"United States Court of Military Appeals",
+"citation_string":"",
+"jurisdiction":"MA"
+},
+{
+"id":"cnmisuperct",
+"full_name":"Northern Mariana Islands Commonwealth Superior Court",
+"citation_string":"",
+"jurisdiction":"TT"
+},
+{
+"id":"cnmitrialct",
+"full_name":"Northern Mariana Islands Commonwealth Trial Court",
+"citation_string":"",
+"jurisdiction":"TT"
+},
+{
+"id":"cob",
+"full_name":"United States Bankruptcy Court, D. Colorado",
+"citation_string":"Bankr.D. Colo.",
+"jurisdiction":"FB"
+},
+{
+"id":"cod",
+"full_name":"District Court, D. Colorado",
+"citation_string":"D. Colo.",
+"jurisdiction":"FD"
+},
+{
+"id":"colo",
+"full_name":"Supreme Court of Colorado",
+"citation_string":"Colo.",
+"jurisdiction":"S"
+},
+{
+"id":"coloag",
+"full_name":"Colorado Attorney General Reports",
+"citation_string":"Colo. Att'y Gen.",
+"jurisdiction":"SAG"
+},
+{
+"id":"coloctapp",
+"full_name":"Colorado Court of Appeals",
+"citation_string":"Colo. Ct. App.",
+"jurisdiction":"SA"
+},
+{
+"id":"coloworkcompcom",
+"full_name":"Colorado Industrial Claim Appeals Office",
+"citation_string":"Colo. Indus. Cl. App.",
+"jurisdiction":"SS"
+},
+{
+"id":"colvctapp",
+"full_name":"Colville Confederated Court of Appeals",
+"citation_string":"",
+"jurisdiction":"TRA"
+},
+{
+"id":"com",
+"full_name":"Commerce Court",
+"citation_string":"Comm. Ct.",
+"jurisdiction":"FS"
+},
+{
+"id":"conn",
+"full_name":"Supreme Court of Connecticut",
+"citation_string":"Conn.",
+"jurisdiction":"S"
+},
+{
+"id":"connappct",
+"full_name":"Connecticut Appellate Court",
+"citation_string":"Conn. App. Ct.",
+"jurisdiction":"SA"
+},
+{
+"id":"connsuperct",
+"full_name":"Connecticut Superior Court",
+"citation_string":"Conn. Super. Ct.",
+"jurisdiction":"SA"
+},
+{
+"id":"connworkcompcom",
+"full_name":"Connecticut Compensation Review Board",
+"citation_string":"Conn. Comp. Rev. Bd.",
+"jurisdiction":"SS"
+},
+{
+"id":"coquct",
+"full_name":"Coquille Indian Tribal Court",
+"citation_string":"",
+"jurisdiction":"TRT"
+},
+{
+"id":"ctb",
+"full_name":"United States Bankruptcy Court, D. Connecticut",
+"citation_string":"Bankr. D. Conn.",
+"jurisdiction":"FB"
+},
+{
+"id":"ctd",
+"full_name":"District Court, D. Connecticut",
+"citation_string":"D. Conn.",
+"jurisdiction":"FD"
+},
+{
+"id":"cusc",
+"full_name":"United States Customs Court",
+"citation_string":"Cust. Ct.",
+"jurisdiction":"FS"
+},
+{
+"id":"dc",
+"full_name":"District of Columbia Court of Appeals",
+"citation_string":"D.C.",
+"jurisdiction":"S"
+},
+{
+"id":"dcb",
+"full_name":"United States Bankruptcy Court, District of Columbia",
+"citation_string":"Bankr. D.C.",
+"jurisdiction":"FB"
+},
+{
+"id":"dcd",
+"full_name":"District Court, District of Columbia",
+"citation_string":"D.D.C.",
+"jurisdiction":"FD"
+},
+{
+"id":"deb",
+"full_name":"United States Bankruptcy Court, D. Delaware",
+"citation_string":"Bankr. D. Del.",
+"jurisdiction":"FB"
+},
+{
+"id":"ded",
+"full_name":"District Court, D. Delaware",
+"citation_string":"D. Del.",
+"jurisdiction":"FD"
+},
+{
+"id":"del",
+"full_name":"Supreme Court of Delaware",
+"citation_string":"Del.",
+"jurisdiction":"S"
+},
+{
+"id":"delch",
+"full_name":"Court of Chancery of Delaware",
+"citation_string":"Del. Ch.",
+"jurisdiction":"SA"
+},
+{
+"id":"delctcompl",
+"full_name":"Delaware Court of Common Pleas",
+"citation_string":"Del. Ct. Com. Pl.",
+"jurisdiction":"SS"
+},
+{
+"id":"delfamct",
+"full_name":"Delaware Family Court",
+"citation_string":"Del. Fm. Ct.",
+"jurisdiction":"SS"
+},
+{
+"id":"deljudct",
+"full_name":"Court on the Judiciary of Delaware.",
+"citation_string":"Ct. Jud. Del.",
+"jurisdiction":"SS"
+},
+{
+"id":"delorphct",
+"full_name":"Orphan's Court of Delaware",
+"citation_string":"",
+"jurisdiction":"SA"
+},
+{
+"id":"delsuperct",
+"full_name":"Superior Court of Delaware",
+"citation_string":"Del. Super. Ct.",
+"jurisdiction":"SA"
+},
+{
+"id":"eca",
+"full_name":"Emergency Court of Appeals",
+"citation_string":"Emer. Ct. App.",
+"jurisdiction":"FS"
+},
+{
+"id":"echerkokee",
+"full_name":"Eastern Band of Cherokee Indians Supreme Court",
+"citation_string":"",
+"jurisdiction":"TRS"
+},
+{
+"id":"echerokeect",
+"full_name":"Eastern Band of Cherokee Indians Tribal Court",
+"citation_string":"",
+"jurisdiction":"TRT"
+},
+{
+"id":"fisc",
+"full_name":"Foreign Intelligence Surveillance Court",
+"citation_string":"FISA Ct.",
+"jurisdiction":"FS"
+},
+{
+"id":"fiscr",
+"full_name":"Foreign Intelligence Surveillance Court of Review",
+"citation_string":"FISA Ct. Rev.",
+"jurisdiction":"FS"
+},
+{
+"id":"fla",
+"full_name":"Supreme Court of Florida",
+"citation_string":"Fla.",
+"jurisdiction":"S"
+},
+{
+"id":"flaag",
+"full_name":"Florida Attorney General Reports",
+"citation_string":"Fla. Att'y Gen.",
+"jurisdiction":"SAG"
+},
+{
+"id":"fladistctapp",
+"full_name":"District Court of Appeal of Florida",
+"citation_string":"Fla. Dist. Ct. App.",
+"jurisdiction":"SA"
+},
+{
+"id":"flmb",
+"full_name":"United States Bankruptcy Court, M.D. Florida",
+"citation_string":"Bankr. M.D. Fla.",
+"jurisdiction":"FB"
+},
+{
+"id":"flmd",
+"full_name":"District Court, M.D. Florida",
+"citation_string":"M.D. Fla.",
+"jurisdiction":"FD"
+},
+{
+"id":"flnb",
+"full_name":"United States Bankruptcy Court, N.D. Florida",
+"citation_string":"Bankr. N.D. Fla.",
+"jurisdiction":"FB"
+},
+{
+"id":"flnd",
+"full_name":"District Court, N.D. Florida",
+"citation_string":"N.D. Fla.",
+"jurisdiction":"FD"
+},
+{
+"id":"flsb",
+"full_name":"United States Bankruptcy Court, S.D. Florida.",
+"citation_string":"Bankr. S.D. Florida",
+"jurisdiction":"FB"
+},
+{
+"id":"flsd",
+"full_name":"District Court, S.D. Florida",
+"citation_string":"S.D. Fla.",
+"jurisdiction":"FD"
+},
+{
+"id":"ftmcdowctapp",
+"full_name":"Fort McDowell Yavapai Nation Tribal Court of Appeals",
+"citation_string":"",
+"jurisdiction":"TRA"
+},
+{
+"id":"ftmcdowell",
+"full_name":"Fort McDowell Supreme Court",
+"citation_string":"",
+"jurisdiction":"TRS"
+},
+{
+"id":"ftpeckctapp",
+"full_name":"Fort Peck Appellate Court",
+"citation_string":"",
+"jurisdiction":"TRA"
+},
+{
+"id":"ftpecktrialct",
+"full_name":"Fort Peck Tribal Court",
+"citation_string":"",
+"jurisdiction":"TRT"
+},
+{
+"id":"ga",
+"full_name":"Supreme Court of Georgia",
+"citation_string":"Ga.",
+"jurisdiction":"S"
+},
+{
+"id":"gactapp",
+"full_name":"Court of Appeals of Georgia",
+"citation_string":"Ga. Ct. App.",
+"jurisdiction":"SA"
+},
+{
+"id":"gamb",
+"full_name":"United States Bankruptcy Court, M.D. Georgia",
+"citation_string":"Bankr. M.D. Ga.",
+"jurisdiction":"FB"
+},
+{
+"id":"gamd",
+"full_name":"District Court, M.D. Georgia",
+"citation_string":"M.D. Ga.",
+"jurisdiction":"FD"
+},
+{
+"id":"ganb",
+"full_name":"United States Bankruptcy Court, N.D. Georgia",
+"citation_string":"Bankr. N.D. Ga.",
+"jurisdiction":"FB"
+},
+{
+"id":"gand",
+"full_name":"District Court, N.D. Georgia",
+"citation_string":"N.D. Ga.",
+"jurisdiction":"FD"
+},
+{
+"id":"gasb",
+"full_name":"United States Bankruptcy Court, S.D. Georgia",
+"citation_string":"Bankr. S.D. Ga.",
+"jurisdiction":"FB"
+},
+{
+"id":"gasd",
+"full_name":"District Court, S.D. Georgia",
+"citation_string":"S.D. Ga.",
+"jurisdiction":"FD"
+},
+{
+"id":"grrondect",
+"full_name":"Grand Ronde Tribal Court",
+"citation_string":"",
+"jurisdiction":"TRT"
+},
+{
+"id":"grrondectapp",
+"full_name":"Grand Ronde Court of Appeals",
+"citation_string":"",
+"jurisdiction":"TRA"
+},
+{
+"id":"grtravbandct",
+"full_name":"Grand Traverse Band of Ottawa and Chippewa Indians Tribal Court",
+"citation_string":"",
+"jurisdiction":"TRA"
+},
+{
+"id":"grtravbandctapp",
+"full_name":"Grand Traverse Band of Ottawa & Chippewa Indians Tribal Appellate Court",
+"citation_string":"",
+"jurisdiction":"TRA"
+},
+{
+"id":"guam",
+"full_name":"Supreme Court of Guam",
+"citation_string":"Guam",
+"jurisdiction":"TS"
+},
+{
+"id":"gub",
+"full_name":"United States Bankruptcy Court, D. Guam",
+"citation_string":"Bankr. D. Guam",
+"jurisdiction":"FB"
+},
+{
+"id":"gud",
+"full_name":"District Court, D. Guam",
+"citation_string":"D. Guam",
+"jurisdiction":"FD"
+},
+{
+"id":"haw",
+"full_name":"Hawaii Supreme Court",
+"citation_string":"Haw.",
+"jurisdiction":"S"
+},
+{
+"id":"hawapp",
+"full_name":"Hawaii Intermediate Court of Appeals",
+"citation_string":"Haw. App.",
+"jurisdiction":"SA"
+},
+{
+"id":"hib",
+"full_name":"United States Bankruptcy Court, D. Hawaii",
+"citation_string":"Bankr. D. Haw.",
+"jurisdiction":"FB"
+},
+{
+"id":"hid",
+"full_name":"District Court, D. Hawaii",
+"citation_string":"D. Haw.",
+"jurisdiction":"FD"
+},
+{
+"id":"hochunk",
+"full_name":"Ho-Chunk Nation Supreme Court",
+"citation_string":"",
+"jurisdiction":"TRS"
+},
+{
+"id":"hochunkct",
+"full_name":"Ho-Chunk Nation Trial Court",
+"citation_string":"",
+"jurisdiction":"TRT"
+},
+{
+"id":"hopiappct",
+"full_name":"Hopi Appellate Court",
+"citation_string":"",
+"jurisdiction":"TRA"
+},
+{
+"id":"ianb",
+"full_name":"United States Bankruptcy Court, N.D. Iowa",
+"citation_string":"Bankr. D. Iowa",
+"jurisdiction":"FB"
+},
+{
+"id":"iand",
+"full_name":"District Court, N.D. Iowa",
+"citation_string":"N.D. Iowa",
+"jurisdiction":"FD"
+},
+{
+"id":"iasb",
+"full_name":"United States Bankruptcy Court, S.D. Iowa",
+"citation_string":"Bankr. S.D. Iowa",
+"jurisdiction":"FB"
+},
+{
+"id":"iasd",
+"full_name":"District Court, S.D. Iowa",
+"citation_string":"S.D. Iowa",
+"jurisdiction":"FD"
+},
+{
+"id":"idaho",
+"full_name":"Idaho Supreme Court",
+"citation_string":"Idaho",
+"jurisdiction":"S"
+},
+{
+"id":"idahoctapp",
+"full_name":"Idaho Court of Appeals",
+"citation_string":"Idaho Ct. App.",
+"jurisdiction":"SA"
+},
+{
+"id":"idb",
+"full_name":"United States Bankruptcy Court, D. Idaho",
+"citation_string":"Bankr. D. Idaho",
+"jurisdiction":"FB"
+},
+{
+"id":"idd",
+"full_name":"District Court, D. Idaho",
+"citation_string":"D. Idaho",
+"jurisdiction":"FD"
+},
+{
+"id":"ilcb",
+"full_name":"United States Bankruptcy Court, C.D. Illinois",
+"citation_string":"Bankr. C.D. Ill.",
+"jurisdiction":"FB"
+},
+{
+"id":"ilcd",
+"full_name":"District Court, C.D. Illinois",
+"citation_string":"C.D. Ill.",
+"jurisdiction":"FD"
+},
+{
+"id":"ill",
+"full_name":"Illinois Supreme Court",
+"citation_string":"Ill.",
+"jurisdiction":"S"
+},
+{
+"id":"illappct",
+"full_name":"Appellate Court of Illinois",
+"citation_string":"Ill. App. Ct.",
+"jurisdiction":"SA"
+},
+{
+"id":"illinoisd",
+"full_name":"District Court, D. Illinois",
+"citation_string":"D. Ill.",
+"jurisdiction":"FD"
+},
+{
+"id":"illinoised",
+"full_name":"District Court, E.D. Illinois",
+"citation_string":"E.D. Ill.",
+"jurisdiction":"FD"
+},
+{
+"id":"ilnb",
+"full_name":"United States Bankruptcy Court, N.D. Illinois",
+"citation_string":"Bankr. N.D. Ill.",
+"jurisdiction":"FB"
+},
+{
+"id":"ilnd",
+"full_name":"District Court, N.D. Illinois",
+"citation_string":"N.D. Ill.",
+"jurisdiction":"FD"
+},
+{
+"id":"ilsb",
+"full_name":"United States Bankruptcy Court, S.D. Illinois",
+"citation_string":"Bankr. S.D. Ill.",
+"jurisdiction":"FB"
+},
+{
+"id":"ilsd",
+"full_name":"District Court, S.D. Illinois",
+"citation_string":"S.D. Ill.",
+"jurisdiction":"FD"
+},
+{
+"id":"ind",
+"full_name":"Indiana Supreme Court",
+"citation_string":"Ind.",
+"jurisdiction":"S"
+},
+{
+"id":"indctapp",
+"full_name":"Indiana Court of Appeals",
+"citation_string":"Ind. Ct. App.",
+"jurisdiction":"SA"
+},
+{
+"id":"indianad",
+"full_name":"District Court, D. Indiana",
+"citation_string":"D. Ind.",
+"jurisdiction":"FD"
+},
+{
+"id":"indtc",
+"full_name":"Indiana Tax Court",
+"citation_string":"Ind. T.C.",
+"jurisdiction":"SS"
+},
+{
+"id":"innb",
+"full_name":"United States Bankruptcy Court, N.D. Indiana",
+"citation_string":"Bankr. N.D. Ind.",
+"jurisdiction":"FB"
+},
+{
+"id":"innd",
+"full_name":"District Court, N.D. Indiana",
+"citation_string":"N.D. Ind.",
+"jurisdiction":"FD"
+},
+{
+"id":"insb",
+"full_name":"United States Bankruptcy Court, S.D. Indiana",
+"citation_string":"Bankr. S.D. Ind.",
+"jurisdiction":"FB"
+},
+{
+"id":"insd",
+"full_name":"District Court, S.D. Indiana",
+"citation_string":"S.D. Ind.",
+"jurisdiction":"FD"
+},
+{
+"id":"iowa",
+"full_name":"Supreme Court of Iowa",
+"citation_string":"Iowa",
+"jurisdiction":"S"
+},
+{
+"id":"iowactapp",
+"full_name":"Court of Appeals of Iowa",
+"citation_string":"Iowa Ct. App.",
+"jurisdiction":"SA"
+},
+{
+"id":"jpml",
+"full_name":"United States Judicial Panel on Multidistrict Litigation",
+"citation_string":"J.P.M.L.",
+"jurisdiction":"FS"
+},
+{
+"id":"kan",
+"full_name":"Supreme Court of Kansas",
+"citation_string":"Kan.",
+"jurisdiction":"S"
+},
+{
+"id":"kanag",
+"full_name":"Kansas Attorney General Reports",
+"citation_string":"Kan. Att'y Gen.",
+"jurisdiction":"SAG"
+},
+{
+"id":"kanctapp",
+"full_name":"Court of Appeals of Kansas",
+"citation_string":"Kan. Ct. App.",
+"jurisdiction":"SA"
+},
+{
+"id":"kingsbench",
+"full_name":"Court of King's Bench",
+"citation_string":"King's Bench",
+"jurisdiction":"I"
+},
+{
+"id":"ksb",
+"full_name":"United States Bankruptcy Court, D. Kansas",
+"citation_string":"Bankr. D. Kan.",
+"jurisdiction":"FB"
+},
+{
+"id":"ksd",
+"full_name":"District Court, D. Kansas",
+"citation_string":"D. Kan.",
+"jurisdiction":"FD"
+},
+{
+"id":"ky",
+"full_name":"Kentucky Supreme Court",
+"citation_string":"Ky.",
+"jurisdiction":"S"
+},
+{
+"id":"kyctapp",
+"full_name":"Court of Appeals of Kentucky",
+"citation_string":"Ky. Ct. App.",
+"jurisdiction":"SA"
+},
+{
+"id":"kyctapphigh",
+"full_name":"Court of Appeals of Kentucky (pre-1976)",
+"citation_string":"Ky. Ct. App.",
+"jurisdiction":"S"
+},
+{
+"id":"kyeb",
+"full_name":"United States Bankruptcy Court, E.D. Kentucky",
+"citation_string":"Bankr. E.D. Ky.",
+"jurisdiction":"FB"
+},
+{
+"id":"kyed",
+"full_name":"District Court, E.D. Kentucky",
+"citation_string":"E.D. Ky.",
+"jurisdiction":"FD"
+},
+{
+"id":"kywb",
+"full_name":"United States Bankruptcy Court, W.D. Kentucky",
+"citation_string":"Bankr. W.D. Ky.",
+"jurisdiction":"FB"
+},
+{
+"id":"kywd",
+"full_name":"District Court, W.D. Kentucky",
+"citation_string":"W.D. Ky.",
+"jurisdiction":"FD"
+},
+{
+"id":"la",
+"full_name":"Supreme Court of Louisiana",
+"citation_string":"La.",
+"jurisdiction":"S"
+},
+{
+"id":"laag",
+"full_name":"Louisiana Attorney General Reports",
+"citation_string":"La. Att'y Gen.",
+"jurisdiction":"SAG"
+},
+{
+"id":"lactapp",
+"full_name":"Louisiana Court of Appeal",
+"citation_string":"La. Ct. App.",
+"jurisdiction":"SA"
+},
+{
+"id":"laeb",
+"full_name":"United States Bankruptcy Court, E.D. Louisiana",
+"citation_string":"Bankr. E.D. La.",
+"jurisdiction":"FB"
+},
+{
+"id":"laed",
+"full_name":"District Court, E.D. Louisiana",
+"citation_string":"E.D. La.",
+"jurisdiction":"FD"
+},
+{
+"id":"lamb",
+"full_name":"United States Bankruptcy Court, M.D. Louisiana",
+"citation_string":"Bankr. M.D. La.",
+"jurisdiction":"FB"
+},
+{
+"id":"lamd",
+"full_name":"District Court, M.D. Louisiana",
+"citation_string":"M.D. La.",
+"jurisdiction":"FD"
+},
+{
+"id":"lawb",
+"full_name":"United States Bankruptcy Court, W.D. Louisiana",
+"citation_string":"Bankr. W.D. La.",
+"jurisdiction":"FB"
+},
+{
+"id":"lawd",
+"full_name":"District Court, W.D. Louisiana",
+"citation_string":"W.D. La.",
+"jurisdiction":"FD"
+},
+{
+"id":"leechojibtr",
+"full_name":"Leech Lake Band of Ojibwe Tribal Court",
+"citation_string":"",
+"jurisdiction":"TRT"
+},
+{
+"id":"lrbottawact",
+"full_name":"Little River Band of Ottawa Indians Tribal Court",
+"citation_string":"",
+"jurisdiction":"TRT"
+},
+{
+"id":"lrbottawactapp",
+"full_name":"Little River Band of Ottawa Indians Tribal Court of Appeals",
+"citation_string":"",
+"jurisdiction":"TRA"
+},
+{
+"id":"mab",
+"full_name":"United States Bankruptcy Court, D. Massachusetts",
+"citation_string":"Bankr. D. Mass.",
+"jurisdiction":"FB"
+},
+{
+"id":"mad",
+"full_name":"District Court, D. Massachusetts",
+"citation_string":"D. Mass.",
+"jurisdiction":"FD"
+},
+{
+"id":"mass",
+"full_name":"Massachusetts Supreme Judicial Court",
+"citation_string":"Mass.",
+"jurisdiction":"S"
+},
+{
+"id":"massappct",
+"full_name":"Massachusetts Appeals Court",
+"citation_string":"Mass. App. Ct.",
+"jurisdiction":"SA"
+},
+{
+"id":"massdistct",
+"full_name":"Massachusetts District Court",
+"citation_string":"Mass. Dist. Ct.",
+"jurisdiction":"SA"
+},
+{
+"id":"masslandct",
+"full_name":"Massachusetts Land Court",
+"citation_string":"",
+"jurisdiction":"SS"
+},
+{
+"id":"masssuperct",
+"full_name":"Massachusetts Superior Court",
+"citation_string":"Mass. Super. Ct.",
+"jurisdiction":"SA"
+},
+{
+"id":"maworkcompcom",
+"full_name":"Massachusetts Department of Industrial Accidents",
+"citation_string":"Mass. Dep't Indus. Accid.",
+"jurisdiction":"SS"
+},
+{
+"id":"mc",
+"full_name":"United States Court of Military Commission Review",
+"citation_string":"M.C.",
+"jurisdiction":"MA"
+},
+{
+"id":"md",
+"full_name":"Court of Appeals of Maryland",
+"citation_string":"Md.",
+"jurisdiction":"S"
+},
+{
+"id":"mdag",
+"full_name":"Maryland Attorney General Reports",
+"citation_string":"Md. Att'y Gen.",
+"jurisdiction":"SAG"
+},
+{
+"id":"mdb",
+"full_name":"United States Bankruptcy Court, D. Maryland",
+"citation_string":"Bankr. D. Md.",
+"jurisdiction":"FB"
+},
+{
+"id":"mdch",
+"full_name":"High Court of Chancery of Maryland",
+"citation_string":"Md. Ch.",
+"jurisdiction":"SA"
+},
+{
+"id":"mdctspecapp",
+"full_name":"Court of Special Appeals of Maryland",
+"citation_string":"Md. Ct. Spec. App.",
+"jurisdiction":"SA"
+},
+{
+"id":"mdd",
+"full_name":"District Court, D. Maryland",
+"citation_string":"D. Maryland",
+"jurisdiction":"FD"
+},
+{
+"id":"me",
+"full_name":"Supreme Judicial Court of Maine",
+"citation_string":"Me.",
+"jurisdiction":"S"
+},
+{
+"id":"meb",
+"full_name":"United States Bankruptcy Court, D. Maine",
+"citation_string":"Bankr. D. Me.",
+"jurisdiction":"FB"
+},
+{
+"id":"med",
+"full_name":"District Court, D. Maine",
+"citation_string":"D. Me.",
+"jurisdiction":"FD"
+},
+{
+"id":"mesuperct",
+"full_name":"Superior Court of Maine",
+"citation_string":"Me. Super. Ct",
+"jurisdiction":"ST"
+},
+{
+"id":"mich",
+"full_name":"Michigan Supreme Court",
+"citation_string":"Mich.",
+"jurisdiction":"S"
+},
+{
+"id":"michctapp",
+"full_name":"Michigan Court of Appeals",
+"citation_string":"Mich. Ct. App.",
+"jurisdiction":"SA"
+},
+{
+"id":"mieb",
+"full_name":"United States Bankruptcy Court, E.D. Michigan",
+"citation_string":"Bankr. E.D. Mich.",
+"jurisdiction":"FB"
+},
+{
+"id":"mied",
+"full_name":"District Court, E.D. Michigan",
+"citation_string":"E.D. Mich.",
+"jurisdiction":"FD"
+},
+{
+"id":"minn",
+"full_name":"Supreme Court of Minnesota",
+"citation_string":"Minn.",
+"jurisdiction":"S"
+},
+{
+"id":"minnag",
+"full_name":"Minnesota Attorney General Reports",
+"citation_string":"Minn. Att'y Gen.",
+"jurisdiction":"SAG"
+},
+{
+"id":"minnctapp",
+"full_name":"Court of Appeals of Minnesota",
+"citation_string":"Minn. Ct. App.",
+"jurisdiction":"SA"
+},
+{
+"id":"miss",
+"full_name":"Mississippi Supreme Court",
+"citation_string":"Miss.",
+"jurisdiction":"S"
+},
+{
+"id":"missctapp",
+"full_name":"Court of Appeals of Mississippi",
+"citation_string":"Miss. Ct. App.",
+"jurisdiction":"SA"
+},
+{
+"id":"miwb",
+"full_name":"United States Bankruptcy Court, W.D. Michigan",
+"citation_string":"Bankr. W.D. Mich.",
+"jurisdiction":"FB"
+},
+{
+"id":"miwd",
+"full_name":"District Court, W.D. Michigan",
+"citation_string":"W.D. Mich.",
+"jurisdiction":"FD"
+},
+{
+"id":"mnb",
+"full_name":"United States Bankruptcy Court, D. Minnesota",
+"citation_string":"Bankr. D. Minn.",
+"jurisdiction":"FB"
+},
+{
+"id":"mnd",
+"full_name":"District Court, D. Minnesota",
+"citation_string":"D. Minnesota",
+"jurisdiction":"FD"
+},
+{
+"id":"mo",
+"full_name":"Supreme Court of Missouri",
+"citation_string":"Mo.",
+"jurisdiction":"S"
+},
+{
+"id":"moag",
+"full_name":"Missouri Attorney General Reports",
+"citation_string":"Mo. Att'y Gen.",
+"jurisdiction":"SAG"
+},
+{
+"id":"moctapp",
+"full_name":"Missouri Court of Appeals",
+"citation_string":"Mo. Ct. App.",
+"jurisdiction":"SA"
+},
+{
+"id":"moeb",
+"full_name":"United States Bankruptcy Court, E.D. Missouri",
+"citation_string":"Bankr. E.D. Mo.",
+"jurisdiction":"FB"
+},
+{
+"id":"moed",
+"full_name":"District Court, E.D. Missouri",
+"citation_string":"E.D. Mo.",
+"jurisdiction":"FD"
+},
+{
+"id":"moheganct",
+"full_name":"Mohegan Trial Court",
+"citation_string":"",
+"jurisdiction":"TRT"
+},
+{
+"id":"moheganctapp",
+"full_name":"Mohegan Tribal Court of Appeals",
+"citation_string":"",
+"jurisdiction":"TRA"
+},
+{
+"id":"moheganelders",
+"full_name":"Council of Elders of the Mohegan Tribe",
+"citation_string":"",
+"jurisdiction":"TRX"
+},
+{
+"id":"mohegangct",
+"full_name":"Mohegan Gaming Disputes Trial Court",
+"citation_string":"",
+"jurisdiction":"TRX"
+},
+{
+"id":"mohegangctapp",
+"full_name":"Mohegan Gaming Disputes Court of Appeals",
+"citation_string":"",
+"jurisdiction":"TRA"
+},
+{
+"id":"mont",
+"full_name":"Montana Supreme Court",
+"citation_string":"Mont.",
+"jurisdiction":"S"
+},
+{
+"id":"montag",
+"full_name":"Montana Attorney General Reports",
+"citation_string":"Mont. Att'y Gen.",
+"jurisdiction":"SAG"
+},
+{
+"id":"monttc",
+"full_name":"Montana Tax Appeal Board",
+"citation_string":"Mont.T.A.B.",
+"jurisdiction":"SS"
+},
+{
+"id":"mowb",
+"full_name":"United States Bankruptcy Court, W.D. Missouri",
+"citation_string":"Bankr. W.D. Mo.",
+"jurisdiction":"FB"
+},
+{
+"id":"mowd",
+"full_name":"District Court, W.D. Missouri",
+"citation_string":"W.D. Mo.",
+"jurisdiction":"FD"
+},
+{
+"id":"msnb",
+"full_name":"United States Bankruptcy Court, N.D. Mississippi",
+"citation_string":"Bankr. N.D. Miss.",
+"jurisdiction":"FB"
+},
+{
+"id":"msnd",
+"full_name":"District Court, N.D. Mississippi",
+"citation_string":"N.D. Miss.",
+"jurisdiction":"FD"
+},
+{
+"id":"mspb",
+"full_name":"Merit Systems Protection Board",
+"citation_string":"MSPB",
+"jurisdiction":"FS"
+},
+{
+"id":"mssb",
+"full_name":"United States Bankruptcy Court, S.D. Mississippi",
+"citation_string":"Bankr. S.D. Miss.",
+"jurisdiction":"FB"
+},
+{
+"id":"mssd",
+"full_name":"District Court, S.D. Mississippi",
+"citation_string":"S.D. Miss.",
+"jurisdiction":"FD"
+},
+{
+"id":"mtb",
+"full_name":"United States Bankruptcy Court, D. Montana",
+"citation_string":"Bankr. D. Mont.",
+"jurisdiction":"FB"
+},
+{
+"id":"mtd",
+"full_name":"District Court, D. Montana",
+"citation_string":"D. Mont.",
+"jurisdiction":"FD"
+},
+{
+"id":"navajo",
+"full_name":"Navajo Nation Supreme Court",
+"citation_string":"",
+"jurisdiction":"TRS"
+},
+{
+"id":"navajochildct",
+"full_name":"Navajo Nation Children's Court",
+"citation_string":"",
+"jurisdiction":"TRX"
+},
+{
+"id":"navajoctapp",
+"full_name":"Navajo Nation Court of Appeals",
+"citation_string":"",
+"jurisdiction":"TRA"
+},
+{
+"id":"navajofamct",
+"full_name":"Navajo Nation Family Court",
+"citation_string":"",
+"jurisdiction":"TRX"
+},
+{
+"id":"nc",
+"full_name":"Supreme Court of North Carolina",
+"citation_string":"N.C.",
+"jurisdiction":"S"
+},
+{
+"id":"ncbizct",
+"full_name":"North Carolina Business Court",
+"citation_string":"N.C. Bus. Ct.",
+"jurisdiction":"SS"
+},
+{
+"id":"ncctapp",
+"full_name":"Court of Appeals of North Carolina",
+"citation_string":"N.C. Ct. App.",
+"jurisdiction":"SA"
+},
+{
+"id":"nceb",
+"full_name":"United States Bankruptcy Court, E.D. North Carolina",
+"citation_string":"Bankr. E.D.N.C.",
+"jurisdiction":"FB"
+},
+{
+"id":"nced",
+"full_name":"District Court, E.D. North Carolina",
+"citation_string":"E.D.N.C.",
+"jurisdiction":"FD"
+},
+{
+"id":"ncmb",
+"full_name":"United States Bankruptcy Court, M.D. North Carolina",
+"citation_string":"Bankr. M.D.N.C.",
+"jurisdiction":"FB"
+},
+{
+"id":"ncmd",
+"full_name":"District Court, M.D. North Carolina",
+"citation_string":"M.D.N.C.",
+"jurisdiction":"FD"
+},
+{
+"id":"ncsuperct",
+"full_name":"Superior Court of North Carolina",
+"citation_string":"Sup. Ct. N.C.",
+"jurisdiction":"SA"
+},
+{
+"id":"ncwb",
+"full_name":"United States Bankruptcy Court, W.D. North Carolina",
+"citation_string":"Bankr. W.D.N.C.",
+"jurisdiction":"FB"
+},
+{
+"id":"ncwd",
+"full_name":"District Court, W.D. North Carolina",
+"citation_string":"W.D.N.C.",
+"jurisdiction":"FD"
+},
+{
+"id":"ncworkcompcom",
+"full_name":"North Carolina Industrial Commission",
+"citation_string":"N.C. Indus. Comm.",
+"jurisdiction":"SS"
+},
+{
+"id":"nd",
+"full_name":"North Dakota Supreme Court",
+"citation_string":"N.D.",
+"jurisdiction":"S"
+},
+{
+"id":"ndb",
+"full_name":"United States Bankruptcy Court, D. North Dakota",
+"citation_string":"Bankr. D.N.D.",
+"jurisdiction":"FB"
+},
+{
+"id":"ndctapp",
+"full_name":"North Dakota Court of Appeals",
+"citation_string":"N.D. Ct. App.",
+"jurisdiction":"SA"
+},
+{
+"id":"ndd",
+"full_name":"District Court, D. North Dakota",
+"citation_string":"D.N.D.",
+"jurisdiction":"FD"
+},
+{
+"id":"neb",
+"full_name":"Nebraska Supreme Court",
+"citation_string":"Neb.",
+"jurisdiction":"S"
+},
+{
+"id":"nebag",
+"full_name":"Nebraska Attorney General Reports",
+"citation_string":"Neb. Att'y Gen.",
+"jurisdiction":"SAG"
+},
+{
+"id":"nebctapp",
+"full_name":"Nebraska Court of Appeals",
+"citation_string":"Neb. Ct. App.",
+"jurisdiction":"SA"
+},
+{
+"id":"nebraskab",
+"full_name":"United States Bankruptcy Court, D. Nebraska",
+"citation_string":"Bankr. D. Neb.",
+"jurisdiction":"FB"
+},
+{
+"id":"ned",
+"full_name":"District Court, D. Nebraska",
+"citation_string":"D. Neb.",
+"jurisdiction":"FD"
+},
+{
+"id":"nev",
+"full_name":"Nevada Supreme Court",
+"citation_string":"Nev.",
+"jurisdiction":"S"
+},
+{
+"id":"nevapp",
+"full_name":"Court of Appeals of Nevada",
+"citation_string":"Nev.",
+"jurisdiction":"SA"
+},
+{
+"id":"nh",
+"full_name":"Supreme Court of New Hampshire",
+"citation_string":"N.H.",
+"jurisdiction":"S"
+},
+{
+"id":"nhb",
+"full_name":"United States Bankruptcy Court, D. New Hampshire",
+"citation_string":"Bankr. D.N.H.",
+"jurisdiction":"FB"
+},
+{
+"id":"nhd",
+"full_name":"District Court, D. New Hampshire",
+"citation_string":"D.N.H.",
+"jurisdiction":"FD"
+},
+{
+"id":"nj",
+"full_name":"Supreme Court of New Jersey",
+"citation_string":"N.J.",
+"jurisdiction":"S"
+},
+{
+"id":"njb",
+"full_name":"United States Bankruptcy Court, D. New Jersey",
+"citation_string":"Bankr. D.N.J.",
+"jurisdiction":"FB"
+},
+{
+"id":"njch",
+"full_name":"New Jersey Court of Chancery",
+"citation_string":"N.J. Ct. of Ch.",
+"jurisdiction":"SA"
+},
+{
+"id":"njd",
+"full_name":"District Court, D. New Jersey",
+"citation_string":"D.N.J.",
+"jurisdiction":"FD"
+},
+{
+"id":"njsuperctappdiv",
+"full_name":"New Jersey Superior Court Appellate Division",
+"citation_string":"N.J. Super. Ct. App. Div.",
+"jurisdiction":"SA"
+},
+{
+"id":"njtaxct",
+"full_name":"New Jersey Tax Court",
+"citation_string":"N.J. Tax Ct.",
+"jurisdiction":"SS"
+},
+{
+"id":"nm",
+"full_name":"New Mexico Supreme Court",
+"citation_string":"N.M.",
+"jurisdiction":"S"
+},
+{
+"id":"nmariana",
+"full_name":"Supreme Court of The Commonwealth of The Northern Mariana Islands",
+"citation_string":"",
+"jurisdiction":"TS"
+},
+{
+"id":"nmb",
+"full_name":"United States Bankruptcy Court, D. New Mexico",
+"citation_string":"Bankr. D.N.M.",
+"jurisdiction":"FB"
+},
+{
+"id":"nmcca",
+"full_name":"Navy-Marine Corps Court of Criminal Appeals",
+"citation_string":"N.M.C.C.A.",
+"jurisdiction":"MA"
+},
+{
+"id":"nmctapp",
+"full_name":"New Mexico Court of Appeals",
+"citation_string":"N.M. Ct. App.",
+"jurisdiction":"SA"
+},
+{
+"id":"nmd",
+"full_name":"District Court, D. New Mexico",
+"citation_string":"D.N.M.",
+"jurisdiction":"FD"
+},
+{
+"id":"nmib",
+"full_name":"United States Bankruptcy Court, Northern Mariana Islands",
+"citation_string":"Bankr. N. Mar. I.",
+"jurisdiction":"FB"
+},
+{
+"id":"nmid",
+"full_name":"District Court, Northern Mariana Islands",
+"citation_string":"N. Mar. I.",
+"jurisdiction":"FD"
+},
+{
+"id":"nvb",
+"full_name":"United States Bankruptcy Court, D. Nevada",
+"citation_string":"Bankr. D. Nev.",
+"jurisdiction":"FB"
+},
+{
+"id":"nvd",
+"full_name":"District Court, D. Nevada",
+"citation_string":"D. Nev.",
+"jurisdiction":"FD"
+},
+{
+"id":"ny",
+"full_name":"New York Court of Appeals",
+"citation_string":"NY",
+"jurisdiction":"S"
+},
+{
+"id":"nyag",
+"full_name":"New York Attorney General Reports",
+"citation_string":"N.Y. Att'y Gen.",
+"jurisdiction":"SAG"
+},
+{
+"id":"nyappdiv",
+"full_name":"Appellate Division of the Supreme Court of the State of New York",
+"citation_string":"N.Y. App. Div.",
+"jurisdiction":"SA"
+},
+{
+"id":"nyappterm",
+"full_name":"Appellate Terms of the Supreme Court of New York",
+"citation_string":"N.Y. App. Term.",
+"jurisdiction":"SA"
+},
+{
+"id":"nycivct",
+"full_name":"Civil Court of the City of New York",
+"citation_string":"N.Y. City Civ. Ct.",
+"jurisdiction":"SS"
+},
+{
+"id":"nycountyct",
+"full_name":"New York County Courts",
+"citation_string":"",
+"jurisdiction":"ST"
+},
+{
+"id":"nycrimct",
+"full_name":"Criminal Court of the City of New York",
+"citation_string":"N.Y. City Crim. Ct.",
+"jurisdiction":"SS"
+},
+{
+"id":"nydistct",
+"full_name":"New York District Court",
+"citation_string":"",
+"jurisdiction":"ST"
+},
+{
+"id":"nyeb",
+"full_name":"United States Bankruptcy Court, E.D. New York",
+"citation_string":"Bankr. E.D.N.Y.",
+"jurisdiction":"FB"
+},
+{
+"id":"nyed",
+"full_name":"District Court, E.D. New York",
+"citation_string":"E.D.N.Y",
+"jurisdiction":"FD"
+},
+{
+"id":"nyfamct",
+"full_name":"New York Family Court",
+"citation_string":"N.Y. Fam. Ct.",
+"jurisdiction":"SS"
+},
+{
+"id":"nyjustct",
+"full_name":"New York Justice Court",
+"citation_string":"",
+"jurisdiction":"ST"
+},
+{
+"id":"nynb",
+"full_name":"United States Bankruptcy Court, N.D. New York",
+"citation_string":"Bankr. N.D.N.Y.",
+"jurisdiction":"FB"
+},
+{
+"id":"nynd",
+"full_name":"District Court, N.D. New York",
+"citation_string":"N.D.N.Y.",
+"jurisdiction":"FD"
+},
+{
+"id":"nysb",
+"full_name":"United States Bankruptcy Court, S.D. New York",
+"citation_string":"Bankr. S.D.N.Y.",
+"jurisdiction":"FB"
+},
+{
+"id":"nysd",
+"full_name":"District Court, S.D. New York",
+"citation_string":"S.D.N.Y.",
+"jurisdiction":"FD"
+},
+{
+"id":"nysupct",
+"full_name":"New York Supreme Court",
+"citation_string":"N.Y. Sup. Ct.",
+"jurisdiction":"ST"
+},
+{
+"id":"nysurct",
+"full_name":"New York Surrogate's Court",
+"citation_string":"N.Y. Sur. Ct.",
+"jurisdiction":"SS"
+},
+{
+"id":"nywb",
+"full_name":"United States Bankruptcy Court, W.D. New York",
+"citation_string":"Bankr. W.D.N.Y.",
+"jurisdiction":"FB"
+},
+{
+"id":"nywd",
+"full_name":"District Court, W.D. New York",
+"citation_string":"W.D.N.Y.",
+"jurisdiction":"FD"
+},
+{
+"id":"odawactapp",
+"full_name":"Little Traverse Bay Bands of Odawa Indians Tribal Appellate Court",
+"citation_string":"",
+"jurisdiction":"TRA"
+},
+{
+"id":"ohio",
+"full_name":"Ohio Supreme Court",
+"citation_string":"Ohio",
+"jurisdiction":"S"
+},
+{
+"id":"ohioctapp",
+"full_name":"Ohio Court of Appeals",
+"citation_string":"Ohio Ct. App.",
+"jurisdiction":"SA"
+},
+{
+"id":"ohioctcl",
+"full_name":"Ohio Court of Claims",
+"citation_string":"Ohio Ct. Cl.",
+"jurisdiction":"SS"
+},
+{
+"id":"ohiod",
+"full_name":"District Court, D. Ohio",
+"citation_string":"D. Ohio",
+"jurisdiction":"FD"
+},
+{
+"id":"ohnb",
+"full_name":"United States Bankruptcy Court, N.D. Ohio",
+"citation_string":"Bankr. N.D. Ohio",
+"jurisdiction":"FB"
+},
+{
+"id":"ohnd",
+"full_name":"District Court, N.D. Ohio",
+"citation_string":"N.D. Ohio",
+"jurisdiction":"FD"
+},
+{
+"id":"ohsb",
+"full_name":"United States Bankruptcy Court, S.D. Ohio",
+"citation_string":"Bankr. S.D. Ohio",
+"jurisdiction":"FB"
+},
+{
+"id":"ohsd",
+"full_name":"District Court, S.D. Ohio",
+"citation_string":"S.D. Ohio",
+"jurisdiction":"FD"
+},
+{
+"id":"okeb",
+"full_name":"United States Bankruptcy Court, E.D. Oklahoma",
+"citation_string":"Bankr. E.D. Okla.",
+"jurisdiction":"FB"
+},
+{
+"id":"oked",
+"full_name":"District Court, E.D. Oklahoma",
+"citation_string":"E.D. Okla.",
+"jurisdiction":"FD"
+},
+{
+"id":"okla",
+"full_name":"Supreme Court of Oklahoma",
+"citation_string":"Okla.",
+"jurisdiction":"S"
+},
+{
+"id":"oklaag",
+"full_name":"Oklahoma Attorney General Reports",
+"citation_string":"Okla. Att’y Gen.",
+"jurisdiction":"SS"
+},
+{
+"id":"oklacivapp",
+"full_name":"Court of Civil Appeals of Oklahoma",
+"citation_string":"Okla. Civ. App.",
+"jurisdiction":"SA"
+},
+{
+"id":"oklacoj",
+"full_name":"Court on the Judiciary of Oklahoma",
+"citation_string":"Okla. Ct. Jud.",
+"jurisdiction":"SS"
+},
+{
+"id":"oklacrimapp",
+"full_name":"Court of Criminal Appeals of Oklahoma",
+"citation_string":"Okla. Crim. App.",
+"jurisdiction":"SA"
+},
+{
+"id":"oklajeap",
+"full_name":"Oklahoma Judicial Ethics Advisory Panel",
+"citation_string":"Okla. J.E.A.P.",
+"jurisdiction":"SS"
+},
+{
+"id":"oknb",
+"full_name":"United States Bankruptcy Court, N.D. Oklahoma",
+"citation_string":"Bankr. N.D. Okla",
+"jurisdiction":"FB"
+},
+{
+"id":"oknd",
+"full_name":"District Court, N.D. Oklahoma",
+"citation_string":"N.D. Okla.",
+"jurisdiction":"FD"
+},
+{
+"id":"okwb",
+"full_name":"United States Bankruptcy Court, W.D. Oklahoma",
+"citation_string":"Bankr. W.D. Okla.",
+"jurisdiction":"FB"
+},
+{
+"id":"okwd",
+"full_name":"District Court, W.D. Oklahoma",
+"citation_string":"W.D. Okla.",
+"jurisdiction":"FD"
+},
+{
+"id":"olc",
+"full_name":"Department of Justice Office of Legal Counsel",
+"citation_string":"OLC",
+"jurisdiction":"FS"
+},
+{
+"id":"oneidactapp",
+"full_name":"Oneida Appellate Court",
+"citation_string":"",
+"jurisdiction":"TRA"
+},
+{
+"id":"oneidatrialct",
+"full_name":"Oneida Tribal Judicial System, Trial Court",
+"citation_string":"",
+"jurisdiction":"TRT"
+},
+{
+"id":"or",
+"full_name":"Oregon Supreme Court",
+"citation_string":"Or.",
+"jurisdiction":"S"
+},
+{
+"id":"orb",
+"full_name":"United States Bankruptcy Court, D. Oregon",
+"citation_string":"Bankr. D. Or.",
+"jurisdiction":"FB"
+},
+{
+"id":"orctapp",
+"full_name":"Court of Appeals of Oregon",
+"citation_string":"Or. Ct. App.",
+"jurisdiction":"SA"
+},
+{
+"id":"ord",
+"full_name":"District Court, D. Oregon",
+"citation_string":"D. Or.",
+"jurisdiction":"FD"
+},
+{
+"id":"orld",
+"full_name":"District Court, Orleans",
+"citation_string":"D. Orleans",
+"jurisdiction":"FD"
+},
+{
+"id":"ortc",
+"full_name":"Oregon Tax Court",
+"citation_string":"Or. T.C.",
+"jurisdiction":"SS"
+},
+{
+"id":"pa",
+"full_name":"Supreme Court of Pennsylvania",
+"citation_string":"Pa.",
+"jurisdiction":"S"
+},
+{
+"id":"pacommwct",
+"full_name":"Commonwealth Court of Pennsylvania",
+"citation_string":"Pa. Commw. Ct.",
+"jurisdiction":"SA"
+},
+{
+"id":"paeb",
+"full_name":"United States Bankruptcy Court, E.D. Pennsylvania",
+"citation_string":"Bankr. E.D. Pa.",
+"jurisdiction":"FB"
+},
+{
+"id":"paed",
+"full_name":"District Court, E.D. Pennsylvania",
+"citation_string":"E.D. Pa.",
+"jurisdiction":"FD"
+},
+{
+"id":"pamb",
+"full_name":"United States Bankruptcy Court, M.D. Pennsylvania",
+"citation_string":"Bankr. M.D. Penn.",
+"jurisdiction":"FB"
+},
+{
+"id":"pamd",
+"full_name":"District Court, M.D. Pennsylvania",
+"citation_string":"M.D. Penn.",
+"jurisdiction":"FD"
+},
+{
+"id":"pasuperct",
+"full_name":"Superior Court of Pennsylvania",
+"citation_string":"Pa. Super. Ct.",
+"jurisdiction":"SA"
+},
+{
+"id":"pawb",
+"full_name":"United States Bankruptcy Court, W.D. Pennsylvania",
+"citation_string":"Bankr. W.D. Pa.",
+"jurisdiction":"FB"
+},
+{
+"id":"pawd",
+"full_name":"District Court, W.D. Pennsylvania",
+"citation_string":"W.D. Pa.",
+"jurisdiction":"FD"
+},
+{
+"id":"pennsylvaniad",
+"full_name":"District Court, D. Pennsylvania",
+"citation_string":"D. Pa.",
+"jurisdiction":"FD"
+},
+{
+"id":"prapp",
+"full_name":"Tribunal De Apelaciones De Puerto Rico/Court of Appeals of Puerto Rico",
+"citation_string":"",
+"jurisdiction":"TA"
+},
+{
+"id":"prb",
+"full_name":"United States Bankruptcy Court, D. Puerto Rico",
+"citation_string":"Bankr. D.P.R.",
+"jurisdiction":"FB"
+},
+{
+"id":"prd",
+"full_name":"District Court, D. Puerto Rico",
+"citation_string":"D.P.R.",
+"jurisdiction":"FD"
+},
+{
+"id":"prsupreme",
+"full_name":"Supreme Court of Puerto Rico",
+"citation_string":"",
+"jurisdiction":"TS"
+},
+{
+"id":"reglrailreorgct",
+"full_name":"Special Court under the Regional Rail Reorganization Act",
+"citation_string":"Regl. Rail Reorg. Act",
+"jurisdiction":"FS"
+},
+{
+"id":"ri",
+"full_name":"Supreme Court of Rhode Island",
+"citation_string":"R.I.",
+"jurisdiction":"S"
+},
+{
+"id":"rib",
+"full_name":"United States Bankruptcy Court, D. Rhode Island",
+"citation_string":"Bankr. D.R.I.",
+"jurisdiction":"FB"
+},
+{
+"id":"rid",
+"full_name":"District Court, D. Rhode Island",
+"citation_string":"D.R.I.",
+"jurisdiction":"FD"
+},
+{
+"id":"risuperct",
+"full_name":"Superior Court of Rhode Island",
+"citation_string":"Sup. Ct. R.I.",
+"jurisdiction":"SA"
+},
+{
+"id":"sacfoxdistct",
+"full_name":"Sac and Fox Nation District Court",
+"citation_string":"",
+"jurisdiction":"TRT"
+},
+{
+"id":"sacfoxsupct",
+"full_name":"Sac and Fox Nation Supreme Court",
+"citation_string":"",
+"jurisdiction":"TRS"
+},
+{
+"id":"salishctapp",
+"full_name":"Confederated Salish & Kootenai Court of Appeals",
+"citation_string":"",
+"jurisdiction":"TRA"
+},
+{
+"id":"sc",
+"full_name":"Supreme Court of South Carolina",
+"citation_string":"S.C.",
+"jurisdiction":"S"
+},
+{
+"id":"scb",
+"full_name":"United States Bankruptcy Court, D. South Carolina",
+"citation_string":"Bankr. D.S.C.",
+"jurisdiction":"FB"
+},
+{
+"id":"scctapp",
+"full_name":"Court of Appeals of South Carolina",
+"citation_string":"S.C. Ct. App.",
+"jurisdiction":"SA"
+},
+{
+"id":"scd",
+"full_name":"District Court, D. South Carolina",
+"citation_string":"D.S.C.",
+"jurisdiction":"FD"
+},
+{
+"id":"scotus",
+"full_name":"Supreme Court of the United States",
+"citation_string":"SCOTUS",
+"jurisdiction":"F"
+},
+{
+"id":"sd",
+"full_name":"South Dakota Supreme Court",
+"citation_string":"S.D.",
+"jurisdiction":"S"
+},
+{
+"id":"sdb",
+"full_name":"United States Bankruptcy Court, D. South Dakota",
+"citation_string":"Bankr. D.S.D.",
+"jurisdiction":"FB"
+},
+{
+"id":"sdd",
+"full_name":"District Court, D. South Dakota",
+"citation_string":"D.S.D.",
+"jurisdiction":"FD"
+},
+{
+"id":"shoaraphotr",
+"full_name":"Shoshone and Arapaho Tribal Court",
+"citation_string":"",
+"jurisdiction":"TRT"
+},
+{
+"id":"southcarolinaed",
+"full_name":"District Court, E.D. South Carolina",
+"citation_string":"E.D.S.C.",
+"jurisdiction":"FD"
+},
+{
+"id":"southcarolinawd",
+"full_name":"District Court, W.D. South Carolina",
+"citation_string":"W.D.S.C.",
+"jurisdiction":"FD"
+},
+{
+"id":"swinomishappct",
+"full_name":"Swinomish Tribal Court of Appeals",
+"citation_string":"",
+"jurisdiction":"TRA"
+},
+{
+"id":"swinomishtr",
+"full_name":"Swinomish Tribal Court",
+"citation_string":"",
+"jurisdiction":"TRT"
+},
+{
+"id":"tax",
+"full_name":"United States Tax Court",
+"citation_string":"Tax Ct.",
+"jurisdiction":"FS"
+},
+{
+"id":"tecoa",
+"full_name":"Temporary Emergency Court of Appeals",
+"citation_string":"Temp. Emerg. Ct. App.",
+"jurisdiction":"FS"
+},
+{
+"id":"tenn",
+"full_name":"Tennessee Supreme Court",
+"citation_string":"Tenn.",
+"jurisdiction":"S"
+},
+{
+"id":"tenncrimapp",
+"full_name":"Court of Criminal Appeals of Tennessee",
+"citation_string":"Tenn. Crim. App.",
+"jurisdiction":"SA"
+},
+{
+"id":"tennctapp",
+"full_name":"Court of Appeals of Tennessee",
+"citation_string":"Tenn. Ct. App.",
+"jurisdiction":"SA"
+},
+{
+"id":"tennessed",
+"full_name":"District Court, D. Tennessee",
+"citation_string":"D. Tenn.",
+"jurisdiction":"FD"
+},
+{
+"id":"tennesseeb",
+"full_name":"United States Bankruptcy Court, D. Tennessee",
+"citation_string":"Bankr. D. Tenn.",
+"jurisdiction":"FB"
+},
+{
+"id":"tennsuperct",
+"full_name":"Tennessee Superior Court for Law and Equity",
+"citation_string":"Tenn. Sup. Ct.",
+"jurisdiction":"SA"
+},
+{
+"id":"tennworkcompapp",
+"full_name":"Tennessee Workers' Compensation Appeals Board",
+"citation_string":"Tenn. Work. Comp. App. Bd.",
+"jurisdiction":"SS"
+},
+{
+"id":"tennworkcompcl",
+"full_name":"Tennessee Court of Workers' Compensation Claims",
+"citation_string":"Tenn. Ct. Work. Comp. Cl.",
+"jurisdiction":"SS"
+},
+{
+"id":"tex",
+"full_name":"Texas Supreme Court",
+"citation_string":"Tex.",
+"jurisdiction":"S"
+},
+{
+"id":"texag",
+"full_name":"Texas Attorney General Reports",
+"citation_string":"Tex. Att'y Gen.",
+"jurisdiction":"SAG"
+},
+{
+"id":"texapp",
+"full_name":"Court of Appeals of Texas",
+"citation_string":"Tex. App.",
+"jurisdiction":"SA"
+},
+{
+"id":"texbizct",
+"full_name":"Texas Business Court",
+"citation_string":"Tex. Bus. Ct.",
+"jurisdiction":"ST"
+},
+{
+"id":"texcrimapp",
+"full_name":"Court of Criminal Appeals of Texas",
+"citation_string":"Tex. Crim. App.",
+"jurisdiction":"S"
+},
+{
+"id":"texjpml",
+"full_name":"Texas Judicial Panel on Multidistrict Litigation",
+"citation_string":"Tex. J.P.M.L.",
+"jurisdiction":"SA"
+},
+{
+"id":"texreview",
+"full_name":"Texas Special Court of Review",
+"citation_string":"Tex. Rev.",
+"jurisdiction":"SS"
+},
+{
+"id":"tneb",
+"full_name":"United States Bankruptcy Court, E.D. Tennessee",
+"citation_string":"Bankr. E.D. Tenn.",
+"jurisdiction":"FB"
+},
+{
+"id":"tned",
+"full_name":"District Court, E.D. Tennessee",
+"citation_string":"E.D. Tenn.",
+"jurisdiction":"FD"
+},
+{
+"id":"tnmb",
+"full_name":"United States Bankruptcy Court, M.D. Tennessee",
+"citation_string":"Bankr. M.D. Tenn.",
+"jurisdiction":"FB"
+},
+{
+"id":"tnmd",
+"full_name":"District Court, M.D. Tennessee",
+"citation_string":"M.D. Tenn.",
+"jurisdiction":"FD"
+},
+{
+"id":"tnwb",
+"full_name":"United States Bankruptcy Court, W.D. Tennessee",
+"citation_string":"Bankr. W.D. Tenn.",
+"jurisdiction":"FB"
+},
+{
+"id":"tnwd",
+"full_name":"District Court, W.D. Tennessee",
+"citation_string":"W.D. Tenn.",
+"jurisdiction":"FD"
+},
+{
+"id":"ttab",
+"full_name":"Trademark Trial and Appeal Board",
+"citation_string":"T.T.A.B.",
+"jurisdiction":"FS"
+},
+{
+"id":"tulalipctapp",
+"full_name":"Tulalip Court of Appeals",
+"citation_string":"",
+"jurisdiction":"TRA"
+},
+{
+"id":"txeb",
+"full_name":"United States Bankruptcy Court, E.D. Texas",
+"citation_string":"Bankr. E.D. Tex.",
+"jurisdiction":"FB"
+},
+{
+"id":"txed",
+"full_name":"District Court, E.D. Texas",
+"citation_string":"E.D. Tex.",
+"jurisdiction":"FD"
+},
+{
+"id":"txnb",
+"full_name":"United States Bankruptcy Court, N.D. Texas",
+"citation_string":"Bankr. N.D. Tex.",
+"jurisdiction":"FB"
+},
+{
+"id":"txnd",
+"full_name":"District Court, N.D. Texas",
+"citation_string":"N.D. Tex.",
+"jurisdiction":"FD"
+},
+{
+"id":"txsb",
+"full_name":"United States Bankruptcy Court, S.D. Texas",
+"citation_string":"Bankr. S.D. Tex.",
+"jurisdiction":"FB"
+},
+{
+"id":"txsd",
+"full_name":"District Court, S.D. Texas",
+"citation_string":"S.D. Tex.",
+"jurisdiction":"FD"
+},
+{
+"id":"txwb",
+"full_name":"United States Bankruptcy Court, W.D. Texas",
+"citation_string":"Bankr. W.D. Tex.",
+"jurisdiction":"FB"
+},
+{
+"id":"txwd",
+"full_name":"District Court, W.D. Texas",
+"citation_string":"W.D. Tex.",
+"jurisdiction":"FD"
+},
+{
+"id":"usafctmilrev",
+"full_name":"U S Air Force Court of Military Review",
+"citation_string":"",
+"jurisdiction":"MA"
+},
+{
+"id":"usarmymilrev",
+"full_name":"U.S. Army Court of Military Review",
+"citation_string":"",
+"jurisdiction":"MA"
+},
+{
+"id":"uscfc",
+"full_name":"United States Court of Federal Claims",
+"citation_string":"Fed. Cl.",
+"jurisdiction":"FS"
+},
+{
+"id":"uscgcoca",
+"full_name":"U S Coast Guard Court of Criminal Appeals",
+"citation_string":"",
+"jurisdiction":"MA"
+},
+{
+"id":"usjc",
+"full_name":"United States Judicial Conference Committee",
+"citation_string":"U.S.J.C.",
+"jurisdiction":"C"
+},
+{
+"id":"usnmcmilrev",
+"full_name":"U.S. Navy-Marine Corps Court of Military Review",
+"citation_string":"",
+"jurisdiction":"MA"
+},
+{
+"id":"utah",
+"full_name":"Utah Supreme Court",
+"citation_string":"Utah",
+"jurisdiction":"S"
+},
+{
+"id":"utahctapp",
+"full_name":"Court of Appeals of Utah",
+"citation_string":"Utah Ct. App.",
+"jurisdiction":"SA"
+},
+{
+"id":"utb",
+"full_name":"United States Bankruptcy Court, D. Utah",
+"citation_string":"Bankr. D. Utah",
+"jurisdiction":"FB"
+},
+{
+"id":"utd",
+"full_name":"District Court, D. Utah",
+"citation_string":"D. Utah",
+"jurisdiction":"FD"
+},
+{
+"id":"va",
+"full_name":"Supreme Court of Virginia",
+"citation_string":"Va.",
+"jurisdiction":"S"
+},
+{
+"id":"vactapp",
+"full_name":"Court of Appeals of Virginia",
+"citation_string":"Va. Ct. App.",
+"jurisdiction":"SA"
+},
+{
+"id":"vaeb",
+"full_name":"United States Bankruptcy Court, E.D. Virginia",
+"citation_string":"Bankr. E.D. Va.",
+"jurisdiction":"FB"
+},
+{
+"id":"vaed",
+"full_name":"District Court, E.D. Virginia",
+"citation_string":"E.D. Va.",
+"jurisdiction":"FD"
+},
+{
+"id":"vawb",
+"full_name":"United States Bankruptcy Court, W.D. Virginia",
+"citation_string":"Bankr. W.D. Va.",
+"jurisdiction":"FB"
+},
+{
+"id":"vawd",
+"full_name":"District Court, W.D. Virginia",
+"citation_string":"W.D. Va.",
+"jurisdiction":"FD"
+},
+{
+"id":"vib",
+"full_name":"United States Bankruptcy Court, D. Virgin Islands",
+"citation_string":"Bankr. D.V.I.",
+"jurisdiction":"FB"
+},
+{
+"id":"vid",
+"full_name":"District Court, Virgin Islands",
+"citation_string":"D.V.I.",
+"jurisdiction":"FD"
+},
+{
+"id":"virginislands",
+"full_name":"Supreme Court of The Virgin Islands",
+"citation_string":"",
+"jurisdiction":"TS"
+},
+{
+"id":"vt",
+"full_name":"Supreme Court of Vermont",
+"citation_string":"Vt.",
+"jurisdiction":"S"
+},
+{
+"id":"vtb",
+"full_name":"United States Bankruptcy Court, D. Vermont",
+"citation_string":"Bankr. D. Vt.",
+"jurisdiction":"FB"
+},
+{
+"id":"vtd",
+"full_name":"District Court, D. Vermont",
+"citation_string":"D. Vt.",
+"jurisdiction":"FD"
+},
+{
+"id":"vtsuperct",
+"full_name":"Vermont Superior Court",
+"citation_string":"Vt. Super. Ct. ",
+"jurisdiction":"SA"
+},
+{
+"id":"waeb",
+"full_name":"United States Bankruptcy Court, E.D. Washington",
+"citation_string":"Bankr. E.D. Wash.",
+"jurisdiction":"FB"
+},
+{
+"id":"waed",
+"full_name":"District Court, E.D. Washington",
+"citation_string":"E.D. Wash.",
+"jurisdiction":"FD"
+},
+{
+"id":"wash",
+"full_name":"Washington Supreme Court",
+"citation_string":"Wash.",
+"jurisdiction":"S"
+},
+{
+"id":"washag",
+"full_name":"Washington Attorney General Reports",
+"citation_string":"Wash. Att'y Gen.",
+"jurisdiction":"SAG"
+},
+{
+"id":"washctapp",
+"full_name":"Court of Appeals of Washington",
+"citation_string":"Wash. Ct. App.",
+"jurisdiction":"SA"
+},
+{
+"id":"washterr",
+"full_name":"Washington Territory",
+"citation_string":"Wash. Terr.",
+"jurisdiction":"SS"
+},
+{
+"id":"wawb",
+"full_name":"United States Bankruptcy Court, W.D. Washington",
+"citation_string":"Bankr. W.D. Wash.",
+"jurisdiction":"FB"
+},
+{
+"id":"wawd",
+"full_name":"District Court, W.D. Washington",
+"citation_string":"W.D. Wash.",
+"jurisdiction":"FD"
+},
+{
+"id":"webchippewatr",
+"full_name":"White Earth Band of Chippewa Tribal Court",
+"citation_string":"",
+"jurisdiction":"TRT"
+},
+{
+"id":"wieb",
+"full_name":"United States Bankruptcy Court, E.D. Wisconsin",
+"citation_string":"Bankr. E.D. Wis.",
+"jurisdiction":"FB"
+},
+{
+"id":"wied",
+"full_name":"District Court, E.D. Wisconsin",
+"citation_string":"E.D. Wis.",
+"jurisdiction":"FD"
+},
+{
+"id":"wis",
+"full_name":"Wisconsin Supreme Court",
+"citation_string":"Wis.",
+"jurisdiction":"S"
+},
+{
+"id":"wisag",
+"full_name":"Wisconsin Attorney General Reports",
+"citation_string":"Wis. Att'y Gen.",
+"jurisdiction":"SAG"
+},
+{
+"id":"wisctapp",
+"full_name":"Court of Appeals of Wisconsin",
+"citation_string":"Wis. Ct. App.",
+"jurisdiction":"SA"
+},
+{
+"id":"wiwb",
+"full_name":"United States Bankruptcy Court, W.D. Wisconsin",
+"citation_string":"Bankr. W.D. Wis.",
+"jurisdiction":"FB"
+},
+{
+"id":"wiwd",
+"full_name":"District Court, W.D. Wisconsin",
+"citation_string":"W.D. Wis.",
+"jurisdiction":"FD"
+},
+{
+"id":"wva",
+"full_name":"West Virginia Supreme Court",
+"citation_string":"W. Va.",
+"jurisdiction":"S"
+},
+{
+"id":"wvactapp",
+"full_name":"Intermediate Court of Appeals of West Virginia",
+"citation_string":"",
+"jurisdiction":"SA"
+},
+{
+"id":"wvnb",
+"full_name":"United States Bankruptcy Court, N.D. West Virginia",
+"citation_string":"Bankr. N.D.W. Va.",
+"jurisdiction":"FB"
+},
+{
+"id":"wvnd",
+"full_name":"District Court, N.D. West Virginia",
+"citation_string":"N.D.W. Va.",
+"jurisdiction":"FD"
+},
+{
+"id":"wvsb",
+"full_name":"United States Bankruptcy Court, S.D. West Virginia",
+"citation_string":"Bankr. S.D.W. Va.",
+"jurisdiction":"FB"
+},
+{
+"id":"wvsd",
+"full_name":"District Court, S.D. West Virginia",
+"citation_string":"S.D.W. Va",
+"jurisdiction":"FD"
+},
+{
+"id":"wyb",
+"full_name":"United States Bankruptcy Court, D. Wyoming",
+"citation_string":"Bankr. D. Wyo.",
+"jurisdiction":"FB"
+},
+{
+"id":"wyd",
+"full_name":"District Court, D. Wyoming",
+"citation_string":"D. Wyo.",
+"jurisdiction":"FD"
+},
+{
+"id":"wyo",
+"full_name":"Wyoming Supreme Court",
+"citation_string":"Wyo.",
+"jurisdiction":"S"
+}
+]

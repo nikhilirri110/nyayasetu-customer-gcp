@@ -1,0 +1,505 @@
+{
+ "summary": {
+  "dataset": "CUAD v1 subset — 3 real commercial contracts, 8 expert-labelled categories (24 judgments)",
+  "model": "claude-sonnet-5",
+  "lisa": {
+   "tp": 17,
+   "fp": 1,
+   "fn": 1,
+   "tn": 5,
+   "precision": 0.944,
+   "recall": 0.944,
+   "f1": 0.944,
+   "accuracy": 0.917,
+   "quote_verification_rate": 0.944,
+   "quotes": 18,
+   "span_agreement_with_experts": 0.875
+  },
+  "jev": {
+   "tp": 16,
+   "fp": 1,
+   "fn": 2,
+   "tn": 5,
+   "precision": 0.941,
+   "recall": 0.889,
+   "f1": 0.914,
+   "accuracy": 0.875
+  },
+  "per_category": {
+   "Change Of Control": {
+    "lisa": {
+     "tp": 3,
+     "fp": 0,
+     "fn": 0,
+     "tn": 0,
+     "precision": 1,
+     "recall": 1,
+     "f1": 1,
+     "accuracy": 1
+    },
+    "jev": {
+     "tp": 3,
+     "fp": 0,
+     "fn": 0,
+     "tn": 0,
+     "precision": 1,
+     "recall": 1,
+     "f1": 1,
+     "accuracy": 1
+    }
+   },
+   "Anti-Assignment": {
+    "lisa": {
+     "tp": 3,
+     "fp": 0,
+     "fn": 0,
+     "tn": 0,
+     "precision": 1,
+     "recall": 1,
+     "f1": 1,
+     "accuracy": 1
+    },
+    "jev": {
+     "tp": 3,
+     "fp": 0,
+     "fn": 0,
+     "tn": 0,
+     "precision": 1,
+     "recall": 1,
+     "f1": 1,
+     "accuracy": 1
+    }
+   },
+   "Termination For Convenience": {
+    "lisa": {
+     "tp": 1,
+     "fp": 0,
+     "fn": 0,
+     "tn": 2,
+     "precision": 1,
+     "recall": 1,
+     "f1": 1,
+     "accuracy": 1
+    },
+    "jev": {
+     "tp": 1,
+     "fp": 0,
+     "fn": 0,
+     "tn": 2,
+     "precision": 1,
+     "recall": 1,
+     "f1": 1,
+     "accuracy": 1
+    }
+   },
+   "Exclusivity": {
+    "lisa": {
+     "tp": 2,
+     "fp": 0,
+     "fn": 0,
+     "tn": 1,
+     "precision": 1,
+     "recall": 1,
+     "f1": 1,
+     "accuracy": 1
+    },
+    "jev": {
+     "tp": 2,
+     "fp": 0,
+     "fn": 0,
+     "tn": 1,
+     "precision": 1,
+     "recall": 1,
+     "f1": 1,
+     "accuracy": 1
+    }
+   },
+   "Non-Compete": {
+    "lisa": {
+     "tp": 2,
+     "fp": 1,
+     "fn": 0,
+     "tn": 0,
+     "precision": 0.667,
+     "recall": 1,
+     "f1": 0.8,
+     "accuracy": 0.667
+    },
+    "jev": {
+     "tp": 1,
+     "fp": 1,
+     "fn": 1,
+     "tn": 0,
+     "precision": 0.5,
+     "recall": 0.5,
+     "f1": 0.5,
+     "accuracy": 0.333
+    }
+   },
+   "Joint Ip Ownership": {
+    "lisa": {
+     "tp": 0,
+     "fp": 0,
+     "fn": 1,
+     "tn": 2,
+     "precision": 0,
+     "recall": 0,
+     "f1": 0,
+     "accuracy": 0.667
+    },
+    "jev": {
+     "tp": 0,
+     "fp": 0,
+     "fn": 1,
+     "tn": 2,
+     "precision": 0,
+     "recall": 0,
+     "f1": 0,
+     "accuracy": 0.667
+    }
+   },
+   "Cap On Liability": {
+    "lisa": {
+     "tp": 3,
+     "fp": 0,
+     "fn": 0,
+     "tn": 0,
+     "precision": 1,
+     "recall": 1,
+     "f1": 1,
+     "accuracy": 1
+    },
+    "jev": {
+     "tp": 3,
+     "fp": 0,
+     "fn": 0,
+     "tn": 0,
+     "precision": 1,
+     "recall": 1,
+     "f1": 1,
+     "accuracy": 1
+    }
+   },
+   "Governing Law": {
+    "lisa": {
+     "tp": 3,
+     "fp": 0,
+     "fn": 0,
+     "tn": 0,
+     "precision": 1,
+     "recall": 1,
+     "f1": 1,
+     "accuracy": 1
+    },
+    "jev": {
+     "tp": 3,
+     "fp": 0,
+     "fn": 0,
+     "tn": 0,
+     "precision": 1,
+     "recall": 1,
+     "f1": 1,
+     "accuracy": 1
+    }
+   }
+  },
+  "api_equivalent_cost_usd": 0.24,
+  "jev_cost_usd": 0.0011,
+  "avg_seconds_per_contract": 7.4,
+  "openrouter": {
+   "spent": 0.13580169199999997,
+   "budget": 3
+  },
+  "run_at": "2026-09-23T06:40:54.023Z"
+ },
+ "rows": [
+  {
+   "id": "cuad-03",
+   "title": "Distributor Agreement",
+   "family": "distribution",
+   "cat": "Change Of Control",
+   "gold": true,
+   "lisa": true,
+   "quoteVerified": true,
+   "spanOverlap": true,
+   "jev": true,
+   "jevP": 1
+  },
+  {
+   "id": "cuad-03",
+   "title": "Distributor Agreement",
+   "family": "distribution",
+   "cat": "Anti-Assignment",
+   "gold": true,
+   "lisa": true,
+   "quoteVerified": true,
+   "spanOverlap": true,
+   "jev": true,
+   "jevP": 1
+  },
+  {
+   "id": "cuad-03",
+   "title": "Distributor Agreement",
+   "family": "distribution",
+   "cat": "Termination For Convenience",
+   "gold": true,
+   "lisa": true,
+   "quoteVerified": true,
+   "spanOverlap": true,
+   "jev": true,
+   "jevP": 0.78
+  },
+  {
+   "id": "cuad-03",
+   "title": "Distributor Agreement",
+   "family": "distribution",
+   "cat": "Exclusivity",
+   "gold": true,
+   "lisa": true,
+   "quoteVerified": true,
+   "spanOverlap": false,
+   "jev": true,
+   "jevP": 1
+  },
+  {
+   "id": "cuad-03",
+   "title": "Distributor Agreement",
+   "family": "distribution",
+   "cat": "Non-Compete",
+   "gold": true,
+   "lisa": true,
+   "quoteVerified": true,
+   "spanOverlap": true,
+   "jev": true,
+   "jevP": 1
+  },
+  {
+   "id": "cuad-03",
+   "title": "Distributor Agreement",
+   "family": "distribution",
+   "cat": "Joint Ip Ownership",
+   "gold": false,
+   "lisa": false,
+   "quoteVerified": null,
+   "spanOverlap": null,
+   "jev": false,
+   "jevP": 0.01
+  },
+  {
+   "id": "cuad-03",
+   "title": "Distributor Agreement",
+   "family": "distribution",
+   "cat": "Cap On Liability",
+   "gold": true,
+   "lisa": true,
+   "quoteVerified": true,
+   "spanOverlap": true,
+   "jev": true,
+   "jevP": 0.82
+  },
+  {
+   "id": "cuad-03",
+   "title": "Distributor Agreement",
+   "family": "distribution",
+   "cat": "Governing Law",
+   "gold": true,
+   "lisa": true,
+   "quoteVerified": true,
+   "spanOverlap": true,
+   "jev": true,
+   "jevP": 1
+  },
+  {
+   "id": "cuad-01",
+   "title": "Branding Agreement  Agency Agreement",
+   "family": "agency",
+   "cat": "Change Of Control",
+   "gold": true,
+   "lisa": true,
+   "quoteVerified": true,
+   "spanOverlap": true,
+   "jev": true,
+   "jevP": 1
+  },
+  {
+   "id": "cuad-01",
+   "title": "Branding Agreement  Agency Agreement",
+   "family": "agency",
+   "cat": "Anti-Assignment",
+   "gold": true,
+   "lisa": true,
+   "quoteVerified": false,
+   "spanOverlap": null,
+   "jev": true,
+   "jevP": 0.69
+  },
+  {
+   "id": "cuad-01",
+   "title": "Branding Agreement  Agency Agreement",
+   "family": "agency",
+   "cat": "Termination For Convenience",
+   "gold": false,
+   "lisa": false,
+   "quoteVerified": null,
+   "spanOverlap": null,
+   "jev": false,
+   "jevP": 0.34
+  },
+  {
+   "id": "cuad-01",
+   "title": "Branding Agreement  Agency Agreement",
+   "family": "agency",
+   "cat": "Exclusivity",
+   "gold": false,
+   "lisa": false,
+   "quoteVerified": null,
+   "spanOverlap": null,
+   "jev": false,
+   "jevP": 0.05
+  },
+  {
+   "id": "cuad-01",
+   "title": "Branding Agreement  Agency Agreement",
+   "family": "agency",
+   "cat": "Non-Compete",
+   "gold": true,
+   "lisa": true,
+   "quoteVerified": true,
+   "spanOverlap": true,
+   "jev": false,
+   "jevP": 0.39
+  },
+  {
+   "id": "cuad-01",
+   "title": "Branding Agreement  Agency Agreement",
+   "family": "agency",
+   "cat": "Joint Ip Ownership",
+   "gold": true,
+   "lisa": false,
+   "quoteVerified": null,
+   "spanOverlap": null,
+   "jev": false,
+   "jevP": 0.07
+  },
+  {
+   "id": "cuad-01",
+   "title": "Branding Agreement  Agency Agreement",
+   "family": "agency",
+   "cat": "Cap On Liability",
+   "gold": true,
+   "lisa": true,
+   "quoteVerified": true,
+   "spanOverlap": true,
+   "jev": true,
+   "jevP": 0.86
+  },
+  {
+   "id": "cuad-01",
+   "title": "Branding Agreement  Agency Agreement",
+   "family": "agency",
+   "cat": "Governing Law",
+   "gold": true,
+   "lisa": true,
+   "quoteVerified": true,
+   "spanOverlap": true,
+   "jev": true,
+   "jevP": 1
+  },
+  {
+   "id": "cuad-02",
+   "title": "Sponsorship And Development Agreement",
+   "family": "development",
+   "cat": "Change Of Control",
+   "gold": true,
+   "lisa": true,
+   "quoteVerified": true,
+   "spanOverlap": true,
+   "jev": true,
+   "jevP": 0.78
+  },
+  {
+   "id": "cuad-02",
+   "title": "Sponsorship And Development Agreement",
+   "family": "development",
+   "cat": "Anti-Assignment",
+   "gold": true,
+   "lisa": true,
+   "quoteVerified": true,
+   "spanOverlap": false,
+   "jev": true,
+   "jevP": 1
+  },
+  {
+   "id": "cuad-02",
+   "title": "Sponsorship And Development Agreement",
+   "family": "development",
+   "cat": "Termination For Convenience",
+   "gold": false,
+   "lisa": false,
+   "quoteVerified": null,
+   "spanOverlap": null,
+   "jev": false,
+   "jevP": 0
+  },
+  {
+   "id": "cuad-02",
+   "title": "Sponsorship And Development Agreement",
+   "family": "development",
+   "cat": "Exclusivity",
+   "gold": true,
+   "lisa": true,
+   "quoteVerified": true,
+   "spanOverlap": true,
+   "jev": true,
+   "jevP": 0.98
+  },
+  {
+   "id": "cuad-02",
+   "title": "Sponsorship And Development Agreement",
+   "family": "development",
+   "cat": "Non-Compete",
+   "gold": false,
+   "lisa": true,
+   "quoteVerified": true,
+   "spanOverlap": null,
+   "jev": true,
+   "jevP": 1
+  },
+  {
+   "id": "cuad-02",
+   "title": "Sponsorship And Development Agreement",
+   "family": "development",
+   "cat": "Joint Ip Ownership",
+   "gold": false,
+   "lisa": false,
+   "quoteVerified": null,
+   "spanOverlap": null,
+   "jev": false,
+   "jevP": 0
+  },
+  {
+   "id": "cuad-02",
+   "title": "Sponsorship And Development Agreement",
+   "family": "development",
+   "cat": "Cap On Liability",
+   "gold": true,
+   "lisa": true,
+   "quoteVerified": true,
+   "spanOverlap": true,
+   "jev": true,
+   "jevP": 1
+  },
+  {
+   "id": "cuad-02",
+   "title": "Sponsorship And Development Agreement",
+   "family": "development",
+   "cat": "Governing Law",
+   "gold": true,
+   "lisa": true,
+   "quoteVerified": true,
+   "spanOverlap": true,
+   "jev": true,
+   "jevP": 1
+  }
+ ]
+}

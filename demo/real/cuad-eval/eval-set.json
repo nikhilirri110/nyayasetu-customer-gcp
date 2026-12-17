@@ -1,0 +1,2178 @@
+{
+  "source": "CUAD v1 (The Atticus Project), https://zenodo.org/records/4595826",
+  "license": "CC BY 4.0",
+  "categories": [
+    "Change Of Control",
+    "Anti-Assignment",
+    "Termination For Convenience",
+    "Exclusivity",
+    "Non-Compete",
+    "Joint Ip Ownership",
+    "Cap On Liability",
+    "Governing Law"
+  ],
+  "count": 40,
+  "stats": {
+    "Change Of Control": 22,
+    "Anti-Assignment": 33,
+    "Termination For Convenience": 19,
+    "Exclusivity": 24,
+    "Non-Compete": 18,
+    "Joint Ip Ownership": 8,
+    "Cap On Liability": 25,
+    "Governing Law": 38
+  },
+  "contracts": [
+    {
+      "id": "cuad-01",
+      "cuad_title": "2ThemartComInc_19990826_10-12G_EX-10.10_6700288_EX-10.10_Co-Branding Agreement_ Agency Agreement",
+      "title": "Branding Agreement  Agency Agreement",
+      "contract_family": "agency",
+      "file": "contracts/01-2ThemartComInc_19990826_10-12G_EX-10.10_6700288_EX-10.10_Co-Branding_Agreement__Agency_Agreement.txt",
+      "chars": 29454,
+      "labels": {
+        "Governing Law": {
+          "present": true,
+          "spans": [
+            "This Agreement will be governed and construed in accordance with the laws of the State of California without giving effect to conflict of laws principles."
+          ]
+        },
+        "Non-Compete": {
+          "present": true,
+          "spans": [
+            "i-Escrow shall not run banner advertisements on the Co-Branded Site for any of 2TheMart's competitors."
+          ]
+        },
+        "Exclusivity": {
+          "present": false,
+          "spans": []
+        },
+        "Termination For Convenience": {
+          "present": false,
+          "spans": []
+        },
+        "Change Of Control": {
+          "present": true,
+          "spans": [
+            "If a majority of the equity securities of either 2TheMart or i-Escrow, Inc. (except that i-Escrow may sell all or a majority of its equity securities or voting interests to i-Escrow.com, and i-Escrow.com may sell all or a majority of its equity securities or voting interests to i-Escrow's existing shareholders, without triggering the foregoing) are acquired by another company during the term of this Agreement either company may terminate this Agreement, without liability, by giving a thirty (30) days written notice to the other party."
+          ]
+        },
+        "Anti-Assignment": {
+          "present": true,
+          "spans": [
+            "All rights (under any applicable intellectual property right) granted herein are not sublicenseable,",
+            "transferable or assignable."
+          ]
+        },
+        "Joint Ip Ownership": {
+          "present": true,
+          "spans": [
+            "Notwithstanding the foregoing, to the extent that the Domain Name is deemed a combination mark, neither party shall use the Domain Name for any purpose except as expressly provided herein or attempt to register the Domain Name, and the parties will jointly cooperate on any enforcement action of infringement of the Domain Name."
+          ]
+        },
+        "Cap On Liability": {
+          "present": true,
+          "spans": [
+            "EXCEPT IN THE EVENT OF A BREACH OF SECTION 11, NEITHER PARTY SHALL BE LIABLE FOR SPECIAL, INCIDENTAL OR CONSEQUENTIAL DAMAGES OR LOST PROFITS (HOWEVER ARISING, INCLUDING NEGLIGENCE) ARISING OUT OF OR IN CONNECTION WITH THIS AGREEMENT, EVEN IF THE PARTIES ARE AWARE OF THE POSSIBILITY OF SUCH DAMAGES."
+          ]
+        }
+      }
+    },
+    {
+      "id": "cuad-02",
+      "cuad_title": "HALITRON,INC_03_01_2005-EX-10.15-SPONSORSHIP AND DEVELOPMENT AGREEMENT",
+      "title": "Sponsorship And Development Agreement",
+      "contract_family": "development",
+      "file": "contracts/02-HALITRON_INC_03_01_2005-EX-10.15-SPONSORSHIP_AND_DEVELOPMENT_AGREEMENT.txt",
+      "chars": 30102,
+      "labels": {
+        "Governing Law": {
+          "present": true,
+          "spans": [
+            "This Agreement shall be governed by the laws of the State of Arizona applicable to agreements fully executed and performed therein.",
+            "This Agreement will be deemed entered into in Arizona and will be governed by and interpreted in accordance with the internal substantive laws of the State of Arizona without reference to conflicts of law provisions."
+          ]
+        },
+        "Non-Compete": {
+          "present": false,
+          "spans": []
+        },
+        "Exclusivity": {
+          "present": true,
+          "spans": [
+            "Smith hereby grants to TDA the following rights (the \"Rights\"):",
+            "(d) the exclusive right to use and reuse the results and proceeds of       the in connection with TDA's Golf Instruction Related Products;",
+            "During the Term (the \"Exclusivity Period\"), Smith hereby represents, warrants and agrees that he will not: (i) render any services in commercials or advertisements on behalf of any computer game or videogame sports software product or service, or (ii) authorize the use of Smith's Likeness in connection with any computer game or videogame golf instruction related sports software product or service."
+          ]
+        },
+        "Termination For Convenience": {
+          "present": false,
+          "spans": []
+        },
+        "Change Of Control": {
+          "present": true,
+          "spans": [
+            "Except with Smith's prior written approval, this Agreement may not be assigned by TDA: (i) in connection with a merger, a sale of all or substantially all of the assets of TDA or other similar corporate reorganization, or the sale of substantially all of TDA's rights to all of its Golf Instruction Related Products; or (ii) to",
+            "an affiliated, parent, subsidiary, related company (or in the case of the production of Advertising Materials to an advertising agency representing TDA) so as to effectuate the intent of this Agreement and the subject matter hereof, although TDA will continue to be liable for all financial obligations hereunder."
+          ]
+        },
+        "Anti-Assignment": {
+          "present": true,
+          "spans": [
+            "Except with Smith's prior written approval, this Agreement may not be assigned by TDA: (i) in connection with a merger, a sale of all or substantially all of the assets of TDA or other similar corporate reorganization, or the sale of substantially all of TDA's rights to all of its Golf Instruction Related Products; or (ii) to",
+            "an affiliated, parent, subsidiary, related company (or in the case of the production of Advertising Materials to an advertising agency representing TDA) so as to effectuate the intent of this Agreement and the subject matter hereof, although TDA will continue to be liable for all financial obligations hereunder."
+          ]
+        },
+        "Joint Ip Ownership": {
+          "present": false,
+          "spans": []
+        },
+        "Cap On Liability": {
+          "present": true,
+          "spans": [
+            "Under no circumstances will Smith be liable to TDA or any other entity for any special, consequential, indirect, exemplary and/or punitive damages, or for loss of good will or business profits.",
+            "In no event (including, but not limited to, Smith's default hereunder) shall Smith be liable to TDA (or any entity claiming through TDA) for any amount in excess of the amounts actually received by Smith hereunder, excluding the reimbursement of expenses."
+          ]
+        }
+      }
+    },
+    {
+      "id": "cuad-03",
+      "cuad_title": "ENTERTAINMENTGAMINGASIAINC_02_15_2005-EX-10.5-DISTRIBUTOR AGREEMENT",
+      "title": "Distributor Agreement",
+      "contract_family": "distribution",
+      "file": "contracts/03-ENTERTAINMENTGAMINGASIAINC_02_15_2005-EX-10.5-DISTRIBUTOR_AGREEMENT.txt",
+      "chars": 44702,
+      "labels": {
+        "Governing Law": {
+          "present": true,
+          "spans": [
+            "This Agreement shall be governed by, construed in accordance with the laws of Ontario, Canada."
+          ]
+        },
+        "Non-Compete": {
+          "present": true,
+          "spans": [
+            "4.4. Subject to Section 4.5 of this Agreement, for a period of twenty-four (24) months after the Effective Date, not to develop, manufacture, market, distribute, sell or supply anywhere in the world to any individual or entity a gaming chip-sorting machine for use in a casino; and",
+            "In exchange for the marketing and selling of the Products provided in Section 3, Vendor hereby agrees:"
+          ]
+        },
+        "Exclusivity": {
+          "present": true,
+          "spans": [
+            "In exchange for the exclusive distribution right and license provided in Section 2 of this Agreement, Distributor hereby agrees during the Term to use its best commercial efforts to promote, advertise and distribute the Products throughout the Territory, including, without limitation, the following:",
+            "In consideration for the purchase of the Products by Distributor from Vendor, Vendor grants Distributor the exclusive right to market, sell, rent, lease, service and maintain the Products and all improvements thereon within the Territory (as defined herein) according to the terms and conditions as set forth herein.",
+            "In exchange for the exclusive distribution right and license granted to Distributor pursuant to this Agreement, during the Term, Distributor hereby agrees to purchase the Products from Vendor, where such Products are fit for purpose and ready for sale in the Territory, as determined by Distributor, as follows:\n\n  5.1.1. As of the Effective Date, one hundred (100) units of the PokerOne™ Shuffler at a price of Four Thousand Nine Hundred Dollars ($4,950.00 U.S.) per unit, where Vendor shall ship the units no later than the end of January 2005;\n\n  5.1.2. Upon the delivery of two (2) units of the Random Plus™ Shuffler to Distributor and the expiration of a review period ending thirty (30) calendar days after the receipt of delivery by Distributor,, where such review by Distributor determines that the Random Plus™ Shuffler is fit for purpose and ready for commercial sale in the Territory, one hundred (100) units of the Random Plus™ Shuffler at a price of Four Thousand Nine Hundred Fifty Dollars ($4,950.00 U.S.) per unit, where Vendor shall ship the units no later than 30 days after the review period;\n\n-5-\n\n\n\n\n\n  5.1.3. Upon the receipt of any necessary approvals or approval waivers and the expiration of a review period ending thirty (30) calendar days after the receipt of delivery by Distributor of two (2) units of the Continuous Plus™ Shuffler, where such review by Distributor determines that the Continuous Plus™ Shuffler is fit for purpose and ready for commercial sale in the Territory, one hundred (100) units of the Continuous Plus™ Shuffler at a price of Five Thousand Nine Hundred Fifty Dollars ($5,950.00 U.S.);\n\n  5.1.4. Within thirty (30) days of the one (1) year anniversary of the Effective Date, an additional two hundred (200) units of the Products comprising any mix of the shuffler products offered by Vendor; and\n\n  5.1.5. Any additional number of units of the Products as may be submitted by Distributor to Vendor pursuant to a Purchase Order (as defined herein).",
+            "Distributor shall not obtain, purchase, receive or source any other card shuffling machine from any third party or other source under any circumstance other than from Vendor with the exception of all Shuffle Master, Inc. shuffling machines which are held in stock at the Effective Date which Distributor is free to sell, rent purchase or lease until all of the said stock has been depleted.",
+            "In exchange for the marketing and selling of the Products provided in Section 3, Vendor hereby agrees:\n\n4.1. To provide Distributor with the appropriate product brochures, and two (2) fully working and fit for purpose samples of each model of shuffling machine free of charge;\n\n4.2. To prominently display and advertise that Distributor is the sole and exclusive distributor of Vendor for the Products in the Territory;\n\n4.3. Subject to Section 2.6 of this Agreement, not to market, distribute, sell or supply the Products covered by this Agreement to any individual or entity in the Territory directly in response to a request from that person or entity without the prior written consent of Distributor;\n\n4.4. Subject to Section 4.5 of this Agreement, for a period of twenty-four (24) months after the Effective Date, not to develop, manufacture, market, distribute, sell or supply anywhere in the world to any individual or entity a gaming chip-sorting machine for use in a casino; and"
+          ]
+        },
+        "Termination For Convenience": {
+          "present": true,
+          "spans": [
+            "This Agreement may be terminated subject to the following clauses:\n\n  1.1.1. By either Vendor or Distributor, upon written notice of termination of this Agreement no later than ninety (90) calendar days prior to the expiration of the relevant Term, then in effect;"
+          ]
+        },
+        "Change Of Control": {
+          "present": true,
+          "spans": [
+            "Subject to Section 1.6, by Vendor (or successor to Vendor), upon written notice to Distributor of a change of control of Vendor and the election by Vendor (or successor to Vendor) to terminate this Agreement, where a \"change of control\" shall mean a change in ownership of the Vendor such that an unaffiliated third party acquires a majority of the voting power of Vendor;",
+            "This Agreement may be terminated subject to the following clauses:"
+          ]
+        },
+        "Anti-Assignment": {
+          "present": true,
+          "spans": [
+            "No assignment by either Party of any rights, including rights to money due or to become due under this Agreement, or delegation of any duties under this Agreement or under any purchase orders subject to this Agreement, shall be binding on the nonassigning Party unless and until a written consent has been obtained from the nonassigning Party.",
+            "Distributor shall not sell or otherwise transfer any of the rights granted pursuant to this Agreement to any third party without the prior written consent of Vendor; provided, however, Distributor may enter into distribution arrangements with regional distributors within the Territory in its efforts to promote, advertise and distribute the Products in accordance with this Agreement;"
+          ]
+        },
+        "Joint Ip Ownership": {
+          "present": false,
+          "spans": []
+        },
+        "Cap On Liability": {
+          "present": true,
+          "spans": [
+            "Neither party shall be liable to the other for lost profits or indirect, special consequential or punitive damages of any kind arising in connection with the manufacture, sale and distribution of the products, even if such party has been advised of the possibility of such damages.",
+            "Distributor shall not be liable for any losses or damages incurred by Vendor as a result of Distributor's failure to meet its obligations under Section 5.1 of this Agreement."
+          ]
+        }
+      }
+    },
+    {
+      "id": "cuad-04",
+      "cuad_title": "BerkshireHillsBancorpInc_20120809_10-Q_EX-10.16_7708169_EX-10.16_Endorsement Agreement",
+      "title": "Endorsement Agreement",
+      "contract_family": "endorsement",
+      "file": "contracts/04-BerkshireHillsBancorpInc_20120809_10-Q_EX-10.16_7708169_EX-10.16_Endorsement_Agreement.txt",
+      "chars": 29629,
+      "labels": {
+        "Governing Law": {
+          "present": true,
+          "spans": [
+            "This Agreement shall be governed by and construed in accordance with the laws of the State of Connecticut."
+          ]
+        },
+        "Non-Compete": {
+          "present": true,
+          "spans": [
+            "Auriemma will not enter into any arrangement or agreement, which enables any Berkshire Competitor to be endorsed by Auriemma  (whether by using the Auriemma Identification, Auriemma providing services similar to the Endorsement Services, or otherwise) during the  Contract Period within the Contract Territory."
+          ]
+        },
+        "Exclusivity": {
+          "present": true,
+          "spans": [
+            "Auriemma expressly agrees and undertakes that:     a) The right to use the Auriemma Identification has not been previously granted nor will it be granted to anyone other than Berkshire  for use during the Contract Period within the Contract Territory in connection with the advertisement, promotion and sale of products and services  which are the same as or similar to any of the Financial Services;",
+            "The License Rights are exclusive to Berkshire and may not be assigned or in any way conveyed by Berkshire without Auriemma's  express written consent, except in the event of a merger by Berkshire with another entity offering Banking Services.",
+            "Auriemma grants to Berkshire the exclusive right and license (the \"License Rights\") to use the Auriemma Identification during the  Contract Period and throughout the Contract Territory solely in connection with the advertisement and promotion of Berkshire and the Financial  Services;"
+          ]
+        },
+        "Termination For Convenience": {
+          "present": false,
+          "spans": []
+        },
+        "Change Of Control": {
+          "present": true,
+          "spans": [
+            "In the case of reorganization, merger, consolidation, or sale of all or substantially all of its  assets, any attempt to assign this Agreement other than as permitted above will be null and void."
+          ]
+        },
+        "Anti-Assignment": {
+          "present": true,
+          "spans": [
+            "Berkshire may not assign this Agreement,  in whole or in part, without Auriemma's written consent."
+          ]
+        },
+        "Joint Ip Ownership": {
+          "present": false,
+          "spans": []
+        },
+        "Cap On Liability": {
+          "present": false,
+          "spans": []
+        }
+      }
+    },
+    {
+      "id": "cuad-05",
+      "cuad_title": "DYNTEKINC_07_30_1999-EX-10-ONLINE HOSTING AGREEMENT",
+      "title": "Online Hosting Agreement",
+      "contract_family": "hosting",
+      "file": "contracts/05-DYNTEKINC_07_30_1999-EX-10-ONLINE_HOSTING_AGREEMENT.txt",
+      "chars": 25214,
+      "labels": {
+        "Governing Law": {
+          "present": true,
+          "spans": [
+            "This Agreement shall be governed by and construed in accordance with the internal laws of the State of New York applicable to agreements made and to be performed entirely within such State, without regard to the conflicts of law principles of such State."
+          ]
+        },
+        "Non-Compete": {
+          "present": false,
+          "spans": []
+        },
+        "Exclusivity": {
+          "present": false,
+          "spans": []
+        },
+        "Termination For Convenience": {
+          "present": true,
+          "spans": [
+            "Upon Diplomat giving Tadeo at least sixty (60) days advance written notice of termination of this Agreement."
+          ]
+        },
+        "Change Of Control": {
+          "present": true,
+          "spans": [
+            "Tadeo will have the right (but not the obligation) to terminate this Agreement and the rights granted to Diplomat hereunder, upon 60 days written notice to Diplomat, following the acquisition of all or substantially all of the assets of Diplomat by any Permitted Assignee (as defined in Section 9(a) of this Agreement), or the acquisition of the beneficial ownership of at least 20% (the \"Threshold\") of the voting power represented by the voting securities of Diplomat, any successor thereto or any Permitted Assignee by any person or",
+            "\"group\" within the meaning of Sections 13(d)(3) and 14(d)(2) of the Securities Exchange Act of 1934, as amended (the \"Exchange Act\"), or any successor provision to either of the foregoing, including any group acting for the purpose of acquiring, holding or disposing of securities within the meaning of Rule 13d-5(b)(1) under the Exchange Act or any successor provision thereof (a \"group\") other than The Rubin Family Irrevocable Stock Trust U/A dated April 30, 1997, organized under the laws of the State of New York (the \"Trust\"), Robert M. Rubin (\"Rubin\"), or any affiliate of Rubin or the Trust."
+          ]
+        },
+        "Anti-Assignment": {
+          "present": true,
+          "spans": [
+            "Neither party any assign this Agreement, or their respective rights and obligations hereunder, in whole or in part, without the other party's prior written consent; PROVIDED, HOWEVER, that Tadeo shall be entitled to assign all of its rights and obligations hereunder to any subsidiary or affiliated entity without the consent of Diplomat.",
+            "Any attempt to assign this Agreement without such consent (if required) shall be void and of no effect AB INITIO."
+          ]
+        },
+        "Joint Ip Ownership": {
+          "present": false,
+          "spans": []
+        },
+        "Cap On Liability": {
+          "present": false,
+          "spans": []
+        }
+      }
+    },
+    {
+      "id": "cuad-06",
+      "cuad_title": "GarrettMotionInc_20181001_8-K_EX-2.4_11364532_EX-2.4_Intellectual Property Agreement",
+      "title": "Intellectual Property Agreement",
+      "contract_family": "ip",
+      "file": "contracts/06-GarrettMotionInc_20181001_8-K_EX-2.4_11364532_EX-2.4_Intellectual_Property_Agreement.txt",
+      "chars": 56509,
+      "labels": {
+        "Governing Law": {
+          "present": true,
+          "spans": [
+            "Any disputes arising out of or relating to this Agreement, including to its execution, performance or enforcement, shall be governed by, and construed in accordance with, the Laws of the State of New York, regardless of the Laws that might otherwise govern under applicable principles of conflicts of Laws thereof."
+          ]
+        },
+        "Non-Compete": {
+          "present": false,
+          "spans": []
+        },
+        "Exclusivity": {
+          "present": false,
+          "spans": []
+        },
+        "Termination For Convenience": {
+          "present": true,
+          "spans": [
+            "This Agreement may be terminated by Honeywell at any time, in its sole discretion, prior to the Distribution; provided, however, that this Agreement shall automatically terminate upon the termination of the Separation Agreement in accordance with its terms."
+          ]
+        },
+        "Change Of Control": {
+          "present": true,
+          "spans": [
+            "Notwithstanding the foregoing, if any Party to this Agreement (or any of its successors or permitted assigns) (a) shall enter into a consolidation or merger transaction in which such Party is not the surviving entity and the surviving entity acquires or assumes all or substantially all of such Party's assets, (b) shall transfer all or substantially all of such Party's assets to any Person or (c) shall assign this Agreement to such Party's Affiliates, then, in each such case, the assigning Party (or its successors or permitted assigns, as applicable) shall ensure that the assignee or successor- in-interest expressly assumes in writing all of the obligations of the assigning Party under this Agreement, and the assigning Party shall not be required to seek consent, but shall provide written notice and evidence of such assignment, assumption or succession to the non-assigning Party.",
+            "Without limiting ARTICLE VIII, the license granted to the SpinCo Group in Section 3.03(a) shall automatically terminate in the event (i) that any member of the SpinCo Group assigns, transfers, licenses or otherwise conveys any rights in or to the Honeywell Content to any third party or (ii) of (x) the sale of all or substantially all of the ownership interests",
+            "in, or the assets of, any member of the SpinCo Group in a single transaction or a series of related transactions to one or more third parties, (y) any direct or indirect acquisition, consolidation or merger of any member of the SpinCo Group by, with or into any third party or (z) any spin-off, public offering or other corporate reorganization or single transaction or series of related transactions in which direct or indirect control of any member of the SpinCo Group is transferred to one or more third parties, including by transferring an excess of fifty percent (50%) of such member of the SpinCo Group's voting power, shares or equity, through a merger, consolidation, tender offer or similar transaction to one or more third parties."
+          ]
+        },
+        "Anti-Assignment": {
+          "present": true,
+          "spans": [
+            "in, or the assets of, any member of the SpinCo Group in a single transaction or a series of related transactions to one or more third parties, (y) any direct or indirect acquisition, consolidation or merger of any member of the SpinCo Group by, with or into any third party or (z) any spin-off, public offering or other corporate reorganization or single transaction or series of related transactions in which direct or indirect control of any member of the SpinCo Group is transferred to one or more third parties, including by transferring an excess of fifty percent (50%) of such member of the SpinCo Group's voting power, shares or equity, through a merger, consolidation, tender offer or similar transaction to one or more third parties",
+            "No Party or any member of its Group may assign or grant a license in or to any of its Intellectual Property Rights licensed to the other Party or any member of its Group pursuant to ARTICLE III or ARTICLE IV, unless such assignment or grant is subject to the licenses, covenants and restrictions set forth herein.",
+            "Without limiting ARTICLE VIII, the license granted to the SpinCo Group in Section 3.03(a) shall automatically terminate in the event (i) that any member of the SpinCo Group assigns, transfers, licenses or otherwise conveys any rights in or to the Honeywell Content to any third party or (ii) of (x) the sale of all or substantially all of the ownership interests",
+            "Except as expressly set forth in this Agreement, neither this Agreement nor any of the rights, interests or obligations under this Agreement, including the licenses granted pursuant to this Agreement, shall be assigned, in whole or in part, by operation of Law or otherwise by either Party without the prior written consent of the other Party."
+          ]
+        },
+        "Joint Ip Ownership": {
+          "present": false,
+          "spans": []
+        },
+        "Cap On Liability": {
+          "present": true,
+          "spans": [
+            "Without limiting the terms set forth in Section 6.09 of the Separation Agreement, none of Honeywell, SpinCo or any other member of either Group shall in any event have any Liability to the other or to any other member of the other's Group under this Agreement for any indirect, special, punitive or consequential damages, whether or not caused by or resulting from negligence or breach of obligations hereunder and whether or not informed of the possibility of the existence of such damages."
+          ]
+        }
+      }
+    },
+    {
+      "id": "cuad-07",
+      "cuad_title": "KIROMICBIOPHARMA,INC_04_08_2020-EX-10.28-JOINT VENTURE AGREEMENT",
+      "title": "Joint Venture Agreement",
+      "contract_family": "joint venture",
+      "file": "contracts/07-KIROMICBIOPHARMA_INC_04_08_2020-EX-10.28-JOINT_VENTURE_AGREEMENT.txt",
+      "chars": 36610,
+      "labels": {
+        "Governing Law": {
+          "present": true,
+          "spans": [
+            "All disputes arising out of or in connection with this Agreement shall be finally settled under the Rules of Arbitration of the International Chamber of Commerce by one or more arbitrators appointed in accordance with the said Rules. Any such arbitration shall (i) be subject to the application of the Italian Law, (ii) take place in Paris, France and (iii) be conducted in English."
+          ]
+        },
+        "Non-Compete": {
+          "present": false,
+          "spans": []
+        },
+        "Exclusivity": {
+          "present": true,
+          "spans": [
+            "Kiromic is committed to sharing patents and know-how in relation to the following products which will be licensed to the JV exclusively for the application in the specific and limited field of sars-cov-2 threat and relative disease COVID-19: (i) VAPAs-Viral Antigen Proteins Associated © (Kiromic-2020) derived from Diamonds AI - Artificial Intelligence Platform for Discovery and Prediction Antigen Protein (ii) Platform of DC Vaccines (dendritic cell vaccine) - for therapeutic purposes - nominated BSK 01; (iii) Oral Delivery Platform for Prophylactic Vaccine - accompanying immuno-boosting therapy - therapeutic vaccine administration - nominated BSK02 (iv) Other patents eventually applicable in the specific field."
+          ]
+        },
+        "Termination For Convenience": {
+          "present": false,
+          "spans": []
+        },
+        "Change Of Control": {
+          "present": true,
+          "spans": [
+            "This JV Agreement cannot be assigned by a Party, also as a result of the transfer of a business as a going concern, of a merger, of a de-merger or of a spin-off, without the prior written consent of the other Party."
+          ]
+        },
+        "Anti-Assignment": {
+          "present": true,
+          "spans": [
+            "This JV Agreement cannot be assigned by a Party, also as a result of the transfer of a business as a going concern, of a merger, of a de-merger or of a spin-off, without the prior written consent of the other Party."
+          ]
+        },
+        "Joint Ip Ownership": {
+          "present": true,
+          "spans": [
+            "In this case the Party concerned shall have the right to proceed with the submission of the application on the Results at its own expense and in co-ownership with the other Party, subject to written notice.",
+            "The Industrial Property Rights on the Results, as well as the Intellectual Property Rights realized in the research activities covered by this JV, are due jointly to the parties in equal shares (50% for each Party), without prejudice to the possibility of agreeing in writing, during the course of every specific activity, about the modification of the respective shares of co-ownership, based upon the actual contribution of each of the Parties to the research activities, and also without prejudice to the recognition of the intellectual rights due to each inventor pursuant to current legislation."
+          ]
+        },
+        "Cap On Liability": {
+          "present": false,
+          "spans": []
+        }
+      }
+    },
+    {
+      "id": "cuad-08",
+      "cuad_title": "GopageCorp_20140221_10-K_EX-10.1_8432966_EX-10.1_Content License Agreement",
+      "title": "Content License Agreement",
+      "contract_family": "license",
+      "file": "contracts/08-GopageCorp_20140221_10-K_EX-10.1_8432966_EX-10.1_Content_License_Agreement.txt",
+      "chars": 39622,
+      "labels": {
+        "Governing Law": {
+          "present": true,
+          "spans": [
+            "This Agreement shall be governed by and construed in accordance with the internal laws of the State of Nevada without giving effect to any choice or conflict of law provision or rule."
+          ]
+        },
+        "Non-Compete": {
+          "present": false,
+          "spans": []
+        },
+        "Exclusivity": {
+          "present": true,
+          "spans": [
+            "Subject to Licensee's on­going compliance with Section 3.2 and all other terms and conditions of this Agreement, Licensor grants to Licensee an exclusive (save for rights reserved to Licensor hereunder), non-transferable (except as provided in Section 11.7) and non- sublicensable license, during the License Term, to reproduce, perform, display, transmit and distribute the Licensed Content on the Licensee Siteand Related Media intended solely for use by End Usersin the Territory within the scope set forth in Schedule 1 (License Scope), which is attached hereto and incorporated herein by this reference."
+          ]
+        },
+        "Termination For Convenience": {
+          "present": false,
+          "spans": []
+        },
+        "Change Of Control": {
+          "present": true,
+          "spans": [
+            "For purposes of the preceding sentence, and without limiting its generality, any merger, consolidation or reorganization involving Licensee (regardless of whether Licensee is a surviving or disappearing entity) will be deemed to be a transfer of rights, obligations or performance under this Agreement for which Licensor's prior written consent is required."
+          ]
+        },
+        "Anti-Assignment": {
+          "present": true,
+          "spans": [
+            "Any purported assignment, delegation or transfer in violation of this Section 11.7 is void from the outset and shall be of no force or effect.",
+            "Licensee shall not assign or otherwise transfer any of its rights, or delegate or otherwise transfer any of its obligations or performance, under this Agreement, in each case whether voluntarily, involuntarily, by operation of law or otherwise, without Licensor's prior written consent."
+          ]
+        },
+        "Joint Ip Ownership": {
+          "present": false,
+          "spans": []
+        },
+        "Cap On Liability": {
+          "present": true,
+          "spans": [
+            "EACH PARTY'S LIABILITY ARISING OUT OF OR RELATED TO THIS AGREEMENT WILL NOT EXCEED AN AMOUNT EQUAL TO THE AGGREGATE AMOUNTS PAID OR PAYABLE TO LICENSOR IN THE TWELVE (12) MONTHS PRECEDING THE COMMENCEMENT OF THE CLAIM.",
+            "NEITHER PARTY SHALL BE LIABLE UNDER OR IN CONNECTION WITH THIS AGREEMENT FOR INDIRECT, INCIDENTAL, CONSEQUENTIAL, LIQUIDATED, SPECIAL OR EXEMPLARY DAMAGES OR PENALTIES, INCLUDING WITHOUT LIMITATION, LOSSES OF BUSINESS, REVENUE OR ANTICIPATED PROFITS, REGARDLESS OF WHETHER SUCH DAMAGE WAS FORESEEABLE AND WHETHER LICENSOR HAS BEEN ADVISED OF THE POSSIBILITY OF SUCH DAMAGES."
+          ]
+        }
+      }
+    },
+    {
+      "id": "cuad-09",
+      "cuad_title": "KitovPharmaLtd_20190326_20-F_EX-4.15_11584449_EX-4.15_Manufacturing Agreement",
+      "title": "Manufacturing Agreement",
+      "contract_family": "manufacturing",
+      "file": "contracts/09-KitovPharmaLtd_20190326_20-F_EX-4.15_11584449_EX-4.15_Manufacturing_Agreement.txt",
+      "chars": 57436,
+      "labels": {
+        "Governing Law": {
+          "present": true,
+          "spans": [
+            "This Agreement shall be interpreted and enforced exclusively under the laws of the State of Israel, without regard to the conflict of laws provisions thereof."
+          ]
+        },
+        "Non-Compete": {
+          "present": false,
+          "spans": []
+        },
+        "Exclusivity": {
+          "present": true,
+          "spans": [
+            "Kitov hereby grants to Dexcel a fully paid, limited license right to use all of its Confidential Information and Intellectual Property Rights (including, inter alia, the Kitov Foreground IP, Kitov Data, Kitov's share of the Joint IP, and the Trademark (\"Kitov Product IP\")) necessary in order for Dexcel to manufacture, Label, package with the Livery, test and release the Product for shipment, exclusively for Kitov, for and during the Term."
+          ]
+        },
+        "Termination For Convenience": {
+          "present": false,
+          "spans": []
+        },
+        "Change Of Control": {
+          "present": true,
+          "spans": [
+            "The affected Party is obligated to notify the other Party of its decision to terminate within thirty (30) days following notice of the Change of Control.",
+            "in the event of a Change of Control, the Party which was not subject to the Change of Control may terminate this Agreement upon six (6) months advance written notification.",
+            "This Agreement may be terminated:",
+            "For purposes of this Agreement, any merger, consolidation, or change of corporate structure following which there is a Change of Control of Kitov shall be considered as an assignment by Kitov, allowing Dexcel to terminate the Agreement as heretofore provided."
+          ]
+        },
+        "Anti-Assignment": {
+          "present": true,
+          "spans": [
+            "Notwithstanding the aforesaid, either Party shall be entitled to assign, delegate, and/or subcontract its rights and obligation under this Agreement, in whole or in part, to one or more of its Affiliates on prior written notice to the other Party.",
+            "For purposes of this Agreement, any merger, consolidation, or change of corporate structure following which there is a Change of Control of Kitov shall be considered as an assignment by Kitov, allowing Dexcel to terminate the Agreement as heretofore provided."
+          ]
+        },
+        "Joint Ip Ownership": {
+          "present": true,
+          "spans": [
+            "Subject to the provisions of sections 8.1 and 8.2 above and without derogating therefrom, any and all rights, title and interest in any Intellectual Property Rights resulting from any development made by Dexcel which is related to the Product and embodied in the Deliverables or conceived in connection with the services provided hereunder by Dexcel to Kitov, which is only applicable for the manufacture, research, development, making of, use, sale, production, commercialisation and distribution of the Product, shall be jointly and equally (50%/50%) owned by Dexcel and Kitov (the \"Joint. IP\")."
+          ]
+        },
+        "Cap On Liability": {
+          "present": true,
+          "spans": [
+            "Dexcel's responsibility for Product supplied by it to Kitov failing to meet the Specifications shall be limited to the replacement of the Product or the refund of the Supply Price paid by Kitov for such order, as agreed by the parties, except as otherwise provided under this Agreement.",
+            "Without prejudice to any other limitation (whether effective or not) of either Party's liability, neither Party shall be liable to the other Party (whether in contract, tort (including negligence) or for breach of statutory duty or otherwise) for any loss of profits, use, opportunity, goodwill, business or anticipated savings, for any indirect, incidental, special, indirect, punitive or consequential losses (in each case, irrespective of any negligence or other act, default or omission of a Party (or its employees or agents) and regardless of whether such loss or claim was foreseeable or not and whether the other Party has been informed of the possibility of such loss)."
+          ]
+        }
+      }
+    },
+    {
+      "id": "cuad-10",
+      "cuad_title": "XpresspaGroupInc_20190401_10-K_EX-10.28_11599457_EX-10.28_Marketing Agreement",
+      "title": "Marketing Agreement",
+      "contract_family": "marketing",
+      "file": "contracts/10-XpresspaGroupInc_20190401_10-K_EX-10.28_11599457_EX-10.28_Marketing_Agreement.txt",
+      "chars": 52106,
+      "labels": {
+        "Governing Law": {
+          "present": true,
+          "spans": [
+            "This Agreement shall be governed by, and construed in accordance with the law of the State of New York."
+          ]
+        },
+        "Non-Compete": {
+          "present": true,
+          "spans": [
+            "Throughout the Term and for a period of six (6) months after the expiration or termination of this Agreement, neither Calm nor any of its affiliates shall, directly or indirectly, sell, offer for sale, market or promote any digital meditation or digital sleep products in any retail location located in an airport other than in collaboration with XSPA, without the express prior written consent of XSPA.",
+            "Throughout the Term and for a period of six (6) months after the expiration or termination of this Agreement, neither XSPA nor any of its affiliates shall, directly or indirectly, sell, offer for sale, market or promote any digital meditation or digital sleep products (other than the Products), including online or in any Store in the Territory, without the express prior written consent of Calm."
+          ]
+        },
+        "Exclusivity": {
+          "present": true,
+          "spans": [
+            "Throughout the Term and for a period of six (6) months after the expiration or termination of this Agreement, neither Calm nor any of its affiliates shall, directly or indirectly, sell, offer for sale, market or promote any digital meditation or digital sleep products in any retail location located in an airport other than in collaboration with XSPA, without the express prior written consent of XSPA.",
+            "Throughout the Term and for a period of six (6) months after the expiration or termination of this Agreement, neither XSPA nor any of its affiliates shall, directly or indirectly, sell, offer for sale, market or promote any digital meditation or digital sleep products (other than the Products), including online or in any Store in the Territory, without the express prior written consent of Calm."
+          ]
+        },
+        "Termination For Convenience": {
+          "present": false,
+          "spans": []
+        },
+        "Change Of Control": {
+          "present": true,
+          "spans": [
+            "Subject to the foregoing, this Agreement shall be binding upon and inure to the benefit of the Parties hereto and their respective permitted successors and assigns; provided, however, Calm may, without the prior written consent of XSPA, assign or otherwise transfer its rights and obligations to an affiliate of Calm or the acquirer of all or substantially all of the assets of Calm; provided, however, that the prior written consent of XSPA shall be required in connection with the assignment to an acquirer of all or substantially all of the assets of Calm if such acquirer's primary business is an airport-based provider of spa services."
+          ]
+        },
+        "Anti-Assignment": {
+          "present": true,
+          "spans": [
+            "Neither Party shall assign or transfer this Agreement or its rights hereunder without first obtaining the consent of the other, in writing, which consent shall not unreasonably be withheld or delayed."
+          ]
+        },
+        "Joint Ip Ownership": {
+          "present": false,
+          "spans": []
+        },
+        "Cap On Liability": {
+          "present": true,
+          "spans": [
+            "EXCEPT WITH RESPECT TO EACH PARTY'S INDEMNIFICATION OBLIGATIONS UNDER THIS AGREEMENT, (A) UNDER NO CIRCUMSTANCE AND UNDER NO LEGAL THEORY (TORT, CONTRACT, OR OTHERWISE), SHALL EITHER PARTY BE LIABLE TO THE OTHER PARTY FOR ANY LOST PROFITS, LOSS OF OPPORTUNITY OR OTHER SPECIAL, PUNITIVE, INDIRECT, OR CONSEQUENTIAL DAMAGES SUFFERED BY THE OTHER PARTY ARISING IN CONNECTION WITH THIS AGREEMENT; AND (B) THE MAXIMUM LIABILITY OF EACH PARTY IN ANY WAY RELATED TO THIS AGREEMENT SHALL NOT EXCEED $2,000,000.00 (EXCLUDING ANY AMOUNTS DUE AND PAYABLE PURSUANT TO SECTION ​8 HEREUNDER)."
+          ]
+        }
+      }
+    },
+    {
+      "id": "cuad-11",
+      "cuad_title": "ASHWORTHINC_01_29_1999-EX-10.(D)-PROMOTION AGREEMENT AND NANTZ COMMUNICATIONS, INC.",
+      "title": "Promotion Agreement And Nantz Communications, Inc.",
+      "contract_family": "promotion",
+      "file": "contracts/11-ASHWORTHINC_01_29_1999-EX-10._D_-PROMOTION_AGREEMENT_AND_NANTZ_COMMUNICATIONS_INC..txt",
+      "chars": 24999,
+      "labels": {
+        "Governing Law": {
+          "present": true,
+          "spans": [
+            "This Agreement and its formation, operation and performance      shall be governed, construed, performed, and enforced in accordance with      the laws of the State of California."
+          ]
+        },
+        "Non-Compete": {
+          "present": false,
+          "spans": []
+        },
+        "Exclusivity": {
+          "present": true,
+          "spans": [
+            "During the Term, neither Nantz Communications nor Nantz shall enter into\n\n\n\n\n\nany activity, employment, independent contract, or other business arrangement which conflicts with Nantz Communications' or Nantz's obligations under this Agreement or perform any service which reasonably appears to be an endorsement of the sportswear apparel, hats and shoes of a third party without the Company's prior written approval.",
+            "Nantz Communications and Nantz expressly agree that the Endorsement will not be granted to anyone other than the Company for use during the Term in connection with the advertisement and promotion of sportswear apparel, hats and shoes.",
+            "Except as otherwise provided herein, and subject to the      Restrictions, Nantz Communications agrees that such Products may      prominently bear the Company's logo and shall not bear any other logos."
+          ]
+        },
+        "Termination For Convenience": {
+          "present": false,
+          "spans": []
+        },
+        "Change Of Control": {
+          "present": true,
+          "spans": [
+            "after Nantz Communications has received notice of such merger or consolidation if and only if, by virtue of such merger or consolidation Nantz Communications or Nantz would be in default under or violating any provisions of any agreement to which he or it is subject entered into prior to June 1, 1994.",
+            "In the event of the merger or consolidation of the Company with any other entity, Nantz Communications shall have the right to terminate the Agreement by so notifying the Company in writing on or before sixty (60) days"
+          ]
+        },
+        "Anti-Assignment": {
+          "present": true,
+          "spans": [
+            "Accordingly, except as otherwise expressly provided below, neither Nantz Communications nor Nantz shall assign any of their respective rights or delegate any of their respective duties or obligations under this Agreement without the written consent of the Company.",
+            "The rights granted the Company hereunder shall be used only by it and shall not, without the prior written consent of Nantz Communications or Nantz, be transferred or assigned to\n\n\n\n\n\nany other."
+          ]
+        },
+        "Joint Ip Ownership": {
+          "present": false,
+          "spans": []
+        },
+        "Cap On Liability": {
+          "present": false,
+          "spans": []
+        }
+      }
+    },
+    {
+      "id": "cuad-12",
+      "cuad_title": "DYNAMEXINC_06_06_1996-EX-10.4-TRANSPORTATION SERVICES AGREEMENT",
+      "title": "Transportation Services Agreement",
+      "contract_family": "services",
+      "file": "contracts/12-DYNAMEXINC_06_06_1996-EX-10.4-TRANSPORTATION_SERVICES_AGREEMENT.txt",
+      "chars": 49218,
+      "labels": {
+        "Governing Law": {
+          "present": true,
+          "spans": [
+            "This Agreement shall be governed and construed in accordance with the         laws of the Province of Ontario."
+          ]
+        },
+        "Non-Compete": {
+          "present": true,
+          "spans": [
+            "In the event this Agreement is terminated pursuant to the provisions of         paragraph 17, then the Party in default shall not enter into an         agreement with any other Party to provide services similar to those         provided herein or to provide its services similar to those provided for         herein without an agreement, for a period of six (6) months from the         effective date of termination.",
+            "In the event this Agreement is terminated pursuant to the provisions of         paragraph 19.2, then the Party whose control has changed shall not         enter into an agreement with any other Party to provide services similar         to those provided herein or to provide its services similar to those         provided for herein without an agreement, for a period of twelve (12)         months from the effective date of termination."
+          ]
+        },
+        "Exclusivity": {
+          "present": true,
+          "spans": [
+            "Dynamex agrees not to provide sameday delivery services for any other        provider of next day or multiple day courier services."
+          ]
+        },
+        "Termination For Convenience": {
+          "present": true,
+          "spans": [
+            "Either Party may terminate this Agreement, without cause, by giving two         (2) years written notice."
+          ]
+        },
+        "Change Of Control": {
+          "present": true,
+          "spans": [
+            "In the event of a change in control of a Party, the other Party shall         have the right, upon written prior notice, to terminate this          Agreement.",
+            "In the event this Agreement is terminated pursuant to the provisions of         paragraph 19.2, then the Party whose control has changed shall not         enter into an agreement with any other Party to provide services similar         to those provided herein or to provide its services similar to those         provided for herein without an agreement, for a period of twelve (12)         months from the effective date of termination."
+          ]
+        },
+        "Anti-Assignment": {
+          "present": true,
+          "spans": [
+            "Neither Party shall sell, assign, subcontract, transfer or dispose of         this Agreement or any part thereof, without the prior written consent of         the other Party or otherwise enter into an agreement with any other         Party for Services contemplated herein."
+          ]
+        },
+        "Joint Ip Ownership": {
+          "present": false,
+          "spans": []
+        },
+        "Cap On Liability": {
+          "present": true,
+          "spans": [
+            "The Parties        acknowledge that their contract of carriage with their customers provides        that liability for loss, damage or delay, including liability for        consequential loss, is limited to Four Dollars and Forty One Cents        ($4.41) per kilogram or Two Dollars ($2.00) per pound unless a higher        value has been declared for insurance purposes.",
+            "Notwithstanding anything contained herein to the contrary, the        indemnifying party's liability to the other hereunder shall not        exceed the insurance coverage set out in Section 9.0.",
+            "Such liability shall not exceed the        other Party's contractual liability to its customers."
+          ]
+        }
+      }
+    },
+    {
+      "id": "cuad-13",
+      "cuad_title": "FreezeTagInc_20180411_8-K_EX-10.1_11139603_EX-10.1_Sponsorship Agreement",
+      "title": "Sponsorship Agreement",
+      "contract_family": "sponsorship",
+      "file": "contracts/13-FreezeTagInc_20180411_8-K_EX-10.1_11139603_EX-10.1_Sponsorship_Agreement.txt",
+      "chars": 26753,
+      "labels": {
+        "Governing Law": {
+          "present": true,
+          "spans": [
+            "This Agreement is subject to and shall be construed in accordance with the laws of the Commonwealth of Virginia with jurisdiction and venue in federal and Virginia courts in Alexandria and Arlington, Virginia."
+          ]
+        },
+        "Non-Compete": {
+          "present": false,
+          "spans": []
+        },
+        "Exclusivity": {
+          "present": false,
+          "spans": []
+        },
+        "Termination For Convenience": {
+          "present": false,
+          "spans": []
+        },
+        "Change Of Control": {
+          "present": true,
+          "spans": [
+            "Before expiration of the Term, either Party may terminate this Agreement upon: (i) any material breach of the Agreement by the other Party, if such breach is not remedied to the reasonable satisfaction of the non-breaching Party within ten (10) business days after written notice; (ii) ten (10) business days written notice to the other Party whenever the notifying Party in its sole discretion determines that the continuation of the Agreement will damage its reputation or good will; or (iii) written notice in the event one Party (a) becomes or is declared insolvent or bankrupt or is subject to the appointment of a trustee or receiver or any equivalent thereof, (b) is the subject of any proceeding related to its liquidation or insolvency (whether voluntary or involuntary) which is not dismissed within ninety (90) days, (c) makes an assignment for the benefit of creditors, or (d) is subject to any sale, lease or other transfer of all or substantially all of its assets to any entity; or (e) is subject to a change of control (whether by merger, stock transfer or otherwise), except in the case of an initial public offering."
+          ]
+        },
+        "Anti-Assignment": {
+          "present": true,
+          "spans": [
+            "This Agreement may not be assigned by either Party without the prior written consent of the other Party."
+          ]
+        },
+        "Joint Ip Ownership": {
+          "present": false,
+          "spans": []
+        },
+        "Cap On Liability": {
+          "present": false,
+          "spans": []
+        }
+      }
+    },
+    {
+      "id": "cuad-14",
+      "cuad_title": "AURASYSTEMSINC_06_16_2010-EX-10.25-STRATEGIC ALLIANCE AGREEMENT",
+      "title": "Strategic Alliance Agreement",
+      "contract_family": "strategic alliance",
+      "file": "contracts/14-AURASYSTEMSINC_06_16_2010-EX-10.25-STRATEGIC_ALLIANCE_AGREEMENT.txt",
+      "chars": 45033,
+      "labels": {
+        "Governing Law": {
+          "present": true,
+          "spans": [
+            "This Agreement is deemed made and entered into in the State of California and shall be construed, enforced and performed in  accordance with the laws of the State of California, without reference, to choice of law."
+          ]
+        },
+        "Non-Compete": {
+          "present": true,
+          "spans": [
+            "Any such agreement\n\n\n\n\n\n\n\n\n\n  reached between Zanotti and Aura regarding such worldwide sales and marketing shall prohibit competition among Zanotti and Aura with regard  to AETRU Systems and shall be memorized in a separate agreement between the Parties."
+          ]
+        },
+        "Exclusivity": {
+          "present": true,
+          "spans": [
+            "In order to maintain the exclusivity granted hereunder, Zanotti  shall provide Aura with orders for a minimum of (i) one thousand (1,000) AETRU Systems during the first twenty-four (24) months of this  Agreement and (ii) seven hundred and fifty (750) AETRU Systems per year thereafter for so long as this Agreement remains in effect (the  \"Minimum Order\").",
+            "In the event that Zanotti fails to secure purchases\n\n\n\n\n\n\n\n\n\n  amounting to the Minimum Order for any particular period, the exclusive supplier rights granted pursuant to this Article 2 shall become non- exclusive commencing immediately following such period in which the Minimum Order was not achieved and Aura shall have full discretion to  purchase or otherwise obtain Product from sources other than Zanotti.",
+            "If, within five (5) business days of receipt of such  notice from Aura, Zanotti does not agree to match such price, the exclusive supplier rights granted pursuant to\n\n\n\n\n\n\n\n\n\n  Article 2 above shall, upon Aura's sole election, immediately become non-exclusive with respect to such specific Product to which the lower price  applies and Aura shall have full discretion to purchase or otherwise obtain such Product from sources other than Zanotti.",
+            "Pursuant to the terms and conditions set forth in this Agreement, Aura appoints Zanotti as its exclusive supplier of the Products  within the Territory and Field of Use and Zanotti hereby accepts such appointment."
+          ]
+        },
+        "Termination For Convenience": {
+          "present": true,
+          "spans": [
+            "Notwithstanding Section 7.1 above, this Agreement may be terminated upon the occurrence of any of the following events:",
+            "(d) By either party hereto upon sixty (60) days prior written notice to the other party hereto;"
+          ]
+        },
+        "Change Of Control": {
+          "present": true,
+          "spans": [
+            "or (v) the ownership or  operations of the non-terminating party have materially changed;",
+            "Notwithstanding Section 7.1 above, this Agreement may be terminated upon the occurrence of any of the following events:\n\n\n  (a) At the election of either party, in writing, if: (i) all or substantially all of the assets of the non-terminating party are transferred, sold or  liquidated;"
+          ]
+        },
+        "Anti-Assignment": {
+          "present": true,
+          "spans": [
+            "Except as expressly provided for herein, neither party may assign or otherwise transfer any of its rights or obligations under this  Agreement without the other party's prior written approval and any such assignment or transfer shall be void."
+          ]
+        },
+        "Joint Ip Ownership": {
+          "present": false,
+          "spans": []
+        },
+        "Cap On Liability": {
+          "present": true,
+          "spans": [
+            "NEITHER PARTY SHALL NOT BE LIABLE TO THE OTHER FOR ANY DAMAGES, LOSSES OR EXPENSES RESULTING FROM ANY  TERMINATION OR EXPIRATION OF THIS AGREEMENT ARISING FROM ANY CLAIMS ASSERTED WHICH ARE BASED UPON  LOSS OF GOODWILL, PROSPECTIVE PROFITS OR ANTICIPATED ORDERS, OR ON ACCOUNT OF ANY EXPENDITURES,  INVESTMENTS, LEASES OR COMMITMENTS MADE BY SUCH PARTY;",
+            "IN NO EVENT SHALL EITHER PARTY BE LIABLE TO THE OTHER PARTY FOR ANY SPECIAL,  CONSEQUENTIAL OR INDIRECT DAMAGES, HOWEVER CAUSED."
+          ]
+        }
+      }
+    },
+    {
+      "id": "cuad-15",
+      "cuad_title": "AgapeAtpCorp_20191202_10-KA_EX-10.1_11911128_EX-10.1_Supply Agreement",
+      "title": "Supply Agreement",
+      "contract_family": "supply",
+      "file": "contracts/15-AgapeAtpCorp_20191202_10-KA_EX-10.1_11911128_EX-10.1_Supply_Agreement.txt",
+      "chars": 20693,
+      "labels": {
+        "Governing Law": {
+          "present": true,
+          "spans": [
+            "This agreement shall be governed by the Laws of England (English common and statutory Law)."
+          ]
+        },
+        "Non-Compete": {
+          "present": true,
+          "spans": [
+            "The Manufacturer agrees that the Customer has the right under this agreement to consider, source, promote, market and sell other product outside of the products listed in Schedule A of this agreement in line with the following assumptions: That they are non-competing products to the range of products or those products listed in schedule A of this agreement."
+          ]
+        },
+        "Exclusivity": {
+          "present": true,
+          "spans": [
+            "The Manufacturer grants exclusive rights to the Customer for the term of ten (10) years from the date of the signing of this agreement and for an indefinite period upon the customer fulfilling the minimum annual purchase requirement as listed in Schedule B. of this agreement.",
+            "The Manufacturer covenants not to sell any product listed in this agreement, or product name (as listed in schedule A of this agreement) to any other party without prior written consent of the Customer.",
+            "The Manufacturer hereby appoints the Customer to be the sole and exclusive agent for the promotion, sales, marketing, distribution and administration of the products listed in schedule A of this agreement based on minimum annual product purchase requirements as listed in Schedule B of this agreement.",
+            "The Manufacturer agrees to give the Customer exclusive rights to the marketing, promotion and sales of the new products should the Customer decide to take on the new products."
+          ]
+        },
+        "Termination For Convenience": {
+          "present": false,
+          "spans": []
+        },
+        "Change Of Control": {
+          "present": true,
+          "spans": [
+            "If control of either party shall pass from the present shareholders or owners or controllers to other persons whom the other party shall in their absolute discretion regard as unsuitable.",
+            "Either parties voting stock is transferred to any third party to such extent as to result in a change in effective control of the company or its ownership or active management is changed in any other manner."
+          ]
+        },
+        "Anti-Assignment": {
+          "present": true,
+          "spans": [
+            "The Manufacturer may not transfer or assign any of its rights or obligations under this agreement without the prior written consent of the Customer.",
+            "The Customer may not freely transfer or assign its rights or obligations under this agreement without the prior written consent of the Manufacturer.",
+            "On either party assigning or attempting to assign this agreement without the prior written consent of the other party."
+          ]
+        },
+        "Joint Ip Ownership": {
+          "present": false,
+          "spans": []
+        },
+        "Cap On Liability": {
+          "present": false,
+          "spans": []
+        }
+      }
+    },
+    {
+      "id": "cuad-16",
+      "cuad_title": "EbixInc_20010515_10-Q_EX-10.3_4049767_EX-10.3_Co-Branding Agreement",
+      "title": "Branding Agreement",
+      "contract_family": "other",
+      "file": "contracts/16-EbixInc_20010515_10-Q_EX-10.3_4049767_EX-10.3_Co-Branding_Agreement.txt",
+      "chars": 42972,
+      "labels": {
+        "Governing Law": {
+          "present": true,
+          "spans": [
+            "This Agreement will be governed by the laws of the state where a suit is properly filed under the terms of this paragraph, being either Illinois or New York, and without giving effect to conflict of law principles."
+          ]
+        },
+        "Non-Compete": {
+          "present": false,
+          "spans": []
+        },
+        "Exclusivity": {
+          "present": true,
+          "spans": [
+            "During the Term, ebix shall be the exclusive integrated online insurance provider in the Channels and Guide Sites listed in Section 3.1  [DEVELOPMENT, OPERATION AND ADMINISTRATIO...] above. [**]",
+            "The Insurance Center shall be hosted solely by ebix and contained in an About Wrapper and ebix shall, during the Term, provide site maintenance services relative to the Insurance Center substantially as provided for the ebix Site from time to time, subject to the uptime requirements as set forth in Section 13.4  [TERMINATION AND SURVIVAL]."
+          ]
+        },
+        "Termination For Convenience": {
+          "present": true,
+          "spans": [
+            "eBix may terminate this Agreement, [**] upon [**] to About; provided,       however, that the termination is no earlier than [**] of the Effective       Date of this Agreement."
+          ]
+        },
+        "Change Of Control": {
+          "present": true,
+          "spans": [
+            "Either party may terminate immediately upon written notice if the other       party (i) ceases to function as a going concern or to conduct operations       in the normal course of business; (ii) has a petition filed against it       under any state or federal bankruptcy law which petition has not been       dismissed or set aside within ninety (90) days of its filing, or if (a)       About sells all or substantially all of the assets of such party or any       event or series of event whereby any entity acquires beneficial ownership       of the capital stock of such party representing fifty percent (50%) of the       voting stock of such party provided however, that the acquisition of About       by Primedia shall not be grounds for the termination of this Agreement; or       (b) ebix becomes acquired by, merged into or is under the control of any       of the following parties, About may terminate this Agreement immediately       upon by providing ebix written notice: AOL; Yahoo; Lycos/Terra; NBC; CBS;       Looksmart; InfoSpace; CMGI; AltaVista; Disney; Microsoft; CNET;       Excite@Home; AskJeeves; GOTO; Doubleclick; or Lifeminders."
+          ]
+        },
+        "Anti-Assignment": {
+          "present": true,
+          "spans": [
+            "Neither party may assign the Agreement without the written consent of the other party, which consent shall not be unreasonably withheld or delayed, except that either party may assign the Agreement without obtaining the consent of the other party to an affiliate or successor by way of purchase, merger, consolidation or similar transaction, subject to the requirement that the Agreement shall be binding and enforceable against any successor or assign."
+          ]
+        },
+        "Joint Ip Ownership": {
+          "present": true,
+          "spans": [
+            "Upon request by About, ebix       shall provide About with About Customer Data in the aggregated form, which       aggregated form shall be jointly owned by ebix and About."
+          ]
+        },
+        "Cap On Liability": {
+          "present": true,
+          "spans": [
+            "NEITHER PARTY SHALL HAVE ANY LIABILITY FOR ANY INDIRECT, SPECIAL, PUNITIVE OR CONSEQUENTIAL DAMAGES INCLUDING, WITHOUT THE LIMITATION, LOSS OF PROFIT OR BUSINESS OPPORTUNITIES, WHETHER OR NOT THE PARTY WAS ADVISED OF THE POSSIBILTY OF SUCH."
+          ]
+        }
+      }
+    },
+    {
+      "id": "cuad-17",
+      "cuad_title": "BIOPURECORP_06_30_1999-EX-10.13-AGENCY AGREEMENT",
+      "title": "Agency Agreement",
+      "contract_family": "agency",
+      "file": "contracts/17-BIOPURECORP_06_30_1999-EX-10.13-AGENCY_AGREEMENT.txt",
+      "chars": 40590,
+      "labels": {
+        "Governing Law": {
+          "present": true,
+          "spans": [
+            "This Agreement and all related business transactions will be governed by the laws of the Commonwealth of Massachusetts (without reference to principles of conflicts or choice of law which would cause the application of the internal laws of any other jurisdiction)."
+          ]
+        },
+        "Non-Compete": {
+          "present": false,
+          "spans": []
+        },
+        "Exclusivity": {
+          "present": false,
+          "spans": []
+        },
+        "Termination For Convenience": {
+          "present": true,
+          "spans": [
+            "Either party may, at its option, terminate this Agreement       without cause, effective at any time after January 31, 1999, upon giving       at least ninety (90) days prior written notice of such termination to the       other party."
+          ]
+        },
+        "Change Of Control": {
+          "present": true,
+          "spans": [
+            "In the event of any material change in the organization,       ownership, management or control of the business of the Agent, the Company       may, at its option, terminate this Agreement upon giving written notice of       termination to the Agent."
+          ]
+        },
+        "Anti-Assignment": {
+          "present": true,
+          "spans": [
+            "Neither party will not assign or otherwise transfer any of its rights or obligations under this Agreement without the express prior written consent of the other party."
+          ]
+        },
+        "Joint Ip Ownership": {
+          "present": false,
+          "spans": []
+        },
+        "Cap On Liability": {
+          "present": true,
+          "spans": [
+            "In no event will the Company be liable for incidental or consequential damages.",
+            "In no       way should the Agent be liable for incidental or consequential damages.",
+            "In no event will either party be       liable for special or consequential damages arising out of the breach or       the termination of this Agreement.",
+            "The Customer's exclusive remedy for a breach of any of the foregoing warranties will be the replacement, at the delivery point thereof, freight prepaid, of any Product furnished hereunder that fails to meet the foregoing standards.",
+            "Subject to Subparagraph (c) below, the Agent will indemnify the       Company (and its officers, directors, employees, agents and affiliates)       and hold it (and them) harmless from and against all loss, damage,       liability, cost or expense of any nature whatsoever, including, without       limitation, any and all reasonable attorneys fees and court costs       (together, a \"Loss\"), arising out of or in connection with (i) the       inaccuracy or breach of any representation, warranty or obligation of the       Agent hereunder and/or (ii) the activities of the Agent in connection with       the promotion, sale or collection of payment of the Products in violation       of this Agreement, law or any other duty or obligation of the Agent."
+          ]
+        }
+      }
+    },
+    {
+      "id": "cuad-18",
+      "cuad_title": "HfEnterprisesInc_20191223_S-1_EX-10.22_11931299_EX-10.22_Development Agreement",
+      "title": "Development Agreement",
+      "contract_family": "development",
+      "file": "contracts/18-HfEnterprisesInc_20191223_S-1_EX-10.22_11931299_EX-10.22_Development_Agreement.txt",
+      "chars": 19435,
+      "labels": {
+        "Governing Law": {
+          "present": true,
+          "spans": [
+            "This Agreement shall be governed in accordance with the laws of the State of New York without regard to conflict of laws principles."
+          ]
+        },
+        "Non-Compete": {
+          "present": false,
+          "spans": []
+        },
+        "Exclusivity": {
+          "present": false,
+          "spans": []
+        },
+        "Termination For Convenience": {
+          "present": true,
+          "spans": [
+            "Either party may terminate this Agreement prior to expiration of the Term: (i) upon thirty (30) days prior written notice, or (ii) immediately upon written notice to the other party if: (a) the other party declares or a petition is filed in any court for insolvency or bankruptcy and such petition is not dismissed in thirty (30) days; (b) the other party reorganizes under the relevant bankruptcy act or any similar statute in such party's jurisdiction of incorporation; (c) the other party consents to the appointment of a trustee in bankruptcy or a receiver or similar entity; or (d) the Developer breaches DSS's Technology or Intellectual Property rights contained herein."
+          ]
+        },
+        "Change Of Control": {
+          "present": true,
+          "spans": [
+            "The rights of Developer under this Agreement shall immediately cease and be terminated upon the sale or transfer of all or substantially all of the assets of Developer unless an assignment of such rights pursuant to such sale or transfer has been previously approved in writing by DSS.",
+            "The rights of Developer under this Agreement shall immediately cease and be terminated upon the sale or transfer of no less than a majority of, or a controlling interest in or over, the voting capital or ownership capital of Developer unless an assignment of such rights pursuant to such sale or transfer has been previously approved in writing by DSS."
+          ]
+        },
+        "Anti-Assignment": {
+          "present": true,
+          "spans": [
+            "The rights of Developer under this Agreement shall immediately cease and be terminated upon the sale or transfer of all or substantially all of the assets of Developer unless an assignment of such rights pursuant to such sale or transfer has been previously approved in writing by DSS.",
+            "The rights of Developer under this Agreement shall immediately cease and be terminated upon the sale or transfer of no less than a majority of, or a controlling interest in or over, the voting capital or ownership capital of Developer unless an assignment of such rights pursuant to such sale or transfer has been previously approved in writing by DSS.",
+            "Developer may not assign or transfer this Agreement, nor its rights and obligations hereunder, by operation of law or otherwise, to any third party without the prior express written approval of DSS. Any purported assignment without the consent of DSS shall be void."
+          ]
+        },
+        "Joint Ip Ownership": {
+          "present": false,
+          "spans": []
+        },
+        "Cap On Liability": {
+          "present": false,
+          "spans": []
+        }
+      }
+    },
+    {
+      "id": "cuad-19",
+      "cuad_title": "BLACKBOXSTOCKSINC_08_05_2014-EX-10.1-DISTRIBUTOR AGREEMENT",
+      "title": "Distributor Agreement",
+      "contract_family": "distribution",
+      "file": "contracts/19-BLACKBOXSTOCKSINC_08_05_2014-EX-10.1-DISTRIBUTOR_AGREEMENT.txt",
+      "chars": 17234,
+      "labels": {
+        "Governing Law": {
+          "present": true,
+          "spans": [
+            "This Agreement shall be governed by the laws of the State of Texas."
+          ]
+        },
+        "Non-Compete": {
+          "present": true,
+          "spans": [
+            "Distributor agrees not to represent or sell other products which are deemed to be competitive with the Company's Products unless agreed to by the Company by written notice."
+          ]
+        },
+        "Exclusivity": {
+          "present": true,
+          "spans": [
+            "The Company hereby appoints and grants Distributor the exclusive right to sell the products of the Company, including the Snotarator™ Nasal Aspirator,  (\"Products\") listed in the current \"Price List\" (Exhibit \"A\" attached hereto)."
+          ]
+        },
+        "Termination For Convenience": {
+          "present": false,
+          "spans": []
+        },
+        "Change Of Control": {
+          "present": true,
+          "spans": [
+            "By the Company if: there is an unacceptable change in the control or management of the Distributor;",
+            "This Agreement may be terminated only:"
+          ]
+        },
+        "Anti-Assignment": {
+          "present": true,
+          "spans": [
+            "Distributor shall not assign this Agreement or any rights or obligations hereunder without the prior written consent of the Company.",
+            "Distributor shall not assign the rights granted in this Section 1.01 without the prior written consent of the Company."
+          ]
+        },
+        "Joint Ip Ownership": {
+          "present": false,
+          "spans": []
+        },
+        "Cap On Liability": {
+          "present": true,
+          "spans": [
+            "IN NO EVENT SHALL COMPANY BE LIABLE FOR ANY INCIDENTAL OR CONSEQUENTIAL DAMAGES AND DISTRIBUTOR'S REMEDIES SHALL BE LIMITED TO REPAIR OR REPLACEMENT OF NONCONFORMING UNITS OR PARTS.",
+            "Nor shall the Company at any time be liable for any incidental, special or consequential damages."
+          ]
+        }
+      }
+    },
+    {
+      "id": "cuad-20",
+      "cuad_title": "MOSSIMOINC_04_14_2000-EX-10.14-ENDORSEMENT AGREEMENT",
+      "title": "Endorsement Agreement",
+      "contract_family": "endorsement",
+      "file": "contracts/20-MOSSIMOINC_04_14_2000-EX-10.14-ENDORSEMENT_AGREEMENT.txt",
+      "chars": 24307,
+      "labels": {
+        "Governing Law": {
+          "present": true,
+          "spans": [
+            "This agreement shall be governed by, and its provisions enforced in accordance with, the laws of the State of Ohio, without regard to its principals of conflicts of laws."
+          ]
+        },
+        "Non-Compete": {
+          "present": false,
+          "spans": []
+        },
+        "Exclusivity": {
+          "present": true,
+          "spans": [
+            "Licensor agrees not to grant the right to use the Duval Identification to anyone other than Company in connection with the advertisement and promotion of Products."
+          ]
+        },
+        "Termination For Convenience": {
+          "present": false,
+          "spans": []
+        },
+        "Change Of Control": {
+          "present": true,
+          "spans": [
+            "In the event of the merger or consolidation of Company with any other entity, Licensor shall have the right to terminate the Contract Period by so notifying Company in writing within sixty (60) days following Licensor's receipt of notice of such merger or consolidation."
+          ]
+        },
+        "Anti-Assignment": {
+          "present": true,
+          "spans": [
+            "The rights granted Company hereunder are personal to it, shall be used only by it or its affiliate and shall not without the prior written consent of Licensor be transferred or assigned to any other party."
+          ]
+        },
+        "Joint Ip Ownership": {
+          "present": false,
+          "spans": []
+        },
+        "Cap On Liability": {
+          "present": true,
+          "spans": [
+            "In no event will Licensor be liable for any indirect, incidental, reliance, special or consequential damages arising out of the performance or non-performance of this Agreement, whether or not Licensor had been advised of the possibility of such damages.",
+            "Notwithstanding anything to the contrary herein, in the event Company incurs any expenses, damages or other liabilities (including, without limitation, reasonable attorneys' fees) in connection with the performance or non-performance of any term or provision hereof, Licensor's liability to Company shall not exceed the remuneration, excluding reimbursement of expenses, actually paid to Licensor by Company."
+          ]
+        }
+      }
+    },
+    {
+      "id": "cuad-21",
+      "cuad_title": "GSITECHNOLOGYINC_11_16_2009-EX-10.2-INTELLECTUAL PROPERTY AGREEMENT between SONY ELECTRONICS INC. and GSI TECHNOLOGY, INC.",
+      "title": "Intellectual Property Agreement Between Sony Electronics Inc. And Gsi Technology, Inc.",
+      "contract_family": "ip",
+      "file": "contracts/21-GSITECHNOLOGYINC_11_16_2009-EX-10.2-INTELLECTUAL_PROPERTY_AGREEMENT_between_SONY_ELECTRONICS_INC._and_GSI_TECH.txt",
+      "chars": 37337,
+      "labels": {
+        "Governing Law": {
+          "present": true,
+          "spans": [
+            "This IP Agreement and the legal relations among the Parties will be governed by and construed in accordance with the rules and  substantive Laws of the State of California, United States of America, without regard to conflicts of law provisions."
+          ]
+        },
+        "Non-Compete": {
+          "present": false,
+          "spans": []
+        },
+        "Exclusivity": {
+          "present": false,
+          "spans": []
+        },
+        "Termination For Convenience": {
+          "present": false,
+          "spans": []
+        },
+        "Change Of Control": {
+          "present": true,
+          "spans": [
+            "Notwithstanding the  foregoing, a Party may transfer or assign its rights under this IP Agreement in connection with a merger, acquisition or sale of all or substantially  all of its assets, on condition that it provides the",
+            "other Party with notice of the transfer or assignment."
+          ]
+        },
+        "Anti-Assignment": {
+          "present": true,
+          "spans": [
+            "This IP Agreement will be binding upon and inure to the benefit of the Parties hereto and their respective successors and  permitted assigns, but will not be assignable or delegable by any Party without the prior written consent of the other Party.",
+            "Any attempted transfer in contravention of this Section 9.3 shall be null and void."
+          ]
+        },
+        "Joint Ip Ownership": {
+          "present": false,
+          "spans": []
+        },
+        "Cap On Liability": {
+          "present": false,
+          "spans": []
+        }
+      }
+    },
+    {
+      "id": "cuad-22",
+      "cuad_title": "HertzGroupRealtyTrustInc_20190920_S-11A_EX-10.8_11816941_EX-10.8_Trademark License Agreement",
+      "title": "Trademark License Agreement",
+      "contract_family": "license",
+      "file": "contracts/22-HertzGroupRealtyTrustInc_20190920_S-11A_EX-10.8_11816941_EX-10.8_Trademark_License_Agreement.txt",
+      "chars": 14313,
+      "labels": {
+        "Governing Law": {
+          "present": true,
+          "spans": [
+            "The provisions of this Agreement shall be governed by and construed in accordance with the laws of the State of California (excluding any conflict of law rule or principle that would refer to the laws of another jurisdiction)."
+          ]
+        },
+        "Non-Compete": {
+          "present": false,
+          "spans": []
+        },
+        "Exclusivity": {
+          "present": false,
+          "spans": []
+        },
+        "Termination For Convenience": {
+          "present": true,
+          "spans": [
+            "Either Party may terminate this Agreement by giving the other Party thirty (30) days' prior written notice."
+          ]
+        },
+        "Change Of Control": {
+          "present": true,
+          "spans": [
+            "This Agreement and all rights and licenses granted under this Agreement shall terminate as soon as practicable, but no longer than thirty (30) days, after: 3.2.1 Licensee is acquired by a third party; or 3.2.2 Licensor or any affiliate of Licensor ceases to manage Licensee."
+          ]
+        },
+        "Anti-Assignment": {
+          "present": true,
+          "spans": [
+            "Licensed Users may not assign this Agreement and/or any rights and/or obligations hereunder without the prior written consent of Licensor and any such attempted assignment shall be void."
+          ]
+        },
+        "Joint Ip Ownership": {
+          "present": false,
+          "spans": []
+        },
+        "Cap On Liability": {
+          "present": true,
+          "spans": [
+            "IN NO EVENT SHALL LICENSOR OR ANY OF ITS DIRECTORS, OFFICERS, EMPLOYEES, LICENSORS, SUPPLIERS OR OTHER REPRESENTATIVES BE LIABLE FOR ANY INDIRECT, SPECIAL OR CONSEQUENTIAL DAMAGES, OR DAMAGES FOR LOSS OF PROFITS, BUSINESS INTERRUPTION, LOSS OF GOODWILL, COMPUTER FAILURE OR MALFUNCTION OR OTHERWISE, ARISING FROM OR RELATING TO THIS AGREEMENT OR THE LICENSED MARK, EVEN IF LICENSOR IS EXPRESSLY ADVISED OF THE POSSIBILITY OF SUCH DAMAGES."
+          ]
+        }
+      }
+    },
+    {
+      "id": "cuad-23",
+      "cuad_title": "CreditcardscomInc_20070810_S-1_EX-10.33_362297_EX-10.33_Affiliate Agreement",
+      "title": "Affiliate Agreement",
+      "contract_family": "affiliate",
+      "file": "contracts/23-CreditcardscomInc_20070810_S-1_EX-10.33_362297_EX-10.33_Affiliate_Agreement.txt",
+      "chars": 28804,
+      "labels": {
+        "Governing Law": {
+          "present": true,
+          "spans": [
+            "This Agreement will be governed in all respects by the laws of the State of Delaware, including its conflict with law provisions."
+          ]
+        },
+        "Non-Compete": {
+          "present": false,
+          "spans": []
+        },
+        "Exclusivity": {
+          "present": false,
+          "spans": []
+        },
+        "Termination For Convenience": {
+          "present": true,
+          "spans": [
+            "Chase may revoke Affiliate's license at any time.",
+            "Either Affiliate or Chase may terminate this Agreement at any time, with or without cause, by giving the other party written or e-mail notice of termination."
+          ]
+        },
+        "Change Of Control": {
+          "present": false,
+          "spans": []
+        },
+        "Anti-Assignment": {
+          "present": false,
+          "spans": []
+        },
+        "Joint Ip Ownership": {
+          "present": false,
+          "spans": []
+        },
+        "Cap On Liability": {
+          "present": true,
+          "spans": [
+            "Further, Chase's aggregate liability arising under or with respect to this Agreement or the Affiliate Program shall in no event exceed the total Commissions paid or payable by Chase to Affiliate under this   Agreement.",
+            "Chase shall have no liability for any indirect, incidental, special or consequential damages or any loss of revenue or profits arising under or with respect to this Agreement or the Affiliate Program, regardless of whether Chase has been advised of the possibility of such damages."
+          ]
+        }
+      }
+    },
+    {
+      "id": "cuad-24",
+      "cuad_title": "ALCOSTORESINC_12_14_2005-EX-10.26-AGENCY AGREEMENT",
+      "title": "Agency Agreement",
+      "contract_family": "agency",
+      "file": "contracts/24-ALCOSTORESINC_12_14_2005-EX-10.26-AGENCY_AGREEMENT.txt",
+      "chars": 11355,
+      "labels": {
+        "Governing Law": {
+          "present": false,
+          "spans": []
+        },
+        "Non-Compete": {
+          "present": false,
+          "spans": []
+        },
+        "Exclusivity": {
+          "present": false,
+          "spans": []
+        },
+        "Termination For Convenience": {
+          "present": true,
+          "spans": [
+            "So long as no default exists and is continuing hereunder or under the Lease, either party may terminate this Agreement at any time upon ____________ (______30________) days written notice to the other party; provided however that such termination shall not act as a termination of any Equipment leased hereunder."
+          ]
+        },
+        "Change Of Control": {
+          "present": false,
+          "spans": []
+        },
+        "Anti-Assignment": {
+          "present": false,
+          "spans": []
+        },
+        "Joint Ip Ownership": {
+          "present": false,
+          "spans": []
+        },
+        "Cap On Liability": {
+          "present": false,
+          "spans": []
+        }
+      }
+    },
+    {
+      "id": "cuad-25",
+      "cuad_title": "AMERICASSHOPPINGMALLINC_12_10_1999-EX-10.2-SITE DEVELOPMENT AND HOSTING AGREEMENT",
+      "title": "Site Development And Hosting Agreement",
+      "contract_family": "development",
+      "file": "contracts/25-AMERICASSHOPPINGMALLINC_12_10_1999-EX-10.2-SITE_DEVELOPMENT_AND_HOSTING_AGREEMENT.txt",
+      "chars": 19351,
+      "labels": {
+        "Governing Law": {
+          "present": true,
+          "spans": [
+            "This Agreement shall be governed and construed and enforced in accordance with the laws of the State of New York applicable to contracts made and to be performed exclusively in that State without giving effect to the principles of conflict of laws."
+          ]
+        },
+        "Non-Compete": {
+          "present": true,
+          "spans": [
+            "Except as provided in Section 6.2, during the term of this Agreement, the Company shall not participate in any project similar to the Site on the Internet with respect to Deerskin Products or products substantially similar to Deerskin Products (including, without limitation, the products of Wilson's House of Leather, Excelled and companies similar to Wilson's House of Leather and Excelled)",
+            "During the term of this Agreement and for a period of two years after the expiration date of this Agreement, HDI shall not participate in any project similar to the Site on the Internet from which products substantially similar to Deerskin Products (including, without limitation, the products of Wilson's House of Leather, Excelled and and companies similar to Wilson's House of Leather and Excelled) are offered for sale to consumers on the Internet."
+          ]
+        },
+        "Exclusivity": {
+          "present": true,
+          "spans": [
+            "HDI shall have the exclusive right to use of the \"Deerskin\" brand for a self-contained web site for the offering of Deerskin Products directly to the consumer on the Internet."
+          ]
+        },
+        "Termination For Convenience": {
+          "present": false,
+          "spans": []
+        },
+        "Change Of Control": {
+          "present": false,
+          "spans": []
+        },
+        "Anti-Assignment": {
+          "present": false,
+          "spans": []
+        },
+        "Joint Ip Ownership": {
+          "present": false,
+          "spans": []
+        },
+        "Cap On Liability": {
+          "present": true,
+          "spans": [
+            "In the event the Company terminates this Agreement, the Company shall pay to HDI a termination payment, (the \"Termination Payment\") the amount of which shall be an amount equal to the aggregate Net Sales for the twelve (12) months preceding the Termination Date less $800,000, the balance of which shall be divided by two."
+          ]
+        }
+      }
+    },
+    {
+      "id": "cuad-26",
+      "cuad_title": "BravatekSolutionsInc_20170418_8-K_EX-10.1_10205739_EX-10.1_Reseller Agreement",
+      "title": "Reseller Agreement",
+      "contract_family": "distribution",
+      "file": "contracts/26-BravatekSolutionsInc_20170418_8-K_EX-10.1_10205739_EX-10.1_Reseller_Agreement.txt",
+      "chars": 15871,
+      "labels": {
+        "Governing Law": {
+          "present": true,
+          "spans": [
+            "This Agreement shall be governed by and construed under the laws of the Commonwealth of Virginia without regard to the conflicts of law provisions thereof."
+          ]
+        },
+        "Non-Compete": {
+          "present": false,
+          "spans": []
+        },
+        "Exclusivity": {
+          "present": true,
+          "spans": [
+            "During the Term hereof and for a period of six (6) months following the termination of this Agreement or the discontinuation of any of the Company Products, (i) the Reseller shall have the exclusive right to commission for any Registered Referrals, (ii) the Company shall not market, promote, sell, or distribute Company Products or solicit or procure orders for the Company Products, or for any product(s) or service(s) similar to the Company Products, in the Territory other than through the Reseller and pursuant to this Agreement, except with the prior written consent of the Reseller, and (iii) without limitation to the foregoing, the Company shall not, directly or through other parties (whether agents, representatives, intermediaries, resellers or other parties), market, promote, sell, distribute, solicit or procure orders to any existing or prospective customer of the Reseller."
+          ]
+        },
+        "Termination For Convenience": {
+          "present": true,
+          "spans": [
+            "Either Party may terminate this agreement for non-cause with a sixty (60) written notice."
+          ]
+        },
+        "Change Of Control": {
+          "present": false,
+          "spans": []
+        },
+        "Anti-Assignment": {
+          "present": false,
+          "spans": []
+        },
+        "Joint Ip Ownership": {
+          "present": false,
+          "spans": []
+        },
+        "Cap On Liability": {
+          "present": true,
+          "spans": [
+            "EXCEPT FOR IN THE EVENT OF WILLFUL MISCONDUCT OR GROSS NEGLIGENCE, THE RESELLER AND ITS AFFILIATES SHALL NOT BE LIABLE TO THE COMPANY, AND SHALL HAVE NO OBLIGATION TO INDEMNIFY OR HOLD HARMLESS THE COMPANY, WITH RESPECT TO OR IN CONNECTION WITH ANY LOSS RESULTING FROM OR CAUSED BY THE COMPANY PRODUCTS."
+          ]
+        }
+      }
+    },
+    {
+      "id": "cuad-27",
+      "cuad_title": "PrudentialBancorpInc_20170606_8-K_EX-10.4_10474434_EX-10.4_Endorsement Agreement",
+      "title": "Endorsement Agreement",
+      "contract_family": "endorsement",
+      "file": "contracts/27-PrudentialBancorpInc_20170606_8-K_EX-10.4_10474434_EX-10.4_Endorsement_Agreement.txt",
+      "chars": 14155,
+      "labels": {
+        "Governing Law": {
+          "present": true,
+          "spans": [
+            "This Agreement sets forth the entire Agreement of the parties hereto, and any and all prior agreements, to the extent inconsistent herewith, are hereby superseded. This Agreement will be governed by the laws of the State of Pennsylvania."
+          ]
+        },
+        "Non-Compete": {
+          "present": false,
+          "spans": []
+        },
+        "Exclusivity": {
+          "present": false,
+          "spans": []
+        },
+        "Termination For Convenience": {
+          "present": true,
+          "spans": [
+            "This Agreement may be terminated at any time while the Employee is living by written notice thereof by either the Employer or the Employee to the other; and, in any event, this Agreement will terminate upon termination of the Employee's employment."
+          ]
+        },
+        "Change Of Control": {
+          "present": false,
+          "spans": []
+        },
+        "Anti-Assignment": {
+          "present": false,
+          "spans": []
+        },
+        "Joint Ip Ownership": {
+          "present": false,
+          "spans": []
+        },
+        "Cap On Liability": {
+          "present": false,
+          "spans": []
+        }
+      }
+    },
+    {
+      "id": "cuad-28",
+      "cuad_title": "PfHospitalityGroupInc_20150923_10-12G_EX-10.1_9266710_EX-10.1_Franchise Agreement3",
+      "title": "Franchise Agreement3",
+      "contract_family": "franchise",
+      "file": "contracts/28-PfHospitalityGroupInc_20150923_10-12G_EX-10.1_9266710_EX-10.1_Franchise_Agreement3.txt",
+      "chars": 6772,
+      "labels": {
+        "Governing Law": {
+          "present": false,
+          "spans": []
+        },
+        "Non-Compete": {
+          "present": true,
+          "spans": [
+            "Member covenants and agrees that during the Post-Term Period (defined below), except as otherwise approved in writing by Franchisor, Member shall not, either directly or indirectly, own, manage, engage in, be employed by, advise, make loans to, consult for, or have any other interest in any Competitive Business that is, or intends to operate, within a three (3) mile radius of the premises of your Franchised Business or within a three (3) mile radius of any Franchised Business then-operating or under construction to operate under the System.",
+            "Member covenants and agrees that during the term of the Franchise Agreement, except as otherwise approved in writing by Franchisor, Member shall not, either directly or indirectly, for itself, or through, on behalf of, or in conjunction with any person, persons, partnership, corporation, or entity: (i) Own, manage, engage in, be employed by, advise, make loans to, consult for, rent or lease to, or have any other interest in business that (directly or indirectly) operates, or grants franchises or licenses to operate, a restaurant featuring pizza and related food specialties or that offers products or services substantially similar to those then offered by Pizza Fusions Restaurants (\"Competitive Business\");"
+          ]
+        },
+        "Exclusivity": {
+          "present": false,
+          "spans": []
+        },
+        "Termination For Convenience": {
+          "present": false,
+          "spans": []
+        },
+        "Change Of Control": {
+          "present": false,
+          "spans": []
+        },
+        "Anti-Assignment": {
+          "present": false,
+          "spans": []
+        },
+        "Joint Ip Ownership": {
+          "present": false,
+          "spans": []
+        },
+        "Cap On Liability": {
+          "present": false,
+          "spans": []
+        }
+      }
+    },
+    {
+      "id": "cuad-29",
+      "cuad_title": "CENTRACKINTERNATIONALINC_10_29_1999-EX-10.3-WEB SITE HOSTING AGREEMENT",
+      "title": "Web Site Hosting Agreement",
+      "contract_family": "hosting",
+      "file": "contracts/29-CENTRACKINTERNATIONALINC_10_29_1999-EX-10.3-WEB_SITE_HOSTING_AGREEMENT.txt",
+      "chars": 15176,
+      "labels": {
+        "Governing Law": {
+          "present": true,
+          "spans": [
+            "This Agreement was entered into in the State of Florida, and its validity, construction, interpretation, and legal effect shall be governed by the laws and judicial decisions of the State of Florida applicable to contracts entered into and performed entirely within the State of Florida."
+          ]
+        },
+        "Non-Compete": {
+          "present": false,
+          "spans": []
+        },
+        "Exclusivity": {
+          "present": false,
+          "spans": []
+        },
+        "Termination For Convenience": {
+          "present": true,
+          "spans": [
+            "Either party may terminate this Agreement without cause at any time effective upon thirty (30) days' written notice."
+          ]
+        },
+        "Change Of Control": {
+          "present": false,
+          "spans": []
+        },
+        "Anti-Assignment": {
+          "present": false,
+          "spans": []
+        },
+        "Joint Ip Ownership": {
+          "present": false,
+          "spans": []
+        },
+        "Cap On Liability": {
+          "present": true,
+          "spans": [
+            "i-on will not be liable under any circumstances for any lost profits or other consequential damages, even if i-on has been advised as to the possibility of such damages. i-on's liability for damages to the Customer for any cause whatsoever, regardless of the form of action, and whether in contract or in tort, including negligence, shall be limited to one (1) month's fees and the remaining portion of any prepaid fees."
+          ]
+        }
+      }
+    },
+    {
+      "id": "cuad-30",
+      "cuad_title": "LinkPlusCorp_20050802_8-K_EX-10_3240252_EX-10_Affiliate Agreement",
+      "title": "Affiliate Agreement",
+      "contract_family": "affiliate",
+      "file": "contracts/30-LinkPlusCorp_20050802_8-K_EX-10_3240252_EX-10_Affiliate_Agreement.txt",
+      "chars": 25619,
+      "labels": {
+        "Governing Law": {
+          "present": true,
+          "spans": [
+            "This Agreement shall be construed and governed in accordance                   with the laws of the State of Maryland regardless of the place                   or places of its physical execution and performance."
+          ]
+        },
+        "Non-Compete": {
+          "present": false,
+          "spans": []
+        },
+        "Exclusivity": {
+          "present": true,
+          "spans": [
+            "LKPL shall have the exclusive right to market and                            sell AMR Product Suites to Datamatic LTD, a Plano TX                            corporation (hereafter Datamatic).",
+            "LKPL shall have the exclusive right to market and                            sell AMR Product Suites to entities whose corporate                            headquarters are physically located outside the                            United States and its territories.",
+            "Axiometric shall have the exclusive right to market                            and sell AMR Product Suites to entities whose                            corporate headquarters are physically located in the                            United States and U.S. territories with the exception                            of Datamatic as defined in 3.3.1 and 3.3.2 below"
+          ]
+        },
+        "Termination For Convenience": {
+          "present": true,
+          "spans": [
+            "Axiometric will have the right to terminate the license to use                   the office space and to move out of the office space at any                   time upon two weeks notice."
+          ]
+        },
+        "Change Of Control": {
+          "present": false,
+          "spans": []
+        },
+        "Anti-Assignment": {
+          "present": true,
+          "spans": [
+            "This Agreement may not be assigned in whole or in part by                   either party without prior written consent of the other."
+          ]
+        },
+        "Joint Ip Ownership": {
+          "present": true,
+          "spans": [
+            "New software and hardware designs and intellectual                            property developed in the course of the Water Meter                            development are jointly owned; specifically, the                            algorithms used to collect data directly from a Water                            Meter using a point-to-point link (drive-by data                            collection), the specific hardware designs related to                            water register interface, battery power management,                            and other intellectual property specifically",
+            "Joint ownership conveys                            to each party individually the right to use, sell,                            modify, and create derived works from said                            intellectual property, as well as the right to                            sub-license these rights to others.",
+            "described and mutually agreed in writing as                            amendments to this Agreement."
+          ]
+        },
+        "Cap On Liability": {
+          "present": true,
+          "spans": [
+            "No action,                   case, suit or proceeding, regardless of form, arising out of                   or related to this Agreement, may be brought by either party                   more than one (1) year after the cause of action has arisen,                   or in the case of nonpayment, more than two (2) years from the                   date of the last payment."
+          ]
+        }
+      }
+    },
+    {
+      "id": "cuad-31",
+      "cuad_title": "AMERICANPHYSICIANSCAPITALINC_03_31_2003-EX-10.26-AGENCY AGREEMENT",
+      "title": "Agency Agreement",
+      "contract_family": "agency",
+      "file": "contracts/31-AMERICANPHYSICIANSCAPITALINC_03_31_2003-EX-10.26-AGENCY_AGREEMENT.txt",
+      "chars": 23999,
+      "labels": {
+        "Governing Law": {
+          "present": true,
+          "spans": [
+            "This Agreement shall be interpreted under the                   laws of the State of Nevada."
+          ]
+        },
+        "Non-Compete": {
+          "present": true,
+          "spans": [
+            "In return for the exclusive appointment of Agency by MICOA to                   sell its professional liability products listed on the",
+            "attached Commission Schedule\n\n                  in Nevada, Agency agrees not to sell any competing                   professional liability products in Nevada, without the written                   consent of MICOA."
+          ]
+        },
+        "Exclusivity": {
+          "present": true,
+          "spans": [
+            "In order to allow SC&W to expand the distribution system in Nevada with      select and controlled subagents, an exclusive agency agreement will be      negotiated which will spell out the terms and conditions of the      relationship."
+          ]
+        },
+        "Termination For Convenience": {
+          "present": false,
+          "spans": []
+        },
+        "Change Of Control": {
+          "present": false,
+          "spans": []
+        },
+        "Anti-Assignment": {
+          "present": true,
+          "spans": [
+            "Agency may not assign                   this Agreement without the written permission of MICOA or its                   successors or assigns."
+          ]
+        },
+        "Joint Ip Ownership": {
+          "present": false,
+          "spans": []
+        },
+        "Cap On Liability": {
+          "present": false,
+          "spans": []
+        }
+      }
+    },
+    {
+      "id": "cuad-32",
+      "cuad_title": "ANIXABIOSCIENCESINC_06_09_2020-EX-10.1-COLLABORATION AGREEMENT",
+      "title": "Collaboration Agreement",
+      "contract_family": "collaboration",
+      "file": "contracts/32-ANIXABIOSCIENCESINC_06_09_2020-EX-10.1-COLLABORATION_AGREEMENT.txt",
+      "chars": 40519,
+      "labels": {
+        "Governing Law": {
+          "present": true,
+          "spans": [
+            "This Agreement and the rights and obligations of the Parties hereunder will be governed by the laws of the State of Delaware without regard to the conflict of laws provisions of any jurisdiction."
+          ]
+        },
+        "Non-Compete": {
+          "present": true,
+          "spans": [
+            "During the term of this Agreement, except in the performance of its obligations or exercise of its rights under this Agreement, neither OntoChem nor any of its Affiliates will discover, research, develop, manufacture or commercialize any compound or product directed to any Target, either independently or for or in collaboration with a third party (including the grant of a license to any third party), or have any of the foregoing activities performed on behalf of OntoChem or any of its Affiliates by a third party."
+          ]
+        },
+        "Exclusivity": {
+          "present": false,
+          "spans": []
+        },
+        "Termination For Convenience": {
+          "present": true,
+          "spans": [
+            "This Agreement may be terminated by Anixa, without cause, upon at least thirty (30) days written notice to OntoChem."
+          ]
+        },
+        "Change Of Control": {
+          "present": false,
+          "spans": []
+        },
+        "Anti-Assignment": {
+          "present": true,
+          "spans": [
+            "OntoChem may engage one or more subcontractors to perform its activities under the Research Plan with the prior written approval of Anixa and provided that, with respect to any such subcontractor, OntoChem will (a) be responsible and liable for the performance of such subcontractor and (b) enter into a written agreement (i) consistent with terms and conditions of this Agreement, including with respect to confidentiality and intellectual property, and (ii) prohibiting such subcontractor from further subcontracting. For clarity, vendors where commercial building blocks or compounds will be purchased are nor regarded as subcontractors.",
+            "Neither Party may assign or otherwise transfer this Agreement (or any of its rights or obligations hereunder) without the prior written consent of the other Party, except that either Party may assign this Agreement without such consent to an entity that acquires all or substantially all of the business or assets of such Party to which this Agreement relates, whether by merger, consolidation, sale of assets or otherwise.",
+            "Any assignment or transfer of this Agreement in violation of this Section 9.8 will be null and void."
+          ]
+        },
+        "Joint Ip Ownership": {
+          "present": false,
+          "spans": []
+        },
+        "Cap On Liability": {
+          "present": true,
+          "spans": [
+            "Financial reimbursements claimed according to such indemnification shall not exceed payments received by OntoChem under this contract."
+          ]
+        }
+      }
+    },
+    {
+      "id": "cuad-33",
+      "cuad_title": "BIOAMBERINC_04_10_2013-EX-10.34-DEVELOPMENT AGREEMENT (1)",
+      "title": "Development Agreement (1)",
+      "contract_family": "development",
+      "file": "contracts/33-BIOAMBERINC_04_10_2013-EX-10.34-DEVELOPMENT_AGREEMENT_1_.txt",
+      "chars": 38733,
+      "labels": {
+        "Governing Law": {
+          "present": true,
+          "spans": [
+            "This Development Agreement shall be governed by and construed in accordance with the laws of the State of Minnesota,  United States of America, disregarding its conflicts of law rules."
+          ]
+        },
+        "Non-Compete": {
+          "present": true,
+          "spans": [
+            "Bioamber will not itself or with or through third parties engage in the development of biocatalysts  other than E. coli for the production of succinic acid or salts thereof, except for the development activities under the terms and conditions  of this Development Agreement.",
+            "This restriction shall apply to any succinic acid biocatalyst other than E. coli,  be it a biocatalyst developed in-house, licensed-in, or under development at a third party lab that is funded by Bioamber or to which  Bioamber has secured a future right or right of first refusal through direct payment, in kind contribution, grant, gift, differed payment or  commitment to a future payment."
+          ]
+        },
+        "Exclusivity": {
+          "present": true,
+          "spans": [
+            "Cargill hereby grants Bioamber, and Bioamber hereby accepts, an exclusive, royalty-free license to Cargill Improvements and Joint  Improvements for use in the Field during the term of this Development Agreement with a reservation of right for Cargill to practice  such Cargill Improvements and Joint Improvements for use in the field of succinic acid and salts thereof during the term of this  Development Agreement.",
+            "Bioamber hereby grants Cargill, and Cargill hereby accepts, an exclusive, worldwide, royalty-free license with an unlimited right to  sublicense under and to Bioamber Improvements for use outside the Field during the term of this Development Agreement"
+          ]
+        },
+        "Termination For Convenience": {
+          "present": false,
+          "spans": []
+        },
+        "Change Of Control": {
+          "present": false,
+          "spans": []
+        },
+        "Anti-Assignment": {
+          "present": true,
+          "spans": [
+            "Neither Party shall assign this Development Agreement or the obligations contained herein without the express written  consent of the other Party."
+          ]
+        },
+        "Joint Ip Ownership": {
+          "present": true,
+          "spans": [
+            "In the  event it is not clear as to ownership of any Improvement as described in this Section 5.2, in other words, if it is not clear whether an  invention or discovery is either a Bioamber Improvement or a Cargill Improvement, such Improvement shall be [***] and such Improvement  shall be designated \"Joint Improvements\"."
+          ]
+        },
+        "Cap On Liability": {
+          "present": true,
+          "spans": [
+            "Bioamber and Cargill agree to waive any and all claims against each other for consequential, punitive, incidental, special, or  other forms of \"exemplary\" losses whether arising in contract, warranty, tort (including negligence), strict liability, or otherwise, including  any losses relating to lost use, lost profits, lost business, damage to reputation, or lost or diminished financing unless such claims are  based on a Party's gross negligence or willful misconduct."
+          ]
+        }
+      }
+    },
+    {
+      "id": "cuad-34",
+      "cuad_title": "StaarSurgicalCompany_20180801_10-Q_EX-10.37_11289449_EX-10.37_Distributor Agreement",
+      "title": "Distributor Agreement",
+      "contract_family": "distribution",
+      "file": "contracts/34-StaarSurgicalCompany_20180801_10-Q_EX-10.37_11289449_EX-10.37_Distributor_Agreement.txt",
+      "chars": 49760,
+      "labels": {
+        "Governing Law": {
+          "present": true,
+          "spans": [
+            "This Agreement, which is in English, shall be governed by and construed in accordance with the laws of the State of California without regard to the conflicts of laws principles thereof."
+          ]
+        },
+        "Non-Compete": {
+          "present": true,
+          "spans": [
+            "In the event that Distributor terminates this Agreement, then for one year thereafter, Distributor shall not sell, promote, advertise or market in the Territory products which are competitive with the Products.",
+            "Distributor shall (a) procure the Products solely from STAAR (or its affiliates) and not (b) procure, manufacture, market or sell in the Territory any implantable medical devices that compete directly or indirectly with the Products, during the term of this Agreement."
+          ]
+        },
+        "Exclusivity": {
+          "present": true,
+          "spans": [
+            "Subject to Section 8.3, Distributor's right to market, distribute and sell the Products in the Territory shall be exclusive.",
+            "Distributor shall (a) procure the Products solely from STAAR (or its affiliates)"
+          ]
+        },
+        "Termination For Convenience": {
+          "present": true,
+          "spans": [
+            "Notwithstanding the provisions of Section 3 above, either party shall have the right to terminate this Agreement, without cause, upon no less than ninety (90) days' prior written notice to the other party."
+          ]
+        },
+        "Change Of Control": {
+          "present": false,
+          "spans": []
+        },
+        "Anti-Assignment": {
+          "present": true,
+          "spans": [
+            "Neither party may, directly or indirectly (including in connection with a change of control transaction), transfer or assign this Agreement or any of the rights or obligations hereunder without the prior written consent of the other; provided that STAAR may assign any of its rights and delegate any of its obligations hereunder to its subsidiaries and affiliated companies or in connection with a sale or transfer of all or substantially all of its business to which this Agreement relates, whether by merger, sale of assets or otherwise, without Distributor's prior written consent.",
+            "Distributor shall not have the right to appoint any subdistributors, subcontractors or other third parties to market, distribute or sell the Products."
+          ]
+        },
+        "Joint Ip Ownership": {
+          "present": false,
+          "spans": []
+        },
+        "Cap On Liability": {
+          "present": true,
+          "spans": [
+            "Without limiting the above, and to the maximum extent permitted by applicable law, Distributor's sole remedy in contract or in tort (including in negligence) and STAAR's liability shall be limited to the repair or replacement of any Product which is returned to and found to be defective or non-conforming by STAAR.",
+            ". Without limiting the generality of the foregoing, upon any termination of this Agreement by either Party in accordance with its terms (or otherwise), in no event shall STAAR be required to pay to Distributor any \"good will\" or other payment of any nature or kind based on the sales, business development or other activities of Distributor during the term of this Agreement.",
+            "EXCEPT FOR EACH PARTY'S CONFIDENTIALITY OBLIGATIONS SET FORTH IN SECTION 12 AND INDEMNIFICATION OBLIGATIONS SET FORTH IN THIS SECTION 13, WITHOUT LIMITING ANY RIGHT DISTRIBUTOR MAY HAVE UNDER LOCAL STATUTES THAT CANNOT BE EXCLUDED, RESTRICTED OR MODIFIED, NEITHER PARTY SHALL BE LIABLE FOR ANY INDIRECT, INCIDENTAL, CONSEQUENTIAL, PUNITIVE OR SPECIAL DAMAGES, OR FOR DAMAGES DUE TO LOSS OF PROFITS, LOSS OF BUSINESS, LOSS OF USE OR DATA, OR INTERRUPTION OF BUSINESS, EVEN IF SUCH PARTY HAS BEEN ADVISED OF THE POSSIBILITY OF SUCH DAMAGES.",
+            "To the maximum extent permitted by applicable law, the exclusive remedy for breach of the Warranty shall be, at STAAR's option, the repair or replacement, at STAAR's expense, of the non-conforming Product; provided that Distributor notifies STAAR of the non-conformity and returns the non-conforming Product within the Warranty Period."
+          ]
+        }
+      }
+    },
+    {
+      "id": "cuad-35",
+      "cuad_title": "NakedBrandGroupInc_20150731_POS AM (on S-1)_EX-10.75_9196027_EX-10.75_Endorsement Agreement",
+      "title": "Endorsement Agreement",
+      "contract_family": "endorsement",
+      "file": "contracts/35-NakedBrandGroupInc_20150731_POS_AM_on_S-1__EX-10.75_9196027_EX-10.75_Endorsement_Agreement.txt",
+      "chars": 48410,
+      "labels": {
+        "Governing Law": {
+          "present": true,
+          "spans": [
+            "This Agreement, all amendments hereto, and any and all issues or controversies arising here from or related hereto, shall be governed by and construed exclusively in accordance with the laws of the State of New York."
+          ]
+        },
+        "Non-Compete": {
+          "present": true,
+          "spans": [
+            "Wade represents and warrants that during the Term and in  the Territory, neither Wade nor any of his agents, representatives or employees will solicit, initiate, or encourage any proposal for an endorsement by Wade of any Innerwear to commence during the Term, or participate in any discussions or negotiations for the same."
+          ]
+        },
+        "Exclusivity": {
+          "present": true,
+          "spans": [
+            "During the Term and subject to the limitations set forth in this Agreement, Naked shall have an exclusive right and license in the Territory to use Athlete's name, nickname, initials, autograph, image, likeness, photographs, biographical details, facsimile signature, voice, videos, electronic media depictions, any words, symbols or other depictions, as well as any other identifying attributes that would identify Athlete to the public, including any trade mark(s), copyrights which Wade has, as set forth on Schedule A attached hereto, and all multimedia assets that Wade owns or has right to use (collectively, the \"Wade Image\") solely for the advertising, endorsement, promotion, or sale of the Naked Products (including the Wade Products) in the Territory as follows:",
+            "Notwithstanding the foregoing, Wade agrees that for a period of ninety (90) days prior to the expiration of the Term (unless the Agreement is terminated by Wade as permitted hereunder), Naked shall have the exclusive right to negotiate for continued endorsement by Athlete of the Naked Products."
+          ]
+        },
+        "Termination For Convenience": {
+          "present": false,
+          "spans": []
+        },
+        "Change Of Control": {
+          "present": false,
+          "spans": []
+        },
+        "Anti-Assignment": {
+          "present": true,
+          "spans": [
+            "Neither this Agreement nor any of the rights or obligations contained herein may be assigned or transferred by either Party without the prior written consent of the other Party."
+          ]
+        },
+        "Joint Ip Ownership": {
+          "present": true,
+          "spans": [
+            "All rights to the use of the names, trademarks, service marks, symbols, logos, domain names, trade secrets, confidential know-how, patents, copyrights, any pending applications with respect to any of the foregoing, and  any other intellectual property and related proprietary rights, interests and protections (\"Intellectual Property Rights\") in connection with Wade Products will be jointly owned by Wade and Naked."
+          ]
+        },
+        "Cap On Liability": {
+          "present": false,
+          "spans": []
+        }
+      }
+    },
+    {
+      "id": "cuad-36",
+      "cuad_title": "SimplicityEsportsGamingCompany_20181130_8-K_EX-10.1_11444071_EX-10.1_Franchise Agreement",
+      "title": "Franchise Agreement",
+      "contract_family": "franchise",
+      "file": "contracts/36-SimplicityEsportsGamingCompany_20181130_8-K_EX-10.1_11444071_EX-10.1_Franchise_Agreement.txt",
+      "chars": 28529,
+      "labels": {
+        "Governing Law": {
+          "present": true,
+          "spans": [
+            "The parties hereto have expressly agreed that this Agreement shall be governed by, and construed in accordance with, the laws of the State of New York, applicable to contracts executed and fully to be performed therein, to the exclusion of any other applicable body of governing law."
+          ]
+        },
+        "Non-Compete": {
+          "present": false,
+          "spans": []
+        },
+        "Exclusivity": {
+          "present": true,
+          "spans": [
+            "Except as provided in the next sentence, the license granted herein shall be exclusive.",
+            "\"Exclusivity\" shall mean that Franchisor shall not grant any further licenses to third parties in the Trademarks for use in connection with Smaaash Centres in the Territory, and the Franchisee shall not enter into any arrangement or agreement with any third parties for establishing or operating any gaming and entertainment centres identical or similar to Smaaash Centres, in the Territory except as otherwise provided in this Agreement; provided, however, that Franchisor may continue to use the Trademarks in the Territory in connection with the operation of Franchisor's entertainment centers already set up as of the Effective Date in the Territory. The restriction contained in this Agreement shall apply on the parties throughout the Term.",
+            "Subject to Section 1.2, Franchisor hereby grants to Franchisee the exclusive right, (a) to establish and operate Smaaash Centres in the Territory, (b) to sub-license the right to establish and operate Smaaash Centres to third party franchisees in and for the Territory, (c) a license to use the products and other services developed by Franchisor with respect to the Smaaash Centres (including a right to authorise the use of products and services developed by the Franchisor by third party franchisees), in the Territory, and (d) to identify third party franchisees for the Smaaash Centres in the Territory."
+          ]
+        },
+        "Termination For Convenience": {
+          "present": false,
+          "spans": []
+        },
+        "Change Of Control": {
+          "present": false,
+          "spans": []
+        },
+        "Anti-Assignment": {
+          "present": true,
+          "spans": [
+            "The Franchisee shall not be entitled to assign, transfer, encumber or dispose of any of its rights and or obligations under this Agreement, including to an affiliate, without the prior written consent of the Franchisor."
+          ]
+        },
+        "Joint Ip Ownership": {
+          "present": false,
+          "spans": []
+        },
+        "Cap On Liability": {
+          "present": false,
+          "spans": []
+        }
+      }
+    },
+    {
+      "id": "cuad-37",
+      "cuad_title": "BEYONDCOMCORP_08_03_2000-EX-10.2-CO-HOSTING AGREEMENT",
+      "title": "Hosting Agreement",
+      "contract_family": "hosting",
+      "file": "contracts/37-BEYONDCOMCORP_08_03_2000-EX-10.2-CO-HOSTING_AGREEMENT.txt",
+      "chars": 58300,
+      "labels": {
+        "Governing Law": {
+          "present": true,
+          "spans": [
+            "This Agreement will be governed and interpreted according to the laws           of the State of California, without reference to principles of           conflicts of laws."
+          ]
+        },
+        "Non-Compete": {
+          "present": true,
+          "spans": [
+            "The Destination shall not contain any links to           any third party sites for the purchase of Competitor's Goods; provided           that the Destination will link to the Co-Host Site (which will sell           Competitor's Goods)."
+          ]
+        },
+        "Exclusivity": {
+          "present": true,
+          "spans": [
+            "Co-Host shall be the exclusive reseller of           software products (\"Software\") at the Originating Locatio",
+            "release released during the Term.",
+            "Short Term Product Exclusives. For a period of fourteen (14) days           following release of any new NAI Goods or major version releases           (i.e., version 3.0 to 4.0) of existing NAI Goods, Co-Host shall be the           exclusive online seller of any such"
+          ]
+        },
+        "Termination For Convenience": {
+          "present": false,
+          "spans": []
+        },
+        "Change Of Control": {
+          "present": false,
+          "spans": []
+        },
+        "Anti-Assignment": {
+          "present": true,
+          "spans": [
+            "Neither party may assign this Agreement without the other's           prior written approval, except by operation of law or in connection           with the sale of substantially all of the assets of such party's           business or the acquisition of such party by a third party.",
+            "Co-Host shall not have the right to assign      or otherwise transfer this Agreement or any rights herein granted to any      other person or entity, except by operation of law or in connection with      the sale of all of its assets, or the acquisition of the Co-Host by a third      party. Any such attempted assignment shall be void and the Agreement shall      remain in effect."
+          ]
+        },
+        "Joint Ip Ownership": {
+          "present": false,
+          "spans": []
+        },
+        "Cap On Liability": {
+          "present": true,
+          "spans": [
+            "EXCEPT FOR CLAIMS UNDER SECTION 9 HEREOF, THE      LIABILITY OF A PARTY TO THE OTHER FOR DIRECT DAMAGES SHALL NOT EXCEED      FIFTEEN MILLION DOLLARS."
+          ]
+        }
+      }
+    },
+    {
+      "id": "cuad-38",
+      "cuad_title": "HERTZGLOBALHOLDINGS,INC_07_07_2016-EX-10.4-INTELLECTUAL PROPERTY AGREEMENT",
+      "title": "Intellectual Property Agreement",
+      "contract_family": "ip",
+      "file": "contracts/38-HERTZGLOBALHOLDINGS_INC_07_07_2016-EX-10.4-INTELLECTUAL_PROPERTY_AGREEMENT.txt",
+      "chars": 30968,
+      "labels": {
+        "Governing Law": {
+          "present": true,
+          "spans": [
+            "This Agreement and all disputes or controversies arising out of or relating to this Agreement or the transactions contemplated hereby shall be governed by, and construed in accordance with, the internal laws of the State of New York, without regard to the laws of any other jurisdiction that might be applied because of the conflicts of laws principles of the State of New York."
+          ]
+        },
+        "Non-Compete": {
+          "present": true,
+          "spans": [
+            "During the Interim Period, neither HERC nor any of its affiliates or subsidiaries shall, directly or indirectly, engage in the business of renting or leasing cars, crossovers or light trucks (including sport utility vehicles and light commercial vehicles) in [any country in which THC or any of its affiliates or subsidiaries rents or leases cars, crossovers or light trucks (including sport utility vehicles and light commercial vehicles) as of the date of this Agreement] without THC's prior written consent, except to the extent materially consistent in type and scope with HERC's operations immediately prior to the date of this IPA."
+          ]
+        },
+        "Exclusivity": {
+          "present": false,
+          "spans": []
+        },
+        "Termination For Convenience": {
+          "present": false,
+          "spans": []
+        },
+        "Change Of Control": {
+          "present": false,
+          "spans": []
+        },
+        "Anti-Assignment": {
+          "present": true,
+          "spans": [
+            "HERC may not assign, transfer, sublicense or delegate any of its rights hereunder or delegate its obligations hereunder without the prior written consent of HSI, and any such purported assignment, transfer, sublicense or delegation, in the absence of such consent, shall be void and without effect."
+          ]
+        },
+        "Joint Ip Ownership": {
+          "present": false,
+          "spans": []
+        },
+        "Cap On Liability": {
+          "present": false,
+          "spans": []
+        }
+      }
+    },
+    {
+      "id": "cuad-39",
+      "cuad_title": "MJBIOTECH,INC_12_06_2018-EX-99.01-JOINT VENTURE AGREEMENT",
+      "title": "Joint Venture Agreement",
+      "contract_family": "joint venture",
+      "file": "contracts/39-MJBIOTECH_INC_12_06_2018-EX-99.01-JOINT_VENTURE_AGREEMENT.txt",
+      "chars": 23582,
+      "labels": {
+        "Governing Law": {
+          "present": true,
+          "spans": [
+            "By this Agreement the Participants enter into a general Joint Venture (the \"Joint Venture\") in accordance with the laws of The State of Florida."
+          ]
+        },
+        "Non-Compete": {
+          "present": true,
+          "spans": [
+            "No Participant will engage in any business, venture or transaction, whether directly or indirectly, that might be competitive with the business of the Joint Venture or that would be in direct conflict of",
+            "interest to the Joint Venture without the unanimous written consent of the remaining Participants."
+          ]
+        },
+        "Exclusivity": {
+          "present": false,
+          "spans": []
+        },
+        "Termination For Convenience": {
+          "present": true,
+          "spans": [
+            "Written notice of intention to withdraw must be served in writing upon the remaining Participants at least Thirty (30) business days prior to the withdrawal date.",
+            "Any Participant will have the right to voluntarily withdraw from the Joint Venture at any time"
+          ]
+        },
+        "Change Of Control": {
+          "present": false,
+          "spans": []
+        },
+        "Anti-Assignment": {
+          "present": true,
+          "spans": [
+            "Title to all Joint Venture Property will remain in the name of the Joint Venture."
+          ]
+        },
+        "Joint Ip Ownership": {
+          "present": false,
+          "spans": []
+        },
+        "Cap On Liability": {
+          "present": true,
+          "spans": [
+            "A Participant will not be liable to the Joint Venture, or to any other Participant, for any mistake or error in judgment or for any act or omission done in good faith and believed to be within the scope of authority conferred or implied by this Agreement or the Joint Venture."
+          ]
+        }
+      }
+    },
+    {
+      "id": "cuad-40",
+      "cuad_title": "ArtaraTherapeuticsInc_20200110_8-K_EX-10.5_11943350_EX-10.5_License Agreement",
+      "title": "License Agreement",
+      "contract_family": "license",
+      "file": "contracts/40-ArtaraTherapeuticsInc_20200110_8-K_EX-10.5_11943350_EX-10.5_License_Agreement.txt",
+      "chars": 38330,
+      "labels": {
+        "Governing Law": {
+          "present": true,
+          "spans": [
+            "This Agreement shall be governed by the laws of the State of Iowa."
+          ]
+        },
+        "Non-Compete": {
+          "present": false,
+          "spans": []
+        },
+        "Exclusivity": {
+          "present": true,
+          "spans": [
+            "University hereby grants to ArTara an exclusive license to use the Program Data solely for the Project and in Regulatory Filings in the Field in the Territory.",
+            "University hereby grants to ArTara an exclusive Right of Reference to all Program Regulatory Filings by University in support of the Product."
+          ]
+        },
+        "Termination For Convenience": {
+          "present": true,
+          "spans": [
+            "This Agreement may be terminated by ArTara upon thirty (30) days prior written notice to University.",
+            "Either Party may terminate the Project and all commitments and obligations with respect thereto, subject to Section 8.3 herein, upon thirty (30) days written notice to the other Party."
+          ]
+        },
+        "Change Of Control": {
+          "present": false,
+          "spans": []
+        },
+        "Anti-Assignment": {
+          "present": true,
+          "spans": [
+            "No Party may assign any rights under this Agreement or delegate any duties hereunder without the prior written consent of the other Party."
+          ]
+        },
+        "Joint Ip Ownership": {
+          "present": true,
+          "spans": [
+            "All intellectual property or patentable inventions arising out of or in connection with the Project that are discovered or invented jointly by Principal Investigator and ArTara shall be considered Joint Intellectual Property and shall be jointly owned by the University and ArTara."
+          ]
+        },
+        "Cap On Liability": {
+          "present": true,
+          "spans": [
+            "IN NO EVENT SHALL EITHER PARTY BE LIABLE TO THE OTHER PARTY UNDER THIS AGREEMENT IN A DIRECT ACTION BETWEEN THE PARTIES FOR SPECIAL, INDIRECT, INCIDENTAL OR CONSEQUENTIAL DAMAGES (INCLUDING, WITHOUT LIMITATION, LOSS OF PROFITS) SUFFERED BY THE OTHER PARTY."
+          ]
+        }
+      }
+    }
+  ]
+}

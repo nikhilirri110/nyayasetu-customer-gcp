@@ -1,0 +1,223 @@
+# CouncilGPT OS (v5) — fully LOCAL stack. Nothing here talks to hosted
+# PocketBase (us.councilgpt.com / staging). AI runs through the host's Claude
+# Code subscription login (mounted into the engine container).
+#
+#   docker compose -f docker-compose.v5.yml up -d --build
+#   open http://localhost:3100
+#
+# One code base, two sites: COUNTRY_CODE=US (default) or IN sets the country
+# for the whole deployment (prompts, Indian Kanoon vs CourtListener, labels,
+# A4 exports, fixed data region). No per-matter toggle.
+#   COUNTRY_CODE=IN docker compose -f docker-compose.v5.yml up -d --build
+#
+# Files (documents, work product, attachments) live in object storage: a local
+# MinIO bucket here, an S3 bucket in production. PocketBase reads the S3_*
+# variables at boot (infra/v5/pocketbase/pb_hooks/storage.pb.js). For S3, set
+# S3_ENDPOINT to the regional endpoint (PocketBase requires it), S3_FORCE_PATH_STYLE
+# to false, and use an IAM key scoped to the one bucket.
+name: councilgpt-v5
+services:
+  minio:
+    # Pinned from quay.io: MinIO stopped publishing community images to Docker Hub.
+    image: quay.io/minio/minio:RELEASE.2025-09-07T16-13-09Z
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-councilgpt}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-councilgpt-local-minio}
+    ports:
+      # Localhost only: the API for tooling, the console for inspection.
+      - "127.0.0.1:9000:9000"
+      - "127.0.0.1:9001:9001"
+    volumes:
+      - minio_data:/data
+    healthcheck:
+      test: ["CMD", "curl", "-fs", "http://127.0.0.1:9000/minio/health/live"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+  minio-init:
+    # Creates the private bucket once; safe to re-run.
+    image: quay.io/minio/mc:RELEASE.2025-08-13T08-35-41Z
+    depends_on:
+      minio:
+        condition: service_healthy
+    entrypoint: >
+      sh -c "mc alias set local http://minio:9000 $${MINIO_ROOT_USER} $${MINIO_ROOT_PASSWORD} &&
+             mc mb --ignore-existing local/$${S3_BUCKET} &&
+             mc anonymous set none local/$${S3_BUCKET}"
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-councilgpt}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-councilgpt-local-minio}
+      S3_BUCKET: ${S3_BUCKET:-councilgpt-files}
+    restart: "no"
+  gotenberg:
+    # Word -> PDF with LibreOffice, so PDF exports match the Word file exactly.
+    # No outbound fetching is needed; bound to localhost for the dev app on the host.
+    image: gotenberg/gotenberg:8
+    command: ["gotenberg", "--api-timeout=60s", "--chromium-auto-start=false", "--libreoffice-auto-start=true"]
+    ports:
+      - "127.0.0.1:3002:3000"
+    restart: unless-stopped
+  # Intake speech to text runs on Gemini (TRANSCRIBE_PROVIDER on the app), to keep
+  # this stack light. To go fully local again, so recordings never leave the
+  # machine, add this service back (8GB image, model downloads on first start),
+  # add `whisper_models:` under volumes, and on the app set
+  # TRANSCRIBE_PROVIDER=whisper-asr and TRANSCRIBE_URL=http://whisper:9000.
+  #
+  # whisper:
+  #   image: onerahmet/openai-whisper-asr-webservice@sha256:0616c3d5fc6924e9d59aa8a7a3a944fbe8f3a5d701e5fc1fa2ce5b933dfecb73
+  #   environment:
+  #     ASR_ENGINE: faster_whisper
+  #     ASR_MODEL: ${WHISPER_MODEL:-small}   # base (fast), small, medium, large-v3 (slow on CPU)
+  #     ASR_MODEL_PATH: /data/whisper
+  #     MODEL_IDLE_TIMEOUT: "0"
+  #   volumes:
+  #     - whisper_models:/data/whisper
+  #   ports:
+  #     - "127.0.0.1:9002:9000"
+  #   restart: unless-stopped
+  pocketbase:
+    build: ./infra/v5/pocketbase
+    environment:
+      PB_ADMIN_EMAIL: ${PB_ADMIN_EMAIL:-admin@councilgpt.local}
+      PB_ADMIN_PASSWORD: ${PB_ADMIN_PASSWORD:-councilgpt-local-admin}
+      S3_BUCKET: ${S3_BUCKET:-councilgpt-files}
+      S3_REGION: ${S3_REGION:-us-east-1}
+      S3_ENDPOINT: ${S3_ENDPOINT-http://minio:9000}
+      S3_ACCESS_KEY: ${S3_ACCESS_KEY:-${MINIO_ROOT_USER:-councilgpt}}
+      S3_SECRET: ${S3_SECRET:-${MINIO_ROOT_PASSWORD:-councilgpt-local-minio}}
+      S3_FORCE_PATH_STYLE: ${S3_FORCE_PATH_STYLE:-true}
+    ports:
+      # Loopback only: this PocketBase holds real client data. The browser
+      # reaches it through the app (/pb), the admin UI from this machine only.
+      - "127.0.0.1:8091:8090"
+    volumes:
+      - pb_data:/pb/pb_data
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8090/api/health"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+    depends_on:
+      minio-init:
+        condition: service_completed_successfully
+    restart: unless-stopped
+  engine:
+    build:
+      context: .
+      dockerfile: engine/Dockerfile
+    env_file:
+      - ./engine/.env
+    environment:
+      OS_PB_URL: http://pocketbase:8090
+      OS_PB_ADMIN_EMAIL: ${PB_ADMIN_EMAIL:-admin@councilgpt.local}
+      OS_PB_ADMIN_PASSWORD: ${PB_ADMIN_PASSWORD:-councilgpt-local-admin}
+      COUNTRY_CODE: ${COUNTRY_CODE:-US}
+      # India case law (COUNTRY_CODE=IN) needs INDIAN_KANOON_API_KEY in engine/.env.
+      # Phone app push notices (FCM). Unset: no push is sent.
+      FCM_PROJECT_ID: ${FCM_PROJECT_ID:-}
+      FCM_SERVICE_ACCOUNT_JSON: ${FCM_SERVICE_ACCOUNT_JSON:-}
+    volumes:
+      # Claude Code subscription login (Sonnet 5 / Opus 5.5). Read-write so the
+      # CLI can refresh its OAuth token.
+      - ${USERPROFILE:-~}/.claude:/root/.claude
+      - ${USERPROFILE:-~}/.claude.json:/root/.claude.json
+    ports:
+      # For `next dev` on the host (scripts/demo-up.ps1 -Dev).
+      - "127.0.0.1:8787:8787"
+    depends_on:
+      pocketbase:
+        condition: service_healthy
+    restart: unless-stopped
+
+  # Lisa voice gateway: the Lisa pet talks to Gemini Live (Vertex AI, US) through
+  # this relay. Voice layer only; it holds no matter data. Needs the service
+  # account key at .secrets/gcp-lisa-voice.json (git- and docker-ignored).
+  voice:
+    build:
+      context: .
+      dockerfile: voice/Dockerfile
+    environment:
+      VOICE_SECRET: ${VOICE_SECRET:-local-dev-voice-secret}
+      VOICE_ALLOWED_ORIGINS: ${VOICE_ALLOWED_ORIGINS:-http://localhost:3000,http://127.0.0.1:3000,http://localhost:3200,http://127.0.0.1:3200,https://demo.councilgpt.com}
+      VOICE_GCP_PROJECT: ${VOICE_GCP_PROJECT:-lisa-councilgpt}
+      VOICE_GCP_LOCATION: ${VOICE_GCP_LOCATION:-us-central1}
+      VOICE_LIVE_MODEL: ${VOICE_LIVE_MODEL:-gemini-3.8-live}
+      GOOGLE_APPLICATION_CREDENTIALS: /secrets/gcp-lisa-voice.json
+      # Phone line: the gateway runs each call's tools through the app.
+      # With `next dev` on the host: http://host.docker.internal:3000.
+      PHONE_APP_URL: ${PHONE_APP_URL:-http://app:3000}
+    volumes:
+      - ./.secrets/gcp-lisa-voice.json:/secrets/gcp-lisa-voice.json:ro
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    ports:
+      - "127.0.0.1:8790:8790"
+    restart: unless-stopped
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile.os
+      args:
+        # Browser reaches PocketBase through the app itself (app/pb/api), so the
+        # same build works on localhost:3000 and behind a public hostname.
+        NEXT_PUBLIC_OS_PB_URL: /pb
+    environment:
+      OS_PB_URL: http://pocketbase:8090
+      OS_PB_ADMIN_EMAIL: ${PB_ADMIN_EMAIL:-admin@councilgpt.local}
+      OS_PB_ADMIN_PASSWORD: ${PB_ADMIN_PASSWORD:-councilgpt-local-admin}
+      GOTENBERG_URL: http://gotenberg:3000
+      # Intake transcription on Gemini (Vertex AI, global endpoint), same key as voice.
+      # whisper-asr + TRANSCRIBE_URL=http://whisper:9000 for fully local (see whisper above).
+      TRANSCRIBE_PROVIDER: ${TRANSCRIBE_PROVIDER:-gemini}
+      VOICE_GCP_PROJECT: ${VOICE_GCP_PROJECT:-lisa-councilgpt}
+      GOOGLE_APPLICATION_CREDENTIALS: /secrets/gcp-lisa-voice.json
+      # Lisa's engine. Defaults to the one running on this machine (npx tsx src/index.ts);
+      # set ENGINE_URL=http://engine:8787 to use the engine service instead.
+      ENGINE_URL: ${ENGINE_URL:-http://host.docker.internal:8787}
+      # Lisa voice: the browser opens this socket with a ticket signed by VOICE_SECRET.
+      # A path on the app itself, proxied to the voice service (next.config rewrites),
+      # so it works on localhost and through the demo.councilgpt.com tunnel.
+      VOICE_WS_URL: ${VOICE_WS_URL:-/voice/ws}
+      VOICE_SECRET: ${VOICE_SECRET:-local-dev-voice-secret}
+      # US or IN: must match the engine's.
+      COUNTRY_CODE: ${COUNTRY_CODE:-US}
+      # Billing (Stripe sandbox). From the git-ignored .env next to this file.
+      STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY:-}
+      STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET:-}
+      # Phone line (Plivo). Off unless the three PLIVO_* values are set in .env.
+      # Plivo calls the public URL, so point the Plivo application at it.
+      PLIVO_AUTH_ID: ${PLIVO_AUTH_ID:-}
+      PLIVO_AUTH_TOKEN: ${PLIVO_AUTH_TOKEN:-}
+      PLIVO_NUMBER: ${PLIVO_NUMBER:-}
+      PHONE_PUBLIC_URL: ${PHONE_PUBLIC_URL:-https://demo.councilgpt.com}
+      # Lawyer workflow: mailbox and calendar connections (from the git-ignored
+      # .env; the engine gets the same values from engine/.env). The redirect
+      # address follows the site the lawyer is on (localhost:3000 or the tunnel).
+      CONNECTOR_ENC_KEY: ${CONNECTOR_ENC_KEY:-}
+      CONNECTOR_STATE_SECRET: ${CONNECTOR_STATE_SECRET:-}
+      GOOGLE_CONNECTOR_CLIENT_ID: ${GOOGLE_CONNECTOR_CLIENT_ID:-}
+      GOOGLE_CONNECTOR_CLIENT_SECRET: ${GOOGLE_CONNECTOR_CLIENT_SECRET:-}
+      MICROSOFT_CONNECTOR_CLIENT_ID: ${MICROSOFT_CONNECTOR_CLIENT_ID:-}
+      MICROSOFT_CONNECTOR_CLIENT_SECRET: ${MICROSOFT_CONNECTOR_CLIENT_SECRET:-}
+      MICROSOFT_CONNECTOR_TENANT: ${MICROSOFT_CONNECTOR_TENANT:-common}
+      GOOGLE_PICKER_API_KEY: ${GOOGLE_PICKER_API_KEY:-}
+      APP_URL: ${APP_URL:-https://demo.councilgpt.com}
+    volumes:
+      - ./.secrets/gcp-lisa-voice.json:/secrets/gcp-lisa-voice.json:ro
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    ports:
+      # Loopback only: the demo tunnel (cloudflared on this machine) reaches it
+      # here; nobody else on the network can.
+      - "127.0.0.1:3000:3000"
+    depends_on:
+      pocketbase:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  pb_data:
+  minio_data:

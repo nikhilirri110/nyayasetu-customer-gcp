@@ -1,0 +1,8 @@
+[Unit]
+Description=Nyaya Setu: keep Traefik, the console and the cause-list reader attached to firm networks
+After=docker.service
+
+[Service]
+Type=oneshot
+Environment=NS_HOME=/opt/nyayasetu
+ExecStart=/opt/nyayasetu/src/deploy/nyayasetu/ns attach

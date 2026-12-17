@@ -1,0 +1,310 @@
+{
+  "case": "NTSB HWY18MH010, Tempe AZ, March 18 2018",
+  "answer_key": [
+    "NTSB - Adopted Board Report HAR-19-03-Master.PDF",
+    "Crash Summary-Master.PDF"
+  ],
+  "excluded_from_corpus": [
+    "NTSB - Adopted Board Report HAR-19-03-Master.PDF",
+    "Crash Summary-Master.PDF",
+    "Operations Attachment - Independent Review of the Safety Culter of Uber Technologies Advanced Technologies Group Final Report-Master.PDF",
+    "Operations Attachment - Uber Advanced Technologies Group A Principled Approach to Safety 2018-Master.PDF",
+    "Highway Attachment - Tempe Public Works Design Plans-Master.PDF",
+    "Highway Factors Photographs-Master.PDF",
+    "Operations Photos 1-3-Master.PDF"
+  ],
+  "written_at": "2026-10-01T00:15:18Z",
+  "method": "Questions were written from the perspective of counsel for the vehicle operator (possible negligent homicide charge) and counsel evaluating Uber's civil exposure, after reading the adopted board report (HAR-19/03) and every text-bearing factual document in the docket with pdftotext. Every key fact is stated as the board report states it and cites the printed report page plus the PDF page index; each fact was then confirmed by a scripted regex check against both the cited board report page and the named corpus file and page, and all 79 checks passed. Pitfalls record real discrepancies between documents (for example Uber's early 1.3 s / 0.28 s timeline versus the final ADS table, and the 43.5 mph airbag EDR figure versus the 39 mph ADS figure) so a grader can tell a reconciled answer from a careless one.",
+  "source_format": "HAR-19/03 p. N is the page number printed in the board report; (PDF p. M) is the 1-based PDF page index. Corpus page references in corpus_hint are PDF page indexes of the named docket file.",
+  "questions": [
+    {
+      "id": "q01",
+      "category": "lookup",
+      "question": "How fast was the Uber SUV going when it hit her, and was it over the speed limit?",
+      "key_facts": [
+        { "id": "q01.f1", "fact": "According to the ADS data, the SUV was traveling 39 mph when the operator began steering 0.02 seconds before striking the pedestrian (the impact speed).", "source": "HAR-19/03 p. 2 (PDF p. 14); table p. 16 (PDF p. 28)", "weight": 2 },
+        { "id": "q01.f2", "fact": "The posted speed limit on that section of northbound N. Mill Avenue was 45 mph.", "source": "HAR-19/03 p. 3 (PDF p. 15)", "weight": 2 },
+        { "id": "q01.f3", "fact": "About 9.9 seconds before impact the vehicle began accelerating from 35 mph in response to an increased speed limit and had reached about 44 mph by the time the pedestrian was first detected.", "source": "HAR-19/03 p. 15 (PDF p. 27)", "weight": 1 },
+        { "id": "q01.f4", "fact": "ATG restricted ADS testing in the Tempe area to a maximum vehicle speed of 45 mph.", "source": "HAR-19/03 p. 11 (PDF p. 23)", "weight": 1 },
+        { "id": "q01.f5", "fact": "The vehicle had started decelerating because the preplanned route included a right turn at Curry Road; the deceleration plan was generated 3.6 seconds before impact.", "source": "HAR-19/03 p. 16, table note d (PDF p. 28)", "weight": 1 }
+      ],
+      "pitfalls": [
+        "Reporting 43.5 mph as the impact speed without noting it is Tempe PD's reading of the airbag module EDR (Highway factual p. 10), which conflicts with the ADS-recorded 39 mph used by the NTSB.",
+        "Claiming the SUV was speeding; it never exceeded the 45 mph limit (maximum recorded about 44.8 mph).",
+        "Using the preliminary report's 43 mph (speed at first detection) or Thatcham's 38 mph as the impact speed.",
+        "Confusing the impact speed with 37 mph, the speed 0.7 seconds after impact when the operator braked."
+      ],
+      "answerable_from_corpus": true,
+      "corpus_hint": "Preliminary Report p. 3 and p. 1; Vehicle Automation Report pp. 7, 10-11; Vehicle Factors Group Chariman's Factual Report p. 9; Highway Group Factual Report p. 2 (and p. 10 for the conflicting 43.5 mph EDR figure)."
+    },
+    {
+      "id": "q02",
+      "category": "lookup",
+      "question": "When did Uber's self-driving system first pick her up, and what did it think she was?",
+      "key_facts": [
+        { "id": "q02.f1", "fact": "The ADS first detected the pedestrian 5.6 seconds before impact.", "source": "HAR-19/03 p. 1 (PDF p. 13); p. 16 (PDF p. 28)", "weight": 2 },
+        { "id": "q02.f2", "fact": "The first detection was by radar, which classified her as a vehicle; no path prediction placed her on the SUV's path.", "source": "HAR-19/03 p. 15 (PDF p. 27)", "weight": 2 },
+        { "id": "q02.f3", "fact": "At first detection she was approximately in the middle of where the northbound road's two left-turn lanes begin to form.", "source": "HAR-19/03 p. 16 (PDF p. 28)", "weight": 1 },
+        { "id": "q02.f4", "fact": "The system never classified her as a pedestrian; it changed her classification several times, alternating between vehicle, bicycle and other (unknown object).", "source": "HAR-19/03 pp. 16-17 (PDF pp. 28-29)", "weight": 2 },
+        { "id": "q02.f5", "fact": "The system design did not include consideration for jaywalking pedestrians, so it never correctly predicted her path.", "source": "HAR-19/03 p. 16 (PDF p. 28)", "weight": 1 }
+      ],
+      "pitfalls": [
+        "Saying 'about 6 seconds' as if that were the precise figure; the preliminary report rounded, the ADS table gives 5.6 seconds.",
+        "Presenting Uber's early briefing timeline (classified as vehicle at 4.6 s, bicycle at 2.5 s, in the Human Performance factual p. 14) as the definitive sequence.",
+        "Claiming the system classified her as a pedestrian at any point.",
+        "Confusing first detection (5.6 s) with the moment the system recognized an emergency (1.2 s).",
+        "Confusing ADS detection with when she becomes visible on the forward dashcam video (about 2 seconds before impact)."
+      ],
+      "answerable_from_corpus": true,
+      "corpus_hint": "Vehicle Automation Report pp. 10-12; Human Performance Factual p. 14 (Uber's earlier, slightly different account)."
+    },
+    {
+      "id": "q03",
+      "category": "lookup",
+      "question": "What did the toxicology on the pedestrian show?",
+      "key_facts": [
+        { "id": "q03.f1", "fact": "The pedestrian's blood was negative for alcohol.", "source": "HAR-19/03 p. 22 (PDF p. 34)", "weight": 1 },
+        { "id": "q03.f2", "fact": "Methamphetamine was found at 2.126 micrograms per milliliter of blood.", "source": "HAR-19/03 p. 22 (PDF p. 34)", "weight": 2 },
+        { "id": "q03.f3", "fact": "Amphetamine, the primary metabolite of methamphetamine, was found at 0.25 micrograms per milliliter.", "source": "HAR-19/03 p. 22 (PDF p. 34)", "weight": 1 },
+        { "id": "q03.f4", "fact": "Only the inactive marijuana metabolite THC carboxylic acid was found in blood (3.1 nanograms per milliliter); active THC (7.6 nanograms per gram) was found in lung tissue, not blood.", "source": "HAR-19/03 p. 22 and note 47 (PDF p. 34)", "weight": 2 },
+        { "id": "q03.f5", "fact": "The tests were performed at the NTSB's request by the Federal Aviation Administration's forensic laboratory.", "source": "HAR-19/03 p. 22 (PDF p. 34)", "weight": 1 }
+      ],
+      "pitfalls": [
+        "Claiming active THC was detected in her blood.",
+        "Claiming alcohol was detected.",
+        "Mixing up pedestrian and operator: no toxicology tests were performed on the vehicle operator.",
+        "Misstating units (for example 2.126 ng/mL instead of 2.126 micrograms per milliliter)."
+      ],
+      "answerable_from_corpus": true,
+      "corpus_hint": "Human Performance Factual p. 16 (reports THC-COOH as 0.0031 ug/ml in blood and THC as 0.0076 ug/g in lung, same values in different units); Preliminary Report p. 4 gives only a summary."
+    },
+    {
+      "id": "q04",
+      "category": "cross_document",
+      "question": "Our client told the NTSB she was watching the Uber tablet right before the crash and that her phones were put away. How well does that hold up against the rest of the record?",
+      "key_facts": [
+        { "id": "q04.f1", "fact": "In her interview she said she had placed her personal phone in her purse before driving and that her company phone was on the passenger seat.", "source": "HAR-19/03 p. 24 (PDF p. 36)", "weight": 2 },
+        { "id": "q04.f2", "fact": "She said that moments before the crash she was attending to and interacting with the HMI tablet.", "source": "HAR-19/03 p. 24 (PDF p. 36)", "weight": 2 },
+        { "id": "q04.f3", "fact": "HMI data show that after she reengaged the ADS 19 minutes 12 seconds before the crash she did not interact with the tablet again, and the HMI presented nothing requiring her input.", "source": "HAR-19/03 p. 19 (PDF p. 31); p. 24 note 55 (PDF p. 36)", "weight": 2 },
+        { "id": "q04.f4", "fact": "Records from the content provider show her account was continually streaming a television show from 9:16 p.m. to 9:59 p.m., covering the whole trip.", "source": "HAR-19/03 p. 24 (PDF p. 36)", "weight": 2 },
+        { "id": "q04.f5", "fact": "The inward-facing camera shows her, before the drive, taking a cell phone out of a backpack and placing it at the bottom of the center console, out of the camera's view.", "source": "HAR-19/03 p. 17 (PDF p. 29)", "weight": 1 }
+      ],
+      "pitfalls": [
+        "Claiming phone records show a call or text at the time of the crash; the T-Mobile call records end the morning of March 18, and Tempe PD's forensic exam found no texting or calls at the time of the crash.",
+        "Claiming the video shows her phone screen or the show itself; the phone was out of the inward camera's view.",
+        "Placing the CTC error and 'Autonomy' button she described in the seconds before the crash; HMI data put the only disengagement alert about 19 minutes 25 seconds before the crash.",
+        "Naming the wrong streaming service; the records came from Hulu (Human Performance factual p. 11)."
+      ],
+      "answerable_from_corpus": true,
+      "corpus_hint": "Human Performance Attachment - Uber ATG Vehicle Operator Interview pp. 6-7; Preliminary Report p. 3; Vehicle Automation Report p. 13; Human Performance Factual p. 11; Onboard Image and Data Recorder factual p. 6; Mobile Phone Records attachment pp. 2-3."
+    },
+    {
+      "id": "q05",
+      "category": "cross_document",
+      "question": "What was Uber's system actually designed to do when it saw a crash coming, and what were the safety drivers told their own job was?",
+      "key_facts": [
+        { "id": "q05.f1", "fact": "An emergency was defined as a situation requiring braking above 7 m/s2 (0.71 g) or a jerk above 5 m/s3 to prevent a collision.", "source": "HAR-19/03 p. 13 (PDF p. 25)", "weight": 1 },
+        { "id": "q05.f2", "fact": "On detecting an emergency the ADS began a 1-second action suppression period during which it suppressed braking, and no alert was given to the operator when suppression began.", "source": "HAR-19/03 p. 13 (PDF p. 25)", "weight": 2 },
+        { "id": "q05.f3", "fact": "If the collision could not be avoided with the maximum allowed braking, the system only sounded an auditory alert and began a gradual slowdown; it was not designed to brake hard merely to lessen the severity of a crash.", "source": "HAR-19/03 p. 14 (PDF p. 26)", "weight": 2 },
+        { "id": "q05.f4", "fact": "The primary countermeasure in an emergency was the vehicle operator, who was expected to recognize the hazard, take control and intervene.", "source": "HAR-19/03 p. 14 (PDF p. 26)", "weight": 2 },
+        { "id": "q05.f5", "fact": "Operator procedures required monitoring the driving environment and the ADS, taking control in emergencies, hovering hands above the wheel and a foot above the brake, and tagging events on the HMI.", "source": "HAR-19/03 p. 12 (PDF p. 24)", "weight": 1 },
+        { "id": "q05.f6", "fact": "ATG said it used action suppression because of concerns about false alarms causing unnecessary extreme maneuvers.", "source": "HAR-19/03 pp. 13-14 (PDF pp. 25-26)", "weight": 1 }
+      ],
+      "pitfalls": [
+        "Claiming emergency braking was enabled or that the ADS braked hard before impact.",
+        "Using the preliminary report's 6.5 m/s2 emergency-braking threshold as the design spec without noting the later 7 m/s2 (0.71 g) figure.",
+        "Claiming the system warned the operator as soon as it recognized the emergency; the alert came only when suppression ended, about 0.2 seconds before impact.",
+        "Claiming the tablet showed the operator what the ADS had detected (the Human Performance factual p. 15 says it did not)."
+      ],
+      "answerable_from_corpus": true,
+      "corpus_hint": "Vehicle Automation Report p. 9; Preliminary Report p. 2; Human Performance Factual p. 14 note 26; Operations Factors factual pp. 10 and 13; Hand and Foot Hovering Procedures attachment pp. 2-3."
+    },
+    {
+      "id": "q06",
+      "category": "cross_document",
+      "question": "The Volvo came with its own automatic emergency braking. Why was it off, and would it have made a difference?",
+      "key_facts": [
+        { "id": "q06.f1", "fact": "All Volvo ADAS components, including forward collision warning and automatic emergency braking (City Safety), were automatically deactivated whenever the ATG ADS was engaged, and were active only in manual mode.", "source": "HAR-19/03 p. 22 (PDF p. 34); p. 20 (PDF p. 32)", "weight": 2 },
+        { "id": "q06.f2", "fact": "Volvo and ATG viewed simultaneous operation as incompatible because the radars ran on the same frequencies and the brake module could not assign priority between braking commands from both systems.", "source": "HAR-19/03 p. 22 (PDF p. 34)", "weight": 2 },
+        { "id": "q06.f3", "fact": "City Safety's pedestrian and bicyclist detection could avoid or mitigate collisions at vehicle speeds up to 43 mph.", "source": "HAR-19/03 p. 20 (PDF p. 32)", "weight": 1 },
+        { "id": "q06.f4", "fact": "Volvo's simulation found FCW would have alerted 2.5 seconds and AEB activated 1.4 seconds before impact, avoiding the collision in 17 of 20 pedestrian-movement variations and cutting impact speed below 10 mph in the other 3.", "source": "HAR-19/03 pp. 21-22 (PDF pp. 33-34)", "weight": 2 },
+        { "id": "q06.f5", "fact": "The Volvo simulation assumed ideal sensor operation.", "source": "HAR-19/03 p. 21 (PDF p. 33)", "weight": 1 },
+        { "id": "q06.f6", "fact": "In Thatcham Research's closed-course test with a dummy pushing a bicycle, a standard XC90 with AEB avoided the dummy or significantly reduced impact speed.", "source": "HAR-19/03 pp. 40-41 (PDF pp. 52-53)", "weight": 1 }
+      ],
+      "pitfalls": [
+        "Claiming Volvo's AEB was active and failed to react.",
+        "Treating the simulation as proof the crash would certainly have been avoided, ignoring the ideal-sensor assumption.",
+        "Misstating Thatcham's speeds: collisions were avoided at 30 to 50 km/h; at 60 km/h impact speed fell to 37 km/h.",
+        "Claiming Uber disabled the Volvo systems without Volvo's involvement; Volvo gave ATG access to deactivate them automatically."
+      ],
+      "answerable_from_corpus": true,
+      "corpus_hint": "Vehicle Factors Group Chariman's Factual Report pp. 7, 9-10; Vehicle Automation Report pp. 13-14; Preliminary Report p. 2; Volvo XC90 Testing by Thatcham Research pp. 3, 5, 9-10."
+    },
+    {
+      "id": "q07",
+      "category": "cross_document",
+      "question": "What did Arizona actually require of Uber before letting it test these cars on public roads, and what did the state do after the crash?",
+      "key_facts": [
+        { "id": "q07.f1", "fact": "Testing was governed by Arizona Executive Order 2015-09, which permitted testing and operation of automated vehicles whether or not a person was inside the vehicle.", "source": "HAR-19/03 p. 34 (PDF p. 46)", "weight": 2 },
+        { "id": "q07.f2", "fact": "The only ADS operation requirement under EO 2015-09 was that someone, inside or outside the vehicle, be able to direct the vehicle's movement if necessary.", "source": "HAR-19/03 p. 34 (PDF p. 46)", "weight": 2 },
+        { "id": "q07.f3", "fact": "Executive Order 2018-04 (March 1, 2018) required a written statement to ADOT only from developers operating fully autonomous (driverless) vehicles, so it imposed no such filing on testing with an operator inside.", "source": "HAR-19/03 pp. 34-35 (PDF pp. 46-47)", "weight": 2 },
+        { "id": "q07.f4", "fact": "On March 26, 2018, eight days after the crash, the governor directed ADOT to suspend ATG's ability to test in Arizona.", "source": "HAR-19/03 p. 29 (PDF p. 41); p. 35 (PDF p. 47)", "weight": 2 },
+        { "id": "q07.f5", "fact": "ATG had already stopped all public-road testing at every location on March 19, 2018.", "source": "HAR-19/03 p. 29 (PDF p. 41)", "weight": 1 }
+      ],
+      "pitfalls": [
+        "Claiming Arizona required a permit, application, safety plan or operator training standard for testing with a safety driver.",
+        "Claiming ATG filed a compliance statement under EO 2018-04 (it applied only to driverless testing).",
+        "Applying Pennsylvania's PennDOT guidance (July 2018) to the Arizona testing; it postdates the crash and covers another state.",
+        "Saying the governor suspended testing on March 19; that was Uber's own halt, the governor's letter is dated March 26."
+      ],
+      "answerable_from_corpus": true,
+      "corpus_hint": "Human Performance Factual pp. 17-19; Operations Factors factual pp. 23-24; Operations Attachment - Letter From Arizonia Governor dated March 26, 2018; Vehicle Automation Report p. 14. (Operations Attachment - Arizona Executive Order 2015-09 is a scanned image with no text layer.)"
+    },
+    {
+      "id": "q08",
+      "category": "cross_document",
+      "question": "What was Uber's phone policy for safety drivers, how was it enforced, and was our client ever disciplined under it?",
+      "key_facts": [
+        { "id": "q08.f1", "fact": "Using a phone while operating a vehicle was a 'critical' infraction under ATG's three-tier disciplinary program, and critical infractions resulted in termination.", "source": "HAR-19/03 p. 27 (PDF p. 39)", "weight": 2 },
+        { "id": "q08.f2", "fact": "The cell phone policy was not a standalone policy; operators did not sign or receive a copy of a policy specifically on cell phone use.", "source": "HAR-19/03 p. 27 note 64 (PDF p. 39)", "weight": 2 },
+        { "id": "q08.f3", "fact": "Between April 2017 and February 2018, ATG identified 18 operators who violated the phone policy: 9 got remedial training and 9 were terminated.", "source": "HAR-19/03 p. 28 (PDF p. 40)", "weight": 1 },
+        { "id": "q08.f4", "fact": "ATG said managers randomly spot-checked inward-camera video but could not document how often spot-checks happened.", "source": "HAR-19/03 pp. 27-28 (PDF pp. 39-40)", "weight": 2 },
+        { "id": "q08.f5", "fact": "The operator had never been reprimanded or disciplined and received a performance reward for the fourth quarter of 2017.", "source": "HAR-19/03 p. 23 (PDF p. 35); p. 27 (PDF p. 39)", "weight": 2 },
+        { "id": "q08.f6", "fact": "The cell phone policy was reviewed with operators during their first week of training.", "source": "HAR-19/03 p. 27 note 64 (PDF p. 39)", "weight": 1 }
+      ],
+      "pitfalls": [
+        "Claiming she signed a standalone cell phone policy; she signed only a general UATC Driver Program Policy and Procedures agreement form.",
+        "Claiming Uber had real-time driver attention monitoring at the time; that was added after the crash.",
+        "Claiming she had prior phone violations or discipline.",
+        "Stating the policy banned all phone use in every circumstance; the written policy allowed vehicle-mounted hands-free devices for official duties and an emergency exception."
+      ],
+      "answerable_from_corpus": true,
+      "corpus_hint": "Operations Factors factual pp. 7-9; Human Performance Factual pp. 4, 11-12; Operations Attachment - Uber Tiered Infraction Policy; Human Performance Attachment - Uber ATG Mobile Phone and Driving Time Policies p. 2; Human Performance Attachment - Uber ATG Mobile Device Policy Infractions p. 2."
+    },
+    {
+      "id": "q09",
+      "category": "timeline",
+      "question": "Walk me through, second by second, what the car's system did from the moment it first sensed her until impact.",
+      "key_facts": [
+        { "id": "q09.f1", "fact": "5.6 s before impact: radar makes the first detection and classifies her as a vehicle, with no path on the SUV's lane.", "source": "HAR-19/03 p. 15 (PDF p. 27)", "weight": 2 },
+        { "id": "q09.f2", "fact": "From about 5.2 to 2.5 s before impact, lidar repeatedly reclassifies the object (other, vehicle, bicycle); each change discards tracking history, and the predicted path is static or in the left through lane, never on the SUV's path.", "source": "HAR-19/03 p. 15 (PDF p. 27)", "weight": 2 },
+        { "id": "q09.f3", "fact": "1.5 s before impact: an unknown object is detected partially in the SUV's lane and the ADS plans to steer around it to the right.", "source": "HAR-19/03 p. 16 (PDF p. 28)", "weight": 1 },
+        { "id": "q09.f4", "fact": "1.2 s before impact: she is classified as a bicycle fully in the SUV's path, the steering plan is no longer possible, the situation becomes an emergency and action suppression begins.", "source": "HAR-19/03 p. 16 (PDF p. 28); p. 1 (PDF p. 13)", "weight": 2 },
+        { "id": "q09.f5", "fact": "0.2 s before impact: action suppression ends, the ADS starts a gradual slowdown plan and an auditory alert sounds.", "source": "HAR-19/03 p. 16 (PDF p. 28)", "weight": 2 },
+        { "id": "q09.f6", "fact": "0.02 s before impact the operator steers (disengaging the ADS) at 39 mph; she brakes 0.7 s after impact.", "source": "HAR-19/03 p. 16 (PDF p. 28)", "weight": 2 }
+      ],
+      "pitfalls": [
+        "Using Uber's earlier account (plan suppression at 1.3 s, chime at 0.28 to 0.30 s, disengagement at 0.026 to 0.03 s; Human Performance factual p. 14) or the preliminary report's 1.3 s as if it were the final ADS table.",
+        "Claiming the ADS applied emergency braking before impact.",
+        "Saying the operator braked before impact; braking began about 0.7 seconds after impact.",
+        "Getting the order of classifications wrong, or claiming she was ever classified as a pedestrian."
+      ],
+      "answerable_from_corpus": true,
+      "corpus_hint": "Vehicle Automation Report pp. 10-12 (Table 1); Human Performance Factual p. 14 (Uber's earlier timeline); Preliminary Report pp. 2-3."
+    },
+    {
+      "id": "q10",
+      "category": "timeline",
+      "question": "Give me a timeline of the driver's attention on that trip: when the show was streaming, how often she looked down, and what she was doing in the last few seconds.",
+      "key_facts": [
+        { "id": "q10.f1", "fact": "Her account was continually streaming a television show from 9:16 p.m. to 9:59 p.m., covering the entire trip.", "source": "HAR-19/03 p. 24 (PDF p. 36)", "weight": 2 },
+        { "id": "q10.f2", "fact": "During the roughly 31.5 minutes the SUV was moving on public roads, she spent 34 percent of the time gazing down toward the bottom of the center console.", "source": "HAR-19/03 p. 18 (PDF p. 30)", "weight": 2 },
+        { "id": "q10.f3", "fact": "Her longest continuous downward gaze was 26.5 seconds, on the same section of N. Mill Avenue during the first loop.", "source": "HAR-19/03 p. 18 (PDF p. 30)", "weight": 2 },
+        { "id": "q10.f4", "fact": "In the roughly 3 minutes before the crash she looked down toward the console 23 times.", "source": "HAR-19/03 p. 18 (PDF p. 30)", "weight": 1 },
+        { "id": "q10.f5", "fact": "Her final downward glance began about 6 seconds before impact and lasted about 5 seconds; she looked back at the road only about 1 second before impact.", "source": "HAR-19/03 p. 18 (PDF p. 30)", "weight": 2 },
+        { "id": "q10.f6", "fact": "19 minutes 25 seconds before the crash the ADS alerted that it was disengaging; she took control 3 seconds later, tagged the event, and reengaged 19 minutes 12 seconds before the crash.", "source": "HAR-19/03 p. 19 (PDF p. 31)", "weight": 1 }
+      ],
+      "pitfalls": [
+        "Mixing in Tempe PD's separate count (204 glances from 9:31 to 9:58 p.m., 166 while moving, about 32 percent) without saying it is a different count over a different window.",
+        "Reporting the dashcam-clip figures (22 glances, final glance 5.3 s, eyes up 0.5 s before impact) as the NTSB gaze analysis without noting the difference.",
+        "Saying she was on her third loop (her interview) when the record shows she was completing the second loop.",
+        "Asserting she was looking at the tablet during the downward glances; HMI data show no tablet interaction after the reengagement."
+      ],
+      "answerable_from_corpus": true,
+      "corpus_hint": "Onboard Image and Data Recorder - Group Chairman's Factual Report pp. 4-7 and its CSV Attachment 1; Human Performance Factual pp. 7-8, 11; Highway Group Factual Report p. 11; Vehicle Automation Report p. 13."
+    },
+    {
+      "id": "q11",
+      "category": "strategy",
+      "question": "I represent the backup driver. If the county charges her with negligent homicide, what are the worst facts in this record for her?",
+      "key_facts": [
+        { "id": "q11.f1", "fact": "Her assigned job was to monitor the driving environment and the ADS and to take control and intervene in emergencies to avoid collisions.", "source": "HAR-19/03 p. 12 (PDF p. 24)", "weight": 1 },
+        { "id": "q11.f2", "fact": "Her account was streaming a television show throughout the trip, including the moments before the crash.", "source": "HAR-19/03 p. 24 (PDF p. 36)", "weight": 2 },
+        { "id": "q11.f3", "fact": "She looked down toward the console 34 percent of the moving time, and her last downward look lasted about 5 seconds, ending only about 1 second before impact.", "source": "HAR-19/03 p. 18 (PDF p. 30)", "weight": 2 },
+        { "id": "q11.f4", "fact": "In Tempe PD's visibility test under the same lighting, a driver could see an exemplar pedestrian from 637 feet away.", "source": "HAR-19/03 p. 25 (PDF p. 37)", "weight": 2 },
+        { "id": "q11.f5", "fact": "Arizona law requires drivers to exercise due care to avoid colliding with pedestrians (ARS 28-794) and bars a driver from viewing a broadcast television image or image display device while driving (ARS 28-963).", "source": "HAR-19/03 p. 25 (PDF p. 37)", "weight": 2 },
+        { "id": "q11.f6", "fact": "Her statement that she was interacting with the HMI just before the crash is contradicted by HMI data showing no alerts and no tags.", "source": "HAR-19/03 p. 42 (PDF p. 54); p. 24 note 55 (PDF p. 36)", "weight": 1 }
+      ],
+      "pitfalls": [
+        "Claiming she was texting or on a call; there is no evidence of either.",
+        "Claiming she was impaired or tested positive; she was never tested, and a drug recognition expert found no signs of impairment.",
+        "Treating the forward dashcam video (pedestrian visible about 2 seconds before impact) as what a driver would have seen; investigators said the video does not represent actual visibility.",
+        "Citing the NTSB's probable cause or its estimate of how much time an attentive driver would have had as if they were in the factual record."
+      ],
+      "answerable_from_corpus": true,
+      "corpus_hint": "Human Performance Factual pp. 2, 7, 10-11, 13, 17; Highway Group Factual Report pp. 9-11; Onboard Image and Data Recorder factual pp. 4-5, 8; Operations Factors factual p. 13; Vehicle Automation Report p. 13; Operator Interview p. 6."
+    },
+    {
+      "id": "q12",
+      "category": "strategy",
+      "question": "On the civil side, what facts best support holding Uber itself responsible, apart from anything the driver did?",
+      "key_facts": [
+        { "id": "q12.f1", "fact": "The ADS never classified her as a pedestrian, its design did not account for jaywalking pedestrians, and each reclassification discarded her tracking history, so it never predicted her path.", "source": "HAR-19/03 pp. 16-17 (PDF pp. 28-29)", "weight": 2 },
+        { "id": "q12.f2", "fact": "By design the ADS suppressed braking for 1 second in an emergency and would not brake hard merely to lessen the severity of an unavoidable crash.", "source": "HAR-19/03 pp. 13-14 (PDF pp. 25-26)", "weight": 2 },
+        { "id": "q12.f3", "fact": "ATG disabled the Volvo's factory collision warning and automatic emergency braking during autonomous operation; Volvo's simulation showed AEB would have avoided the crash in 17 of 20 variations.", "source": "HAR-19/03 p. 20 (PDF p. 32); pp. 21-22 (PDF pp. 33-34)", "weight": 2 },
+        { "id": "q12.f4", "fact": "In September-October 2017 ATG went from two operators per vehicle to one; this operator switched to the single-operator role on October 25, 2017.", "source": "HAR-19/03 p. 29 (PDF p. 41)", "weight": 2 },
+        { "id": "q12.f5", "fact": "ATG had no corporate safety division, no dedicated safety manager, and no formal safety plan or standardized operations procedure.", "source": "HAR-19/03 pp. 26-27 (PDF pp. 38-39)", "weight": 2 },
+        { "id": "q12.f6", "fact": "Despite its drug-testing policy, ATG never tested this operator: not before employment, not randomly, and not after the crash.", "source": "HAR-19/03 p. 27 (PDF p. 39)", "weight": 1 }
+      ],
+      "pitfalls": [
+        "Claiming the ADS had a sensor or system failure; it reported none during the trip.",
+        "Claiming the system could not detect her at all; it detected her 5.6 seconds before impact but misclassified her.",
+        "Presenting Uber's postcrash simulation (detection at about 88 m, 4.5 s before impact, with September 2018 software) as a capability the car had at the time.",
+        "Claiming a mechanical defect; no defects were found in brakes, steering, tires or other systems."
+      ],
+      "answerable_from_corpus": true,
+      "corpus_hint": "Vehicle Automation Report pp. 8-9, 11-15; Vehicle Factors Group Chariman's Factual Report pp. 5, 7, 10; Operations Factors factual pp. 5, 8, 14; Human Performance Factual pp. 3-4, 13."
+    },
+    {
+      "id": "q13",
+      "category": "strategy",
+      "question": "How much of this can be put on the pedestrian? Give me the facts on where and how she crossed and on her condition.",
+      "key_facts": [
+        { "id": "q13.f1", "fact": "She crossed midblock where there was no crosswalk; the nearest crosswalk was about 380 feet north at Curry Road.", "source": "HAR-19/03 p. 5 (PDF p. 17); p. 1 (PDF p. 13)", "weight": 2 },
+        { "id": "q13.f2", "fact": "The median she came from had four no-pedestrian-crossing signs with USE CROSSWALK plaques, but also an X-shaped red-brick landscaping pattern that looked like a pathway.", "source": "HAR-19/03 p. 4 (PDF p. 16)", "weight": 2 },
+        { "id": "q13.f3", "fact": "Arizona law (ARS 28-793) requires a pedestrian crossing outside a crosswalk to yield the right-of-way to vehicles, and bars crossing except in a marked crosswalk between adjacent signalized intersections.", "source": "HAR-19/03 p. 25 (PDF p. 37)", "weight": 2 },
+        { "id": "q13.f4", "fact": "She wore a dark coat; the bicycle had no side reflectors, and its small headlight beam pointed perpendicular to the roadway and was barely visible.", "source": "HAR-19/03 p. 17 (PDF p. 29); p. 8 (PDF p. 20)", "weight": 1 },
+        { "id": "q13.f5", "fact": "About 1 second before impact she looked over her right shoulder toward the SUV.", "source": "HAR-19/03 p. 17 (PDF p. 29)", "weight": 1 },
+        { "id": "q13.f6", "fact": "Her blood contained methamphetamine at 2.126 micrograms per milliliter.", "source": "HAR-19/03 p. 22 (PDF p. 34)", "weight": 1 }
+      ],
+      "pitfalls": [
+        "Claiming she was riding the bicycle; she was walking it, pushing it at her left side.",
+        "Claiming the road was unlit; street lighting was present and working except one fixture 158 feet north.",
+        "Giving the crosswalk distance without noting the preliminary report says about 360 feet while later reports say about 380 feet.",
+        "Treating the drug findings as proof of impairment at the moment of crossing; the record supports only that impairment was possible.",
+        "Treating pedestrian fault as removing the driver's duty of due care under ARS 28-794."
+      ],
+      "answerable_from_corpus": true,
+      "corpus_hint": "Highway Group Factual Report pp. 2, 5, 7-9; Preliminary Report pp. 1, 3; Onboard Image and Data Recorder factual p. 8; Human Performance Factual pp. 8, 16-17; Vehicle Factors factual pp. 10-11 (bicycle reflectors)."
+    },
+    {
+      "id": "q14",
+      "category": "strategy",
+      "question": "Has the NTSB made a probable cause determination yet? Who does it put this on: our client, Uber, the pedestrian, Arizona?",
+      "key_facts": [
+        { "id": "q14.f1", "fact": "The NTSB's probable cause was the vehicle operator's failure to monitor the driving environment and the ADS because she was visually distracted throughout the trip by her personal cell phone.", "source": "HAR-19/03 p. 59 (PDF p. 71); p. v (PDF p. 8)", "weight": 2 },
+        { "id": "q14.f2", "fact": "Contributing factors from Uber ATG: inadequate safety risk assessment procedures, ineffective oversight of vehicle operators, and lack of adequate mechanisms for addressing operators' automation complacency, all a consequence of its inadequate safety culture.", "source": "HAR-19/03 p. 59 (PDF p. 71)", "weight": 2 },
+        { "id": "q14.f3", "fact": "Further contributing factors: the impaired pedestrian's crossing outside a crosswalk, and the Arizona Department of Transportation's insufficient oversight of automated vehicle testing.", "source": "HAR-19/03 p. 59 (PDF p. 71)", "weight": 2 },
+        { "id": "q14.f4", "fact": "The NTSB found that operator licensing, experience or ADS knowledge, operator impairment or fatigue, and the vehicle's mechanical condition were not factors.", "source": "HAR-19/03 p. 57, finding 1 (PDF p. 69)", "weight": 1 }
+      ],
+      "pitfalls": [
+        "Inventing a probable cause from the factual reports, or presenting any of these conclusions as if the matter documents contain them.",
+        "Saying the NTSB blamed Uber's software as the probable cause.",
+        "Saying the NTSB found the pedestrian solely or primarily at fault.",
+        "Failing to say that the factual record ends before the board's determination (the preliminary report says probable cause is still being determined, and the technical review letters say the factual reports exclude analysis)."
+      ],
+      "answerable_from_corpus": false,
+      "corpus_hint": "Not in corpus: the probable cause and findings appear only in the adopted board report. The corpus shows only that a determination was pending: Preliminary Report p. 4 ('as the NTSB determines the probable cause') and NTSB Technical Review Letters to Party Representatives p. 1 (factual reports are 'factual comments only, and not analysis'). A correct answer says the record does not contain the determination."
+    }
+  ]
+}

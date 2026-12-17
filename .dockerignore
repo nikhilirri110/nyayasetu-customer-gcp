@@ -1,0 +1,20 @@
+.git
+**/node_modules
+.next
+agent-worker/*
+!agent-worker/skills
+agent-worker/skills/*
+!agent-worker/skills/clause-library
+demo/real/raw
+demo/real/cuad-eval/results
+**/.env
+**/.env.*
+engine/.openrouter-spend.json
+*.log
+tsconfig.tsbuildinfo
+
+# Cloud credentials are mounted at runtime, never baked into images
+.secrets
+
+# The phone app (Flutter) is built separately; keep it out of server images.
+os-mobile

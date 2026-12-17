@@ -1,0 +1,124 @@
+{
+  "steps": [
+    {
+      "id": "basic",
+      "name": "Basic Info",
+      "type": "input_collection",
+      "description": "To / From: Who the memo is addressed to, and who it’s from (client, attorney, applicant).\n\nRe (Subject Matter): The entity, dispute, or issue (e.g., “XYZ LLC”).\n\nDate: Date of the memo.\n\nClient Name & Role: Who is seeking advice and their role (e.g., Assistant ABC, member of LLC).\n\nJurisdiction: Governing law or state (e.g., ABCDE law).",
+      "required": true,
+      "inputType": "text",
+      "validation": {
+        "fileTypes": [],
+        "maxSize": 1048576
+      }
+    },
+    {
+      "id": "legal",
+      "name": "Legal Questions / Issues to be Addressed",
+      "type": "input_collection",
+      "description": "What legal questions does the memo need to analyze?\n(e.g., “personal liability of an LLC member” and “whether aerial crop dusting is an ultrahazardous activity”).",
+      "required": true,
+      "inputType": "text",
+      "validation": {
+        "fileTypes": [],
+        "maxSize": 1048576
+      }
+    },
+    {
+      "id": "facts",
+      "name": "Facts of the Case",
+      "type": "input_collection",
+      "description": "Parties involved (client, opposing party, third parties like regulators).\n\nTimeline of events (important dates, actions taken).\n\nClient’s role and decisions made (who ordered, who supervised, who carried out).\n\nContextual facts (type of business, location, industry practices).\n\nRelevant documents (e.g., operating agreement, environmental code, product safety guid",
+      "required": true,
+      "inputType": "file",
+      "validation": {
+        "fileTypes": [
+          "pdf"
+        ],
+        "maxSize": 10485760
+      }
+    },
+    {
+      "id": "law",
+      "name": "Applicable Law",
+      "type": "input_collection",
+      "description": "Statutes/Regulations that might apply (LLC Act, Environmental Code, etc.).\n\nCase precedents that are relevant (like Hodas v. Ice LLC).\n(Lawyer could provide this, or tool could fetch from a legal database.)",
+      "required": true,
+      "inputType": "file",
+      "validation": {
+        "fileTypes": [
+          "pdf"
+        ],
+        "maxSize": 10485760
+      }
+    },
+    {
+      "id": "analysis",
+      "name": "Analysis Framework",
+      "type": "ai_processing",
+      "description": "Legal tests or factors that apply (e.g., Restatement §520 six-factor test).\n\nHow each fact relates to the law (client’s involvement vs. “general administrative duty”).\n\nCompeting arguments (both for and against liability).",
+      "required": true,
+      "agent": "LISA",
+      "parameters": {
+        "model": "gemini2.5pro",
+        "temperature": 0.3
+      }
+    },
+    {
+      "id": "conclusion",
+      "name": "Preliminary Conclusion / Recommendations",
+      "type": "ai_processing",
+      "description": "Does the client face liability?\n\nHow strong is the case? (Close call vs. strong liability.)\n\nRisks or next steps.",
+      "required": true,
+      "agent": "pro",
+      "parameters": {
+        "model": "gemini 2.5 pro",
+        "temperature": 0.3
+      }
+    },
+    {
+      "id": "citations",
+      "name": "Optional Attachments / Notes",
+      "type": "ai_processing",
+      "description": "Citations to statutes, cases, or regulations.\n\nExhibits (contracts, safety guides, notices).\n\nLawyer’s internal notes or risk disclaimers.",
+      "required": true,
+      "agent": "pro",
+      "parameters": {
+        "model": "gemini 2.5 pro",
+        "temperature": 0.3
+      }
+    },
+    {
+      "id": "memo",
+      "name": "Generate Memo",
+      "type": "ai_processing",
+      "description": "Generate the Memo Draft using all collected Information",
+      "required": true,
+      "agent": "Pro",
+      "parameters": {
+        "model": "gemini pro",
+        "temperature": 0.3
+      }
+    },
+    {
+      "id": "Grammar",
+      "name": "Grammar",
+      "type": "ai_processing",
+      "description": "Check for grammatical errors, sentence structure, tone, and intonation, and correct them accordingly. ",
+      "required": true,
+      "agent": "Pro",
+      "parameters": {
+        "model": "Pro",
+        "temperature": 0.3
+      }
+    },
+    {
+      "id": "pdf",
+      "name": "Create Memo PDF",
+      "type": "document_generation",
+      "description": "Generate a Memo PDF using the content above and format it properly",
+      "required": true,
+      "outputFormat": "pdf"
+    }
+  ]
+}

@@ -1,0 +1,100 @@
+// GET  /api/console/firms: every firm instance, plus server headroom.
+// POST /api/console/firms: onboard a firm: record it, then provision in the background.
+// A firm runs either on the shared server (shared, the default) or on its own
+// GCP VM (type3). Type 3 only records the firm and queues a job; the Terraform
+// worker owns everything after that.
+import { z } from 'zod';
+import { adminPb, handle, HttpError } from '@/lib/os/server';
+import { checkSub, jobJson, nsEvent, runJob, takenSubs, withServer, type ServerStatus } from '@/lib/os/console';
+import { LicenseSchema } from '@/lib/os/license';
+import { provisionFirm } from '@/lib/os/console-flow';
+import { GcpMachineTypeSchema, TYPE3_PROJECT_ID, TYPE3_REGION, TYPE3_ZONE } from '@/lib/os/type3-deployment';
+import { CustomerTarget, verifyCustomer } from '@/lib/os/type3-customer';
+import { queueType3Job } from '@/lib/os/type3-jobs';
+import { requireConsoleAdmin } from '../_auth';
+
+const Body = z.object({
+  name: z.string().trim().min(2).max(200),
+  sub: z.string().trim().toLowerCase(),
+  admin: z.object({ name: z.string().trim().min(1).max(300), email: z.string().trim().toLowerCase().email().max(300) }),
+  license: LicenseSchema,
+  deployment: z.enum(['shared', 'type3']).default('shared'),
+  customer: CustomerTarget.optional(),
+  machine_type: GcpMachineTypeSchema.optional(),
+  boot_disk_gb: z.number().int().min(50).max(2000).optional(),
+});
+
+export const GET = handle(async (req: Request) => {
+  await requireConsoleAdmin(req);
+  const pb = await adminPb();
+  const firms = await pb.collection('ns_firms').getFullList<any>({ sort: 'name', filter: 'status != "destroyed"' });
+  let server: ServerStatus | null = null;
+  try { server = jobJson(await runJob('status', ['--json'], 60_000)); } catch { /* provisioner busy or down */ }
+  return Response.json({ firms: withServer(firms.map(({ console_key: _console_key, ...f }) => f), server), server });
+});
+
+export const POST = handle(async (req: Request) => {
+  const { user } = await requireConsoleAdmin(req);
+  const parsed = Body.safeParse(await req.json().catch(() => ({})));
+  if (!parsed.success) throw new HttpError(400, parsed.error.issues[0]?.message || 'Check the form');
+  const b = parsed.data;
+  const pb = await adminPb();
+
+  if (b.customer && b.deployment !== 'type3') throw new HttpError(400, 'Customer cloud requires Type 3');
+  if (b.deployment === 'type3') {
+    // The provisioner on the shared server knows nothing about Type 3, so the
+    // only thing to check here is the console's own records.
+    const taken = takenSubs(await pb.collection('ns_firms').getFullList<any>({ fields: 'sub', filter: 'status != "destroyed"' }), null);
+    const why = checkSub(b.sub, taken);
+    if (why) throw new HttpError(400, why);
+    const machine_type = b.machine_type || 'e2-standard-4';
+    const boot_disk_gb = b.boot_disk_gb || 50;
+    if (b.customer) {
+      const report = await verifyCustomer(b.customer);
+      if (report.ok !== true) throw new HttpError(400, 'Customer GCP access verification failed');
+    }
+    const rec = await pb.collection('ns_firms').create({
+      sub: b.sub,
+      name: b.name,
+      server: 'gcp-type3',
+      status: 'provisioning',
+      auto_upgrade: false,
+      license: b.license,
+      admin_name: b.admin.name,
+      admin_email: b.admin.email,
+      deployment_type: 'type3',
+      cloud_provider: 'gcp',
+      ...(b.customer ? { deployment_ownership: 'customer', customer_service_account_email: b.customer.serviceAccountEmail, customer_access_status: 'verified', customer_access_checked_at: new Date().toISOString() } : {}),
+      gcp_project_id: b.customer?.projectId || TYPE3_PROJECT_ID,
+      gcp_region: b.customer?.region || TYPE3_REGION,
+      gcp_zone: b.customer?.zone || TYPE3_ZONE,
+      gcp_machine_type: machine_type,
+      boot_disk_gb,
+      deployment_status: 'pending',
+    });
+    await nsEvent(rec.id, 'onboarded', `${user.email} onboarded ${b.name} on its own VM`, {}, user.email);
+    try {
+      const job = await queueType3Job(rec.id, b.sub, 'type3_apply', user.email);
+      await pb.collection('ns_firms').update(rec.id, { terraform_job_id: job.id });
+      await nsEvent(rec.id, 'type3.queued', `Provisioning queued: ${machine_type}, ${boot_disk_gb} GB disk in ${b.customer?.zone || TYPE3_ZONE}`, {}, user.email);
+    } catch (e: any) {
+      await pb.collection('ns_firms').update(rec.id, {
+        status: 'failed',
+        deployment_status: 'failed',
+        last_error: 'The provisioning job could not be queued',
+      }).catch(() => {});
+      throw new HttpError(502, 'The firm was saved but its job could not be queued. Open the firm and try again.');
+    }
+    return Response.json({ id: rec.id, sub: b.sub, deployment: 'type3' }, { status: 202 });
+  }
+
+  let server: ServerStatus | null = null;
+  try { server = jobJson(await runJob('status', ['--json'], 60_000)); } catch { throw new HttpError(503, 'The provisioner is busy; try again in a minute'); }
+  const taken = takenSubs(await pb.collection('ns_firms').getFullList<any>({ fields: 'sub', filter: 'status != "destroyed"' }), server);
+  const why = checkSub(b.sub, taken);
+  if (why) throw new HttpError(400, why);
+  const rec = await pb.collection('ns_firms').create({ sub: b.sub, name: b.name, server: 'india-1', status: 'provisioning', auto_upgrade: false, license: b.license, admin_name: b.admin.name, admin_email: b.admin.email });
+  await nsEvent(rec.id, 'onboarded', `${user.email} onboarded ${b.name}`, {}, user.email);
+  void provisionFirm(rec.id, user.email);
+  return Response.json({ id: rec.id, sub: b.sub }, { status: 202 });
+});

@@ -1,0 +1,118 @@
+# Nyaya Setu console (compose project ns-console): the super admin panel at
+# https://nyayasetu.councilgpt.com, its own PocketBase, the provisioner that
+# runs `ns` (Docker socket; private network only) and the shared cause-list
+# reader every firm engine reads through.
+#   ns console-up      starts or updates it
+x-logging: &logging
+  driver: json-file
+  options: { max-size: "20m", max-file: "5" }
+
+services:
+  pocketbase:
+    image: nyayasetu-pocketbase:${NS_VERSION}
+    container_name: ns-console-pb
+    logging: *logging
+    stop_grace_period: 60s
+    mem_limit: 384m
+    environment:
+      PB_ADMIN_EMAIL: ${PB_ADMIN_EMAIL:?}
+      PB_ADMIN_PASSWORD: ${PB_ADMIN_PASSWORD:?}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USERNAME: ${SMTP_USERNAME:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SMTP_TLS: ${SMTP_TLS:-false}
+      SMTP_SENDER_ADDRESS: ${SMTP_SENDER_ADDRESS:-}
+      SMTP_SENDER_NAME: Nyaya Setu
+      APP_URL: https://${CONSOLE_DOMAIN}
+    volumes: [pb_data:/pb/pb_data]
+    networks: [int, type3]
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8090/api/health"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+      start_period: 120s
+      start_interval: 5s
+    restart: unless-stopped
+
+  app:
+    image: nyayasetu-app:${NS_VERSION}
+    container_name: ns-console-app
+    logging: *logging
+    init: true
+    mem_limit: 1g
+    environment:
+      TYPE3_WORKER_URL: http://terraform-worker:8798
+      TYPE3_WORKER_KEY: ${TYPE3_WORKER_KEY:-}
+      NS_ROLE: console
+      APP_URL: https://${CONSOLE_DOMAIN}
+      OS_PB_URL: http://pocketbase:8090
+      OS_PB_ADMIN_EMAIL: ${PB_ADMIN_EMAIL}
+      OS_PB_ADMIN_PASSWORD: ${PB_ADMIN_PASSWORD}
+      COUNTRY_CODE: IN
+      GIT_COMMIT: ${NS_VERSION}
+      PLATFORM_ADMIN_EMAIL: ${PLATFORM_ADMIN_EMAIL}
+      PLATFORM_ADMIN_PASSWORD: ${PLATFORM_ADMIN_PASSWORD}
+      PLATFORM_SECRET: ${PLATFORM_SECRET}
+      NS_PROVISIONER_URL: http://provisioner:8799
+      NS_PROVISIONER_KEY: ${NS_PROVISIONER_KEY:?}
+      NS_DOMAIN_ROOT: ${NS_DOMAIN_ROOT:-nyayasetu.councilgpt.com}
+      NS_INR_PER_USD: ${NS_INR_PER_USD:-84}
+    networks: [int, edge, type3]
+    depends_on: { pocketbase: { condition: service_healthy } }
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=ns-console-edge
+      - traefik.http.routers.ns-console-app.rule=Host(`${CONSOLE_DOMAIN}`)
+      - traefik.http.routers.ns-console-app.entrypoints=websecure
+      - traefik.http.routers.ns-console-app.tls.certresolver=le
+      - traefik.http.routers.ns-console-app.service=ns-console-app
+      - traefik.http.routers.ns-console-app.middlewares=ns-console-hdr
+      - traefik.http.services.ns-console-app.loadbalancer.server.port=3000
+      - traefik.http.middlewares.ns-console-hdr.headers.stsSeconds=31536000
+      - traefik.http.middlewares.ns-console-hdr.headers.contentTypeNosniff=true
+      - traefik.http.middlewares.ns-console-hdr.headers.referrerPolicy=strict-origin-when-cross-origin
+      - traefik.http.middlewares.ns-console-hdr.headers.frameDeny=true
+    restart: unless-stopped
+
+  provisioner:
+    image: nyayasetu-provisioner:${NS_VERSION}
+    container_name: ns-console-provisioner
+    logging: *logging
+    init: true
+    mem_limit: 512m
+    environment:
+      NS_HOME: ${NS_HOME}
+      NS_PROVISIONER_KEY: ${NS_PROVISIONER_KEY}
+      NS_DOMAIN_ROOT: ${NS_DOMAIN_ROOT:-nyayasetu.councilgpt.com}
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      # Same path inside and out: compose files name host paths.
+      - ${NS_HOME}:${NS_HOME}
+    networks: [int]
+    restart: unless-stopped
+
+  causelist:
+    image: nyayasetu-engine:${NS_VERSION}
+    container_name: ns-causelist
+    logging: *logging
+    init: true
+    mem_limit: 384m
+    command: ["npx", "tsx", "src/causelist-server.ts"]
+    environment: { PORT: "8797" }
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8797/healthz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+    networks: [causelist]
+    restart: unless-stopped
+
+networks:
+  int: { name: ns-console-int }
+  type3: { name: ns-console-type3 }
+  edge: { name: ns-console-edge, external: true }
+  causelist: { name: ns-causelist-net }
+
+volumes:
+  pb_data:

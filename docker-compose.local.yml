@@ -1,0 +1,36 @@
+# Local copy of a production site, for trying changes before they ship.
+# Same images and settings as docker-compose.prod.yml, minus Traefik and HTTPS.
+# Made-up data only: its own PocketBase volume, no S3, no email.
+#
+#   docker compose -p cgpt-us -f docker-compose.prod.yml -f docker-compose.local.yml --env-file .env.local-us up -d --build
+#   -> http://localhost:3100   (PocketBase admin UI: http://localhost:8092/_/)
+#
+# The engine uses your Claude Code login (LLM_PROVIDER=subscription), which is
+# fine for local testing with made-up data and never used on the servers.
+services:
+  traefik:
+    profiles: ["off"]
+  pocketbase:
+    environment:
+      APP_URL: http://localhost:${LOCAL_APP_PORT:-3100}
+    ports: !override
+      - "127.0.0.1:${LOCAL_PB_PORT:-8092}:8090"
+  engine:
+    volumes:
+      - engine_state:/app/engine/state
+      - ${USERPROFILE:-~}/.claude:/root/.claude
+      - ${USERPROFILE:-~}/.claude.json:/root/.claude.json
+  voice:
+    environment:
+      VOICE_ALLOWED_ORIGINS: http://localhost:${LOCAL_APP_PORT:-3100}
+    ports:
+      - "127.0.0.1:${LOCAL_VOICE_PORT:-8791}:8790"
+  app:
+    build:
+      args:
+        NEXT_PUBLIC_OS_PB_URL: /pb
+    environment:
+      APP_URL: http://localhost:${LOCAL_APP_PORT:-3100}
+      VOICE_WS_URL: ws://localhost:${LOCAL_VOICE_PORT:-8791}/voice/ws
+    ports:
+      - "127.0.0.1:${LOCAL_APP_PORT:-3100}:3000"

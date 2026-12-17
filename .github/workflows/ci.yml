@@ -1,0 +1,51 @@
+name: CI
+
+# Checks for the core branch (v5-matter-os) and for PRs into it or into a
+# site branch. Nothing here deploys; see deploy-sites.yml.
+on:
+  push:
+    branches: [v5-matter-os]
+  pull_request:
+    branches: [v5-matter-os, matter-os-in, matter-os-us]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            engine/package-lock.json
+            agent-worker/package-lock.json
+      - run: npm install --legacy-peer-deps --no-audit --no-fund
+      # The tests also cover engine/ and agent-worker/, which have their own packages.
+      - run: npm ci --prefix engine --no-audit --no-fund
+      - run: npm ci --prefix agent-worker --no-audit --no-fund
+      - name: Environment schema covers docker-compose.prod.yml
+        run: node scripts/check-env-coverage.mjs
+      - name: Type check
+        run: npx tsc --noEmit -p tsconfig.json
+      - name: Tests
+        run: npx vitest run
+      # Bug rules are errors, style is warnings (eslint.config.cjs). It needs
+      # the engine's TypeScript 5 (installed above) for typescript-eslint.
+      - name: Lint
+        run: npm run lint
+      # Known vulnerabilities in what ships (production dependencies). Reported,
+      # never blocking: Dependabot opens the fixes (.github/dependabot.yml).
+      - name: npm audit (report only)
+        continue-on-error: true
+        run: |
+          for dir in . engine voice browser; do
+            echo "== $dir"
+            npm audit --prefix "$dir" --omit=dev --audit-level=high || true
+          done

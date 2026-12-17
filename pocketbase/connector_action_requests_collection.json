@@ -1,0 +1,109 @@
+[
+  {
+    "name": "connector_action_requests",
+    "type": "base",
+    "listRule": "user = @request.auth.id",
+    "viewRule": "user = @request.auth.id",
+    "createRule": null,
+    "updateRule": null,
+    "deleteRule": null,
+    "fields": [
+      {
+        "name": "user",
+        "type": "relation",
+        "required": true,
+        "collectionId": "REPLACE_WITH_USERS_COLLECTION_ID",
+        "cascadeDelete": true,
+        "maxSelect": 1
+      },
+      {
+        "name": "chat_id",
+        "type": "text",
+        "required": true
+      },
+      {
+        "name": "run_id",
+        "type": "text",
+        "required": true
+      },
+      {
+        "name": "provider",
+        "type": "select",
+        "required": true,
+        "maxSelect": 1,
+        "values": ["google", "microsoft", "docusign"]
+      },
+      {
+        "name": "operation",
+        "type": "select",
+        "required": true,
+        "maxSelect": 1,
+        "values": [
+          "email_search",
+          "email_read",
+          "email_create_draft",
+          "email_send",
+          "calendar_list",
+          "calendar_create",
+          "file_search",
+          "file_read",
+          "spreadsheet_read",
+          "spreadsheet_update",
+          "meeting_create",
+          "teams_list",
+          "teams_read",
+          "docusign_get_envelope_status",
+          "docusign_create_draft",
+          "docusign_send_approved_draft"
+        ]
+      },
+      {
+        "name": "action_input",
+        "type": "json",
+        "required": true,
+        "hidden": true
+      },
+      {
+        "name": "preview",
+        "type": "json",
+        "required": true
+      },
+      {
+        "name": "status",
+        "type": "select",
+        "required": true,
+        "maxSelect": 1,
+        "values": ["pending", "approved", "rejected", "executing", "completed", "failed"]
+      },
+      {
+        "name": "expires_at",
+        "type": "date",
+        "required": true
+      },
+      {
+        "name": "approved_at",
+        "type": "date",
+        "required": false
+      },
+      {
+        "name": "executed_at",
+        "type": "date",
+        "required": false
+      },
+      {
+        "name": "result_summary",
+        "type": "text",
+        "required": false
+      },
+      {
+        "name": "error",
+        "type": "text",
+        "required": false
+      }
+    ],
+    "indexes": [
+      "CREATE INDEX idx_connector_actions_user_status ON connector_action_requests (user, status)",
+      "CREATE INDEX idx_connector_actions_expires ON connector_action_requests (expires_at)"
+    ]
+  }
+]

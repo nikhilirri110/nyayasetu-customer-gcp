@@ -1,0 +1,852 @@
+[
+ {
+  "Section": "Firm Identity",
+  "Field ID": "FIRM-001",
+  "Field / Question": "Law firm legal name",
+  "Required?": "Yes",
+  "Input Value": "",
+  "Allowed Values / Example": "Example LLP",
+  "Automation Variable": "tenant.legal_name",
+  "Provisioning / Policy Effect": "Creates tenant/account display names and evidence package."
+ },
+ {
+  "Section": "Firm Identity",
+  "Field ID": "FIRM-002",
+  "Field / Question": "Tenant short name / slug (lowercase, letters/numbers/hyphen)",
+  "Required?": "Yes",
+  "Input Value": "",
+  "Allowed Values / Example": "example-law",
+  "Automation Variable": "tenant.slug",
+  "Provisioning / Policy Effect": "Used in resource names, tags, state keys and account aliases."
+ },
+ {
+  "Section": "Firm Identity",
+  "Field ID": "FIRM-003",
+  "Field / Question": "Primary email/domain",
+  "Required?": "Yes",
+  "Input Value": "",
+  "Allowed Values / Example": "examplelaw.com",
+  "Automation Variable": "tenant.primary_domain",
+  "Provisioning / Policy Effect": "Configures domain allowlist and SSO assumptions."
+ },
+ {
+  "Section": "Firm Identity",
+  "Field ID": "FIRM-004",
+  "Field / Question": "Headquarters country",
+  "Required?": "Yes",
+  "Input Value": "",
+  "Allowed Values / Example": "United States / India / Other",
+  "Automation Variable": "tenant.hq_country",
+  "Provisioning / Policy Effect": "Drives jurisdiction and residency defaults."
+ },
+ {
+  "Section": "Firm Identity",
+  "Field ID": "FIRM-005",
+  "Field / Question": "Headquarters state / province / territory",
+  "Required?": "Yes",
+  "Input Value": "",
+  "Allowed Values / Example": "NJ / NY / CA / Karnataka / Delhi",
+  "Automation Variable": "tenant.hq_region",
+  "Provisioning / Policy Effect": "Feeds jurisdiction-specific compliance review."
+ },
+ {
+  "Section": "Firm Identity",
+  "Field ID": "FIRM-006",
+  "Field / Question": "Other office locations / countries",
+  "Required?": "No",
+  "Input Value": "",
+  "Allowed Values / Example": "Comma-separated",
+  "Automation Variable": "tenant.office_locations",
+  "Provisioning / Policy Effect": "Adds jurisdiction/residency review requirements."
+ },
+ {
+  "Section": "Firm Identity",
+  "Field ID": "FIRM-007",
+  "Field / Question": "Primary onboarding contact name",
+  "Required?": "Yes",
+  "Input Value": "",
+  "Allowed Values / Example": "Jane Smith",
+  "Automation Variable": "contacts.primary_name",
+  "Provisioning / Policy Effect": "Used for onboarding communication."
+ },
+ {
+  "Section": "Firm Identity",
+  "Field ID": "FIRM-008",
+  "Field / Question": "Primary onboarding contact email",
+  "Required?": "Yes",
+  "Input Value": "",
+  "Allowed Values / Example": "jane@examplelaw.com",
+  "Automation Variable": "contacts.primary_email",
+  "Provisioning / Policy Effect": "Receives onboarding and provisioning notices."
+ },
+ {
+  "Section": "Firm Identity",
+  "Field ID": "FIRM-009",
+  "Field / Question": "Security / incident contact email",
+  "Required?": "Yes",
+  "Input Value": "",
+  "Allowed Values / Example": "security@examplelaw.com",
+  "Automation Variable": "contacts.security_email",
+  "Provisioning / Policy Effect": "Receives security alerts and incident notifications."
+ },
+ {
+  "Section": "Firm Identity",
+  "Field ID": "FIRM-010",
+  "Field / Question": "Billing / procurement contact email",
+  "Required?": "No",
+  "Input Value": "",
+  "Allowed Values / Example": "billing@examplelaw.com",
+  "Automation Variable": "contacts.billing_email",
+  "Provisioning / Policy Effect": "Commercial/renewal contact."
+ },
+ {
+  "Section": "Firm Identity",
+  "Field ID": "FIRM-011",
+  "Field / Question": "Target go-live date",
+  "Required?": "No",
+  "Input Value": "",
+  "Allowed Values / Example": "YYYY-MM-DD",
+  "Automation Variable": "tenant.go_live_date",
+  "Provisioning / Policy Effect": "Used for implementation plan and expiry reminders."
+ },
+ {
+  "Section": "Legal & Jurisdiction",
+  "Field ID": "LEGAL-001",
+  "Field / Question": "Practice jurisdiction scope",
+  "Required?": "Yes",
+  "Input Value": "",
+  "Allowed Values / Example": "United States / India / Both / Other",
+  "Automation Variable": "compliance.jurisdiction_scope",
+  "Provisioning / Policy Effect": "Selects U.S./India legal control packs."
+ },
+ {
+  "Section": "Legal & Jurisdiction",
+  "Field ID": "LEGAL-002",
+  "Field / Question": "U.S. states where lawyers will use CouncilGPT",
+  "Required?": "Conditional",
+  "Input Value": "",
+  "Allowed Values / Example": "NJ, NY, CA, TX...",
+  "Automation Variable": "compliance.us_states",
+  "Provisioning / Policy Effect": "Creates state ethics/privacy review checklist."
+ },
+ {
+  "Section": "Legal & Jurisdiction",
+  "Field ID": "LEGAL-003",
+  "Field / Question": "India states/UTs where lawyers will use CouncilGPT",
+  "Required?": "Conditional",
+  "Input Value": "",
+  "Allowed Values / Example": "Delhi, Karnataka, Maharashtra...",
+  "Automation Variable": "compliance.india_states",
+  "Provisioning / Policy Effect": "Records India operational scope."
+ },
+ {
+  "Section": "Legal & Jurisdiction",
+  "Field ID": "LEGAL-004",
+  "Field / Question": "Will the service process attorney-client privileged / work-product material?",
+  "Required?": "Yes",
+  "Input Value": "Yes",
+  "Allowed Values / Example": "Yes / No",
+  "Automation Variable": "data.privileged",
+  "Provisioning / Policy Effect": "If Yes, forces privileged security tier and ZDR fail-closed policy."
+ },
+ {
+  "Section": "Legal & Jurisdiction",
+  "Field ID": "LEGAL-005",
+  "Field / Question": "Will the service process personal data?",
+  "Required?": "Yes",
+  "Input Value": "Yes",
+  "Allowed Values / Example": "Yes / No",
+  "Automation Variable": "data.personal_data",
+  "Provisioning / Policy Effect": "Enables privacy/lifecycle controls."
+ },
+ {
+  "Section": "Legal & Jurisdiction",
+  "Field ID": "LEGAL-006",
+  "Field / Question": "Special/regulatory data expected (health, financial, biometric, minors, etc.)?",
+  "Required?": "Yes",
+  "Input Value": "Unknown",
+  "Allowed Values / Example": "Yes / No / Unknown",
+  "Automation Variable": "data.special_categories",
+  "Provisioning / Policy Effect": "Triggers specialized legal/security assessment."
+ },
+ {
+  "Section": "Legal & Jurisdiction",
+  "Field ID": "LEGAL-007",
+  "Field / Question": "HIPAA/PHI applicable?",
+  "Required?": "Yes",
+  "Input Value": "Unknown",
+  "Allowed Values / Example": "Yes / No / Unknown",
+  "Automation Variable": "compliance.hipaa",
+  "Provisioning / Policy Effect": "If Yes, require BAA/eligible services and PHI-specific architecture review."
+ },
+ {
+  "Section": "Legal & Jurisdiction",
+  "Field ID": "LEGAL-008",
+  "Field / Question": "GLBA/financial privacy requirements applicable?",
+  "Required?": "Yes",
+  "Input Value": "Unknown",
+  "Allowed Values / Example": "Yes / No / Unknown",
+  "Automation Variable": "compliance.glba",
+  "Provisioning / Policy Effect": "If Yes, add safeguards/vendor requirements."
+ },
+ {
+  "Section": "Legal & Jurisdiction",
+  "Field ID": "LEGAL-009",
+  "Field / Question": "Client contractual data-residency restrictions?",
+  "Required?": "Yes",
+  "Input Value": "Unknown",
+  "Allowed Values / Example": "Yes / No / Unknown",
+  "Automation Variable": "residency.contractual_restrictions",
+  "Provisioning / Policy Effect": "If Yes/Unknown, blocks Global routing until resolved."
+ },
+ {
+  "Section": "Legal & Jurisdiction",
+  "Field ID": "LEGAL-010",
+  "Field / Question": "Required processing geography",
+  "Required?": "Yes",
+  "Input Value": "",
+  "Allowed Values / Example": "US / APAC / EU / India single-Region / Other single-Region / None",
+  "Automation Variable": "residency.geography",
+  "Provisioning / Policy Effect": "Selects allowed inference routing/storage geography. APAC is not India-only; choose India single-Region when the requirement is India-only processing."
+ },
+ {
+  "Section": "Legal & Jurisdiction",
+  "Field ID": "LEGAL-011",
+  "Field / Question": "Strict single-AWS-Region processing required?",
+  "Required?": "Yes",
+  "Input Value": "Yes",
+  "Allowed Values / Example": "Yes / No",
+  "Automation Variable": "residency.single_region_required",
+  "Provisioning / Policy Effect": "If Yes, prohibits geographic/global cross-Region inference."
+ },
+ {
+  "Section": "Legal & Jurisdiction",
+  "Field ID": "LEGAL-012",
+  "Field / Question": "Client AI notice/consent policy",
+  "Required?": "Yes",
+  "Input Value": "",
+  "Allowed Values / Example": "Approved / Required-per-matter / Not required / Pending counsel",
+  "Automation Variable": "legal.ai_notice_policy",
+  "Provisioning / Policy Effect": "Go-live gate and UI workflow behavior."
+ },
+ {
+  "Section": "Legal & Jurisdiction",
+  "Field ID": "LEGAL-013",
+  "Field / Question": "Client opt-out required?",
+  "Required?": "Yes",
+  "Input Value": "Yes",
+  "Allowed Values / Example": "Yes / No",
+  "Automation Variable": "legal.client_opt_out",
+  "Provisioning / Policy Effect": "If Yes, matter/client-level AI-disable control is provisioned."
+ },
+ {
+  "Section": "Legal & Jurisdiction",
+  "Field ID": "LEGAL-014",
+  "Field / Question": "Counsel/compliance signoff status",
+  "Required?": "Yes",
+  "Input Value": "Pending",
+  "Allowed Values / Example": "Approved / Pending / Rejected",
+  "Automation Variable": "legal.counsel_signoff",
+  "Provisioning / Policy Effect": "Production provisioning is blocked unless Approved."
+ },
+ {
+  "Section": "Legal & Jurisdiction",
+  "Field ID": "LEGAL-015",
+  "Field / Question": "DPA/vendor security review completed?",
+  "Required?": "Yes",
+  "Input Value": "Pending",
+  "Allowed Values / Example": "Approved / Pending / Rejected",
+  "Automation Variable": "legal.vendor_review",
+  "Provisioning / Policy Effect": "Production provisioning is blocked unless Approved."
+ },
+ {
+  "Section": "Legal & Jurisdiction",
+  "Field ID": "LEGAL-016",
+  "Field / Question": "Third-party model terms/EULA approved?",
+  "Required?": "Yes",
+  "Input Value": "Pending",
+  "Allowed Values / Example": "Approved / Pending / Rejected",
+  "Automation Variable": "legal.model_terms_status",
+  "Provisioning / Policy Effect": "Only approved model IDs are enabled."
+ },
+ {
+  "Section": "AWS & Isolation",
+  "Field ID": "AWS-001",
+  "Field / Question": "Isolation model",
+  "Required?": "Yes",
+  "Input Value": "Dedicated AWS account",
+  "Allowed Values / Example": "Dedicated AWS account / Shared account with hard tenant isolation",
+  "Automation Variable": "aws.isolation_mode",
+  "Provisioning / Policy Effect": "Account factory chooses dedicated vs shared tenancy path."
+ },
+ {
+  "Section": "AWS & Isolation",
+  "Field ID": "AWS-002",
+  "Field / Question": "AWS Organization OU",
+  "Required?": "No",
+  "Input Value": "",
+  "Allowed Values / Example": "law-firms/prod",
+  "Automation Variable": "aws.organizational_unit",
+  "Provisioning / Policy Effect": "Places account in correct SCP/guardrail hierarchy."
+ },
+ {
+  "Section": "AWS & Isolation",
+  "Field ID": "AWS-003",
+  "Field / Question": "Primary AWS Region",
+  "Required?": "Yes",
+  "Input Value": "",
+  "Allowed Values / Example": "us-east-1 / us-west-2 / ap-south-1",
+  "Automation Variable": "aws.primary_region",
+  "Provisioning / Policy Effect": "Primary deployment/storage/Bedrock Region."
+ },
+ {
+  "Section": "AWS & Isolation",
+  "Field ID": "AWS-004",
+  "Field / Question": "Disaster recovery Region",
+  "Required?": "No",
+  "Input Value": "",
+  "Allowed Values / Example": "us-east-2 / ap-south-2 / None",
+  "Automation Variable": "aws.dr_region",
+  "Provisioning / Policy Effect": "DR resources only if allowed by residency policy."
+ },
+ {
+  "Section": "AWS & Isolation",
+  "Field ID": "AWS-005",
+  "Field / Question": "Production and non-production separated?",
+  "Required?": "Yes",
+  "Input Value": "Yes",
+  "Allowed Values / Example": "Yes / No",
+  "Automation Variable": "aws.separate_environments",
+  "Provisioning / Policy Effect": "Controls account/VPC/state separation."
+ },
+ {
+  "Section": "AWS & Isolation",
+  "Field ID": "AWS-006",
+  "Field / Question": "VPC CIDR",
+  "Required?": "Yes",
+  "Input Value": "",
+  "Allowed Values / Example": "10.40.0.0/16",
+  "Automation Variable": "network.vpc_cidr",
+  "Provisioning / Policy Effect": "Creates tenant VPC."
+ },
+ {
+  "Section": "AWS & Isolation",
+  "Field ID": "AWS-007",
+  "Field / Question": "Private subnets only for application compute?",
+  "Required?": "Yes",
+  "Input Value": "Yes",
+  "Allowed Values / Example": "Yes / No",
+  "Automation Variable": "network.private_compute",
+  "Provisioning / Policy Effect": "If Yes, no public IPs on app workloads."
+ },
+ {
+  "Section": "AWS & Isolation",
+  "Field ID": "AWS-008",
+  "Field / Question": "Allow unrestricted public egress from application workloads?",
+  "Required?": "Yes",
+  "Input Value": "No",
+  "Allowed Values / Example": "Yes / No",
+  "Automation Variable": "network.unrestricted_egress",
+  "Provisioning / Policy Effect": "Recommended No; controls NAT/proxy/egress policy."
+ },
+ {
+  "Section": "AWS & Isolation",
+  "Field ID": "AWS-009",
+  "Field / Question": "Use Bedrock PrivateLink endpoints?",
+  "Required?": "Yes",
+  "Input Value": "Yes",
+  "Allowed Values / Example": "Yes / No",
+  "Automation Variable": "network.bedrock_privatelink",
+  "Provisioning / Policy Effect": "If Yes, create required Bedrock interface endpoints."
+ },
+ {
+  "Section": "AWS & Isolation",
+  "Field ID": "AWS-010",
+  "Field / Question": "Enable Private DNS on Bedrock endpoints?",
+  "Required?": "Yes",
+  "Input Value": "Yes",
+  "Allowed Values / Example": "Yes / No",
+  "Automation Variable": "network.bedrock_private_dns",
+  "Provisioning / Policy Effect": "Routes standard Bedrock hostnames through PrivateLink."
+ },
+ {
+  "Section": "Identity & Access",
+  "Field ID": "IAM-001",
+  "Field / Question": "Identity provider",
+  "Required?": "Yes",
+  "Input Value": "",
+  "Allowed Values / Example": "Microsoft Entra ID / Okta / Google Workspace / AWS IAM Identity Center / Other",
+  "Automation Variable": "identity.provider",
+  "Provisioning / Policy Effect": "Configures SAML/OIDC/SSO integration."
+ },
+ {
+  "Section": "Identity & Access",
+  "Field ID": "IAM-002",
+  "Field / Question": "IdP tenant/domain/metadata reference",
+  "Required?": "Yes",
+  "Input Value": "",
+  "Allowed Values / Example": "tenant-id or metadata reference (no secrets)",
+  "Automation Variable": "identity.provider_ref",
+  "Provisioning / Policy Effect": "Used by IdP provisioning workflow."
+ },
+ {
+  "Section": "Identity & Access",
+  "Field ID": "IAM-003",
+  "Field / Question": "Require MFA",
+  "Required?": "Yes",
+  "Input Value": "Yes",
+  "Allowed Values / Example": "Yes / No",
+  "Automation Variable": "identity.mfa_required",
+  "Provisioning / Policy Effect": "Must be Yes for production."
+ },
+ {
+  "Section": "Identity & Access",
+  "Field ID": "IAM-004",
+  "Field / Question": "Allowed user email domains",
+  "Required?": "Yes",
+  "Input Value": "",
+  "Allowed Values / Example": "examplelaw.com; subsidiary.com",
+  "Automation Variable": "identity.allowed_domains",
+  "Provisioning / Policy Effect": "Enrollment/SSO allowlist."
+ },
+ {
+  "Section": "Identity & Access",
+  "Field ID": "IAM-005",
+  "Field / Question": "SCIM automated provisioning",
+  "Required?": "No",
+  "Input Value": "Yes",
+  "Allowed Values / Example": "Yes / No",
+  "Automation Variable": "identity.scim_enabled",
+  "Provisioning / Policy Effect": "Enables user/group lifecycle automation."
+ },
+ {
+  "Section": "Identity & Access",
+  "Field ID": "IAM-006",
+  "Field / Question": "Required application roles",
+  "Required?": "Yes",
+  "Input Value": "",
+  "Allowed Values / Example": "Firm Admin; Lawyer; Paralegal; Read Only",
+  "Automation Variable": "identity.roles",
+  "Provisioning / Policy Effect": "Creates RBAC role set and mappings."
+ },
+ {
+  "Section": "Identity & Access",
+  "Field ID": "IAM-007",
+  "Field / Question": "IP allowlist / VPN restriction required?",
+  "Required?": "Yes",
+  "Input Value": "No",
+  "Allowed Values / Example": "Yes / No",
+  "Automation Variable": "identity.network_restriction",
+  "Provisioning / Policy Effect": "Adds edge/VPN/IP policy if required."
+ },
+ {
+  "Section": "Bedrock & Models",
+  "Field ID": "AI-001",
+  "Field / Question": "Bedrock data retention mode",
+  "Required?": "Yes",
+  "Input Value": "none",
+  "Allowed Values / Example": "none",
+  "Automation Variable": "bedrock.data_retention_mode",
+  "Provisioning / Policy Effect": "Provisioner sets account/project ZDR and verifies effective mode."
+ },
+ {
+  "Section": "Bedrock & Models",
+  "Field ID": "AI-002",
+  "Field / Question": "Bedrock project-level retention explicitly set?",
+  "Required?": "Yes",
+  "Input Value": "Yes",
+  "Allowed Values / Example": "Yes / No / Not using projects",
+  "Automation Variable": "bedrock.project_retention_explicit",
+  "Provisioning / Policy Effect": "Avoids accidental inherit where projects are used."
+ },
+ {
+  "Section": "Bedrock & Models",
+  "Field ID": "AI-003",
+  "Field / Question": "Primary model provider",
+  "Required?": "Yes",
+  "Input Value": "Anthropic",
+  "Allowed Values / Example": "Anthropic / Amazon / OpenAI / Other supported Bedrock provider",
+  "Automation Variable": "bedrock.primary_provider",
+  "Provisioning / Policy Effect": "Used with legal-approved model catalog."
+ },
+ {
+  "Section": "Bedrock & Models",
+  "Field ID": "AI-004",
+  "Field / Question": "Primary Bedrock model ID",
+  "Required?": "Yes",
+  "Input Value": "",
+  "Allowed Values / Example": "Exact Bedrock model ID",
+  "Automation Variable": "bedrock.primary_model_id",
+  "Provisioning / Policy Effect": "Must pass allowed_modes includes none and region checks."
+ },
+ {
+  "Section": "Bedrock & Models",
+  "Field ID": "AI-005",
+  "Field / Question": "Fallback Bedrock model ID",
+  "Required?": "No",
+  "Input Value": "",
+  "Allowed Values / Example": "Exact model ID or None",
+  "Automation Variable": "bedrock.fallback_model_id",
+  "Provisioning / Policy Effect": "Must independently satisfy ZDR/residency; otherwise no fallback."
+ },
+ {
+  "Section": "Bedrock & Models",
+  "Field ID": "AI-006",
+  "Field / Question": "Inference routing",
+  "Required?": "Yes",
+  "Input Value": "In-Region",
+  "Allowed Values / Example": "In-Region / Geographic / Global",
+  "Automation Variable": "bedrock.inference_routing",
+  "Provisioning / Policy Effect": "Global is rejected when residency constraints apply."
+ },
+ {
+  "Section": "Bedrock & Models",
+  "Field ID": "AI-007",
+  "Field / Question": "Allowed inference destination Regions",
+  "Required?": "Yes",
+  "Input Value": "",
+  "Allowed Values / Example": "e.g., us-east-1 only; or approved US region set",
+  "Automation Variable": "bedrock.allowed_regions",
+  "Provisioning / Policy Effect": "Policy validates model/profile destination regions."
+ },
+ {
+  "Section": "Bedrock & Models",
+  "Field ID": "AI-008",
+  "Field / Question": "Model invocation content logging",
+  "Required?": "Yes",
+  "Input Value": "Disabled",
+  "Allowed Values / Example": "Disabled",
+  "Automation Variable": "bedrock.invocation_logging",
+  "Provisioning / Policy Effect": "Provisioner verifies no content-logging configuration exists."
+ },
+ {
+  "Section": "Bedrock & Models",
+  "Field ID": "AI-009",
+  "Field / Question": "Allow background/store=true model requests for privileged tier?",
+  "Required?": "Yes",
+  "Input Value": "No",
+  "Allowed Values / Example": "No",
+  "Automation Variable": "bedrock.allow_persistent_responses",
+  "Provisioning / Policy Effect": "Must remain No under strict ZDR policy."
+ },
+ {
+  "Section": "Bedrock & Models",
+  "Field ID": "AI-010",
+  "Field / Question": "Use Bedrock Guardrails?",
+  "Required?": "No",
+  "Input Value": "Yes",
+  "Allowed Values / Example": "Yes / No",
+  "Automation Variable": "bedrock.guardrails_enabled",
+  "Provisioning / Policy Effect": "Creates approved guardrail configuration; not a substitute for confidentiality controls."
+ },
+ {
+  "Section": "Bedrock & Models",
+  "Field ID": "AI-011",
+  "Field / Question": "Enable model/provider automatic fallback outside allowlist?",
+  "Required?": "Yes",
+  "Input Value": "No",
+  "Allowed Values / Example": "No",
+  "Automation Variable": "bedrock.unapproved_fallback",
+  "Provisioning / Policy Effect": "Must remain No."
+ },
+ {
+  "Section": "Bedrock & Models",
+  "Field ID": "AI-012",
+  "Field / Question": "Enable external web search for matter content?",
+  "Required?": "Yes",
+  "Input Value": "No",
+  "Allowed Values / Example": "Yes / No / Per-matter approval",
+  "Automation Variable": "ai.web_search_policy",
+  "Provisioning / Policy Effect": "Default No; if enabled, separate vendor/data-flow review is required."
+ },
+ {
+  "Section": "Data Storage & Lifecycle",
+  "Field ID": "DATA-001",
+  "Field / Question": "KMS key model",
+  "Required?": "Yes",
+  "Input Value": "Dedicated per firm/environment",
+  "Allowed Values / Example": "Dedicated per firm/environment / Shared platform key",
+  "Automation Variable": "crypto.kms_model",
+  "Provisioning / Policy Effect": "Creates/selects KMS aliases and key policies."
+ },
+ {
+  "Section": "Data Storage & Lifecycle",
+  "Field ID": "DATA-002",
+  "Field / Question": "KMS automatic rotation",
+  "Required?": "Yes",
+  "Input Value": "Yes",
+  "Allowed Values / Example": "Yes / No",
+  "Automation Variable": "crypto.kms_rotation",
+  "Provisioning / Policy Effect": "Enables rotation where supported/policy requires."
+ },
+ {
+  "Section": "Data Storage & Lifecycle",
+  "Field ID": "DATA-003",
+  "Field / Question": "Object storage retention (days)",
+  "Required?": "Yes",
+  "Input Value": "",
+  "Allowed Values / Example": "e.g., 365; 2555; matter-controlled",
+  "Automation Variable": "lifecycle.object_retention_days",
+  "Provisioning / Policy Effect": "Creates S3 lifecycle/retention defaults, subject to legal hold."
+ },
+ {
+  "Section": "Data Storage & Lifecycle",
+  "Field ID": "DATA-004",
+  "Field / Question": "Conversation/chat history retention (days)",
+  "Required?": "Yes",
+  "Input Value": "",
+  "Allowed Values / Example": "e.g., 30 / 90 / 365 / matter-controlled",
+  "Automation Variable": "lifecycle.chat_retention_days",
+  "Provisioning / Policy Effect": "Controls application conversation retention."
+ },
+ {
+  "Section": "Data Storage & Lifecycle",
+  "Field ID": "DATA-005",
+  "Field / Question": "Deletion grace period (days)",
+  "Required?": "Yes",
+  "Input Value": "30",
+  "Allowed Values / Example": "e.g., 0 / 7 / 30",
+  "Automation Variable": "lifecycle.deletion_grace_days",
+  "Provisioning / Policy Effect": "Controls recoverable-delete window before purge."
+ },
+ {
+  "Section": "Data Storage & Lifecycle",
+  "Field ID": "DATA-006",
+  "Field / Question": "Legal hold workflow required",
+  "Required?": "Yes",
+  "Input Value": "Yes",
+  "Allowed Values / Example": "Yes / No",
+  "Automation Variable": "lifecycle.legal_hold",
+  "Provisioning / Policy Effect": "If Yes, deletion jobs consult legal-hold service."
+ },
+ {
+  "Section": "Data Storage & Lifecycle",
+  "Field ID": "DATA-007",
+  "Field / Question": "Database choice",
+  "Required?": "Yes",
+  "Input Value": "Platform default",
+  "Allowed Values / Example": "Platform default / Aurora PostgreSQL / DynamoDB / Other approved",
+  "Automation Variable": "data.database",
+  "Provisioning / Policy Effect": "Selects tenant data module."
+ },
+ {
+  "Section": "Data Storage & Lifecycle",
+  "Field ID": "DATA-008",
+  "Field / Question": "Vector store choice",
+  "Required?": "Yes",
+  "Input Value": "Platform default",
+  "Allowed Values / Example": "Platform default / OpenSearch Serverless / Aurora pgvector / S3 Vectors / None",
+  "Automation Variable": "data.vector_store",
+  "Provisioning / Policy Effect": "Selects RAG/vector module; encryption and isolation applied."
+ },
+ {
+  "Section": "Data Storage & Lifecycle",
+  "Field ID": "DATA-009",
+  "Field / Question": "Backup frequency",
+  "Required?": "Yes",
+  "Input Value": "Daily",
+  "Allowed Values / Example": "Daily / Hourly / Other",
+  "Automation Variable": "backup.frequency",
+  "Provisioning / Policy Effect": "Creates backup policy."
+ },
+ {
+  "Section": "Data Storage & Lifecycle",
+  "Field ID": "DATA-010",
+  "Field / Question": "Backup retention (days)",
+  "Required?": "Yes",
+  "Input Value": "",
+  "Allowed Values / Example": "e.g., 35 / 90 / 365",
+  "Automation Variable": "backup.retention_days",
+  "Provisioning / Policy Effect": "Creates backup lifecycle policy within residency rules."
+ },
+ {
+  "Section": "Logging & Security Ops",
+  "Field ID": "SECOPS-001",
+  "Field / Question": "CloudTrail enabled / central audit logging",
+  "Required?": "Yes",
+  "Input Value": "Yes",
+  "Allowed Values / Example": "Yes / No",
+  "Automation Variable": "security.cloudtrail",
+  "Provisioning / Policy Effect": "Creates/attaches audit trail and protected destination."
+ },
+ {
+  "Section": "Logging & Security Ops",
+  "Field ID": "SECOPS-002",
+  "Field / Question": "Application logs may contain prompt/response/document bodies?",
+  "Required?": "Yes",
+  "Input Value": "No",
+  "Allowed Values / Example": "No",
+  "Automation Variable": "security.allow_content_logs",
+  "Provisioning / Policy Effect": "Must remain No for privileged tier."
+ },
+ {
+  "Section": "Logging & Security Ops",
+  "Field ID": "SECOPS-003",
+  "Field / Question": "APM/session replay may capture privileged screen/text content?",
+  "Required?": "Yes",
+  "Input Value": "No",
+  "Allowed Values / Example": "No",
+  "Automation Variable": "security.allow_apm_content",
+  "Provisioning / Policy Effect": "Must remain No unless separately approved/redacted."
+ },
+ {
+  "Section": "Logging & Security Ops",
+  "Field ID": "SECOPS-004",
+  "Field / Question": "SIEM destination",
+  "Required?": "No",
+  "Input Value": "",
+  "Allowed Values / Example": "Security Hub / Splunk / Sentinel / Other",
+  "Automation Variable": "security.siem",
+  "Provisioning / Policy Effect": "Routes metadata/findings, not privileged prompt bodies."
+ },
+ {
+  "Section": "Logging & Security Ops",
+  "Field ID": "SECOPS-005",
+  "Field / Question": "Security alert recipients",
+  "Required?": "Yes",
+  "Input Value": "",
+  "Allowed Values / Example": "security@examplelaw.com; platform-sec@example.com",
+  "Automation Variable": "security.alert_recipients",
+  "Provisioning / Policy Effect": "Creates alert subscriptions."
+ },
+ {
+  "Section": "Logging & Security Ops",
+  "Field ID": "SECOPS-006",
+  "Field / Question": "WAF / rate limiting required",
+  "Required?": "Yes",
+  "Input Value": "Yes",
+  "Allowed Values / Example": "Yes / No",
+  "Automation Variable": "security.waf_enabled",
+  "Provisioning / Policy Effect": "Creates edge protections."
+ },
+ {
+  "Section": "Logging & Security Ops",
+  "Field ID": "SECOPS-007",
+  "Field / Question": "Access review cadence",
+  "Required?": "Yes",
+  "Input Value": "Quarterly",
+  "Allowed Values / Example": "Monthly / Quarterly / Semiannual",
+  "Automation Variable": "security.access_review_cadence",
+  "Provisioning / Policy Effect": "Creates compliance reminders/evidence workflow."
+ },
+ {
+  "Section": "Logging & Security Ops",
+  "Field ID": "SECOPS-008",
+  "Field / Question": "Vulnerability scan cadence",
+  "Required?": "Yes",
+  "Input Value": "Continuous + weekly report",
+  "Allowed Values / Example": "Continuous / Daily / Weekly / Other",
+  "Automation Variable": "security.vuln_scan_cadence",
+  "Provisioning / Policy Effect": "Sets CI/runtime scanning policy."
+ },
+ {
+  "Section": "Logging & Security Ops",
+  "Field ID": "SECOPS-009",
+  "Field / Question": "Incident notification target (hours)",
+  "Required?": "Yes",
+  "Input Value": "1",
+  "Allowed Values / Example": "e.g., 1 / 4 / 24",
+  "Automation Variable": "security.incident_notify_hours",
+  "Provisioning / Policy Effect": "Sets internal/client escalation SLA; legal deadlines still govern."
+ },
+ {
+  "Section": "Integrations",
+  "Field ID": "INT-001",
+  "Field / Question": "Document management systems to connect",
+  "Required?": "No",
+  "Input Value": "",
+  "Allowed Values / Example": "iManage / NetDocuments / SharePoint / Google Drive / Box / None",
+  "Automation Variable": "integrations.dms",
+  "Provisioning / Policy Effect": "Creates only approved connector modules/scopes."
+ },
+ {
+  "Section": "Integrations",
+  "Field ID": "INT-002",
+  "Field / Question": "Email system to connect",
+  "Required?": "No",
+  "Input Value": "",
+  "Allowed Values / Example": "Microsoft 365 / Gmail / None",
+  "Automation Variable": "integrations.email",
+  "Provisioning / Policy Effect": "Creates approved email connector and scopes."
+ },
+ {
+  "Section": "Integrations",
+  "Field ID": "INT-003",
+  "Field / Question": "Practice/case management systems",
+  "Required?": "No",
+  "Input Value": "",
+  "Allowed Values / Example": "Clio / MyCase / PracticePanther / Other / None",
+  "Automation Variable": "integrations.practice_management",
+  "Provisioning / Policy Effect": "Creates approved connector modules."
+ },
+ {
+  "Section": "Integrations",
+  "Field ID": "INT-004",
+  "Field / Question": "E-signature systems",
+  "Required?": "No",
+  "Input Value": "",
+  "Allowed Values / Example": "DocuSign / Adobe Sign / Other / None",
+  "Automation Variable": "integrations.esign",
+  "Provisioning / Policy Effect": "Creates connector only after vendor review."
+ },
+ {
+  "Section": "Integrations",
+  "Field ID": "INT-005",
+  "Field / Question": "External connectors may receive privileged content?",
+  "Required?": "Yes",
+  "Input Value": "No",
+  "Allowed Values / Example": "Yes / No / Per-connector approval",
+  "Automation Variable": "integrations.allow_privileged_egress",
+  "Provisioning / Policy Effect": "If Yes, requires per-connector legal/security review and explicit policy."
+ },
+ {
+  "Section": "Final Approval",
+  "Field ID": "GO-001",
+  "Field / Question": "Provisioning dry-run completed successfully",
+  "Required?": "Yes",
+  "Input Value": "Pending",
+  "Allowed Values / Example": "Approved / Pending / Failed",
+  "Automation Variable": "approval.provisioning_dry_run",
+  "Provisioning / Policy Effect": "Production apply blocked unless Approved."
+ },
+ {
+  "Section": "Final Approval",
+  "Field ID": "GO-002",
+  "Field / Question": "Security test suite passed",
+  "Required?": "Yes",
+  "Input Value": "Pending",
+  "Allowed Values / Example": "Approved / Pending / Failed",
+  "Automation Variable": "approval.security_tests",
+  "Provisioning / Policy Effect": "Blocks production until ZDR/isolation/logging/residency tests pass."
+ },
+ {
+  "Section": "Final Approval",
+  "Field ID": "GO-003",
+  "Field / Question": "Firm administrator acceptance completed",
+  "Required?": "Yes",
+  "Input Value": "Pending",
+  "Allowed Values / Example": "Approved / Pending / Rejected",
+  "Automation Variable": "approval.firm_admin",
+  "Provisioning / Policy Effect": "Confirms SSO/users/roles and operational acceptance."
+ },
+ {
+  "Section": "Final Approval",
+  "Field ID": "GO-004",
+  "Field / Question": "Final production go-live approval",
+  "Required?": "Yes",
+  "Input Value": "Pending",
+  "Allowed Values / Example": "Approved / Pending / Rejected",
+  "Automation Variable": "approval.go_live",
+  "Provisioning / Policy Effect": "Last release gate."
+ },
+ {
+  "Section": "Automation contract: export column E keyed by column G. Provisioning should validate jurisdiction/residency rules first, then create account/network/identity/KMS/storage, configure Bedrock ZDR + model allowlist, deploy application controls, run safety tests, and only then permit production go-live.",
+  "Field ID": "",
+  "Field / Question": "",
+  "Required?": "",
+  "Input Value": "",
+  "Allowed Values / Example": "",
+  "Automation Variable": "",
+  "Provisioning / Policy Effect": ""
+ }
+]

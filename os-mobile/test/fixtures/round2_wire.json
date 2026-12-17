@@ -1,0 +1,214 @@
+{
+  "hearing_outcomes": [
+    "adjourned",
+    "part_heard",
+    "reserved",
+    "interim_granted",
+    "interim_refused",
+    "notice_issued",
+    "counter_filed",
+    "final_hearing",
+    "disposed",
+    "not_reached",
+    "other"
+  ],
+  "disposals": [
+    "allowed",
+    "partly_allowed",
+    "dismissed",
+    "dismissed_for_default",
+    "withdrawn",
+    "settled",
+    "lok_adalat",
+    "disposed_with_directions",
+    "acquittal",
+    "conviction",
+    "discharge",
+    "quashed",
+    "abated",
+    "transferred"
+  ],
+  "disposal_labels": {
+    "allowed": "Allowed",
+    "partly_allowed": "Partly allowed",
+    "dismissed": "Dismissed",
+    "dismissed_for_default": "Dismissed for default",
+    "withdrawn": "Withdrawn",
+    "settled": "Settled or compromised",
+    "lok_adalat": "Lok Adalat award",
+    "disposed_with_directions": "Disposed of with directions",
+    "acquittal": "Acquittal",
+    "conviction": "Conviction",
+    "discharge": "Discharge",
+    "quashed": "Quashed",
+    "abated": "Abated",
+    "transferred": "Transferred"
+  },
+  "results": [
+    "won",
+    "lost",
+    "partly_won",
+    "neither"
+  ],
+  "our_sides": [
+    "petitioner",
+    "respondent",
+    "appellant",
+    "plaintiff",
+    "defendant",
+    "accused",
+    "complainant"
+  ],
+  "client_decisions": [
+    "appeal",
+    "no_appeal",
+    "undecided"
+  ],
+  "followup_kinds": [
+    "caveat",
+    "compliance",
+    "contempt",
+    "execution",
+    "originals",
+    "bail_appeal",
+    "sureties"
+  ],
+  "followup_statuses": [
+    "open",
+    "done",
+    "dropped"
+  ],
+  "followup_actions": [
+    "open",
+    "done",
+    "drop"
+  ],
+  "journey_kinds": [
+    "opened",
+    "intake",
+    "conversation",
+    "client_call",
+    "filing",
+    "hearing_listed",
+    "hearing_outcome",
+    "next_date",
+    "adjourned_suggested",
+    "order",
+    "judgment",
+    "deadline_set",
+    "closed",
+    "reopened",
+    "note",
+    "portal",
+    "other"
+  ],
+  "journey_manual_kinds": [
+    "opened",
+    "intake",
+    "conversation",
+    "client_call",
+    "filing",
+    "hearing_listed",
+    "hearing_outcome",
+    "next_date",
+    "order",
+    "judgment",
+    "deadline_set",
+    "closed",
+    "reopened",
+    "note",
+    "portal",
+    "other"
+  ],
+  "journey_sources": [
+    "lawyer",
+    "causelist",
+    "court_site",
+    "lisa",
+    "system"
+  ],
+  "journey_statuses": [
+    "confirmed",
+    "suggested",
+    "dismissed"
+  ],
+  "journey_actions": [
+    "confirm",
+    "dismiss",
+    "edit"
+  ],
+  "note_kinds": [
+    "note",
+    "hearing",
+    "idea"
+  ],
+  "note_actions": [
+    "update",
+    "pin",
+    "unpin",
+    "delete"
+  ],
+  "causelist_answers": [
+    "me",
+    "not_me",
+    "my_case",
+    "add_to"
+  ],
+  "causelist_confirm_states": [
+    "me",
+    "not_me",
+    "my_case",
+    "added"
+  ],
+  "advocate_id_kinds": [
+    "enrolment",
+    "tshc_code",
+    "aphc_code",
+    "other"
+  ],
+  "practice_court_codes": [
+    "TSHC",
+    "APHC",
+    "district"
+  ],
+  "ack_kinds": [
+    "portal_submit",
+    "portal_upload",
+    "portal_pay",
+    "portal_sign",
+    "portal_agree",
+    "document_out",
+    "no_appeal"
+  ],
+  "ack_statuses": [
+    "pending",
+    "given",
+    "used",
+    "void"
+  ],
+  "portal_ids": [
+    "efiling3",
+    "tshc_csis",
+    "tshc_causelist",
+    "aphc_status",
+    "aphc_causelist",
+    "hcservices",
+    "ecourts_services",
+    "ecourts_pay",
+    "aphc_epay"
+  ],
+  "portal_actions": [
+    "status",
+    "file"
+  ],
+  "deadline_origins": [
+    "hearing_update",
+    "closing"
+  ],
+  "push_kinds": [
+    "hearing_update",
+    "causelist_confirm",
+    "ack_needed",
+    "closing_followup"
+  ]
+}

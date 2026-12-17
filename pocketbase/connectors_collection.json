@@ -1,0 +1,85 @@
+[
+  {
+    "name": "connectors",
+    "type": "base",
+    "listRule": "user = @request.auth.id",
+    "viewRule": "user = @request.auth.id",
+    "createRule": null,
+    "updateRule": null,
+    "deleteRule": null,
+    "fields": [
+      {
+        "name": "user",
+        "type": "relation",
+        "required": true,
+        "collectionId": "REPLACE_WITH_USERS_COLLECTION_ID",
+        "cascadeDelete": true,
+        "maxSelect": 1
+      },
+      {
+        "name": "provider",
+        "type": "select",
+        "required": true,
+        "maxSelect": 1,
+        "values": [
+          "gmail",
+          "google_calendar",
+          "google_meet",
+          "google_drive",
+          "google_sheets",
+          "outlook_mail",
+          "outlook_calendar",
+          "microsoft_files",
+          "teams_messages",
+          "docusign"
+        ]
+      },
+      {
+        "name": "account_email",
+        "type": "text",
+        "required": false
+      },
+      {
+        "name": "access_token",
+        "type": "text",
+        "required": true,
+        "hidden": true
+      },
+      {
+        "name": "refresh_token",
+        "type": "text",
+        "required": false,
+        "hidden": true
+      },
+      {
+        "name": "token_expires_at",
+        "type": "date",
+        "required": true
+      },
+      {
+        "name": "scope",
+        "type": "text",
+        "required": false
+      },
+      {
+        "name": "connected_at",
+        "type": "date",
+        "required": true
+      },
+      {
+        "name": "needs_reconnect",
+        "type": "bool",
+        "required": false
+      },
+      {
+        "name": "last_error",
+        "type": "text",
+        "max": 500,
+        "required": false
+      }
+    ],
+    "indexes": [
+      "CREATE UNIQUE INDEX idx_connectors_user_provider ON connectors (user, provider)"
+    ]
+  }
+]

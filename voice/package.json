@@ -1,0 +1,25 @@
+{
+  "name": "councilgpt-voice",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Lisa voice gateway: relays the Lisa pet to Gemini Live on Vertex AI (voice layer only).",
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "start": "tsx src/index.ts",
+    "smoke": "tsx scripts/smoke.ts",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "google-auth-library": "^11.2.0",
+    "ws": "^8.22.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.4",
+    "@types/ws": "^8.18.2",
+    "tsx": "^4.23.15",
+    "typescript": "^5.9.3",
+    "vitest": "^3.2.7"
+  }
+}

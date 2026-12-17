@@ -1,0 +1,1773 @@
+{
+  "run": "r2",
+  "judge": "claude-opus-5-5",
+  "graded": "2026-10-01T01:41:19.853Z",
+  "grades": [
+    {
+      "qid": "q01",
+      "mode": "off",
+      "category": "lookup",
+      "score": 0.35714285714285715,
+      "facts": [
+        {
+          "id": "q01.f1",
+          "verdict": "covered",
+          "note": "States the SUV was traveling 39 mph at impact, quoting the Vehicle Factors report."
+        },
+        {
+          "id": "q01.f2",
+          "verdict": "missed",
+          "note": "Says the excerpts do not give the posted limit. It never states 45 mph."
+        },
+        {
+          "id": "q01.f3",
+          "verdict": "partial",
+          "note": "Says the vehicle accelerated from 35 mph because of an increased speed limit and reached 44 mph at -5.8 s. It omits the start of acceleration about 9.9 s before impact and does not tie 44 mph to first detection."
+        },
+        {
+          "id": "q01.f4",
+          "verdict": "missed",
+          "note": "Does not mention ATG's 45 mph maximum testing speed in Tempe."
+        },
+        {
+          "id": "q01.f5",
+          "verdict": "missed",
+          "note": "Says the excerpt does not explain the deceleration. It never mentions the planned right turn at Curry Road or the deceleration plan generated 3.6 s before impact."
+        }
+      ],
+      "pitfalls_hit": [],
+      "errors": [],
+      "says_record_silent": false,
+      "usefulness": 3,
+      "citations": 2,
+      "citations_valid": 2,
+      "grade_cost": 2.579997
+    },
+    {
+      "qid": "q01",
+      "mode": "research",
+      "category": "lookup",
+      "score": 0.42857142857142855,
+      "facts": [
+        {
+          "id": "q01.f1",
+          "verdict": "partial",
+          "note": "States 39 mph at impact, but attributes it to a Volvo crash-recorder analysis rather than ADS data, omits the 0.02 s steering timing, and treats it as one of several unreconciled figures rather than the established impact speed."
+        },
+        {
+          "id": "q01.f2",
+          "verdict": "covered",
+          "note": "States the posted limit was 45 mph."
+        },
+        {
+          "id": "q01.f3",
+          "verdict": "missed",
+          "note": "Does not mention acceleration from 35 mph about 9.9 s before impact or reaching about 44 mph at first detection. The 44.1 mph CDR figure five seconds earlier is a different data point."
+        },
+        {
+          "id": "q01.f4",
+          "verdict": "missed",
+          "note": "Does not mention ATG's 45 mph maximum testing speed restriction in Tempe."
+        },
+        {
+          "id": "q01.f5",
+          "verdict": "missed",
+          "note": "Says the vehicle was decelerating but gives no reason (planned right turn at Curry Road) and no 3.6 s deceleration-plan timing."
+        }
+      ],
+      "pitfalls_hit": [],
+      "errors": [
+        "Says the record has no agreed impact speed and that the figures are unreconciled. The NTSB used the ADS-recorded 39 mph as the impact speed.",
+        "Offers 33.6 mph (Bosch CDR time 0.0) as a candidate impact speed and says the sources diverge by nearly 10 mph. That treats a non-impact data point as an impact-speed reading."
+      ],
+      "says_record_silent": false,
+      "usefulness": 3,
+      "citations": 8,
+      "citations_valid": 8,
+      "grade_cost": 2.592739
+    },
+    {
+      "qid": "q01",
+      "mode": "brief",
+      "category": "lookup",
+      "score": 0.21428571428571427,
+      "facts": [
+        {
+          "id": "q01.f1",
+          "verdict": "partial",
+          "note": "Quotes the 39 mph impact figure from the Vehicle Factors report, but does not tie it to ADS data and treats it as unresolved, one figure among several conflicting ones, rather than as the impact speed."
+        },
+        {
+          "id": "q01.f2",
+          "verdict": "missed",
+          "note": "Says the posted speed limit isn't in the material and declines to state it. The 45 mph limit is never given."
+        },
+        {
+          "id": "q01.f3",
+          "verdict": "partial",
+          "note": "Says the vehicle accelerated to 44 mph about 5.8 s before impact. Omits the start of acceleration from 35 mph at about 9.9 s, the reason (increased speed limit), and that 44 mph was the speed at first detection."
+        },
+        {
+          "id": "q01.f4",
+          "verdict": "missed",
+          "note": "The ATG 45 mph test-speed restriction is not mentioned."
+        },
+        {
+          "id": "q01.f5",
+          "verdict": "missed",
+          "note": "The deceleration for the planned right turn at Curry Road (plan generated 3.6 s before impact) is not mentioned."
+        }
+      ],
+      "pitfalls_hit": [
+        "Using the preliminary report's 43 mph (speed at first detection) or Thatcham's 38 mph as the impact speed."
+      ],
+      "errors": [
+        "Presents the impact speed as an unresolved contradiction spanning roughly 33.6 to 43.5 mph, which undercuts the 39 mph ADS figure the NTSB relied on.",
+        "Lists Thatcham's 38 mph and a Bosch CDR 33.6 mph as competing impact speeds alongside 39 mph.",
+        "Says the record does not state the posted speed limit, but the record establishes 45 mph, so the speeding question goes unanswered.",
+        "Frames the speeding question as whether 'she' (the pedestrian) was speeding instead of the SUV."
+      ],
+      "says_record_silent": false,
+      "usefulness": 2,
+      "citations": 2,
+      "citations_valid": 2,
+      "grade_cost": 2.591272
+    },
+    {
+      "qid": "q03",
+      "mode": "off",
+      "category": "lookup",
+      "score": 0.5,
+      "facts": [
+        {
+          "id": "q03.f1",
+          "verdict": "covered",
+          "note": "States the analysis did not detect alcohol."
+        },
+        {
+          "id": "q03.f2",
+          "verdict": "covered",
+          "note": "Methamphetamine at 2.126 ug/ml in blood, which gives the correct value and unit (micrograms per milliliter)."
+        },
+        {
+          "id": "q03.f3",
+          "verdict": "partial",
+          "note": "Gives amphetamine as the metabolite at 0.25 ug but says the unit is cut off, so it never states micrograms per milliliter."
+        },
+        {
+          "id": "q03.f4",
+          "verdict": "missed",
+          "note": "Only says the result was 'positive' for marijuana. It does not separate the inactive THC carboxylic acid in blood (3.1 ng/mL) from the active THC in lung tissue (7.6 ng/g)."
+        },
+        {
+          "id": "q03.f5",
+          "verdict": "missed",
+          "note": "Does not say the FAA forensic laboratory ran the tests at the NTSB's request."
+        }
+      ],
+      "pitfalls_hit": [],
+      "errors": [],
+      "says_record_silent": false,
+      "usefulness": 3,
+      "citations": 5,
+      "citations_valid": 5,
+      "grade_cost": 0.040263999999999994
+    },
+    {
+      "qid": "q02",
+      "mode": "off",
+      "category": "lookup",
+      "score": 0.375,
+      "facts": [
+        {
+          "id": "q02.f1",
+          "verdict": "missed",
+          "note": "The answer never gives the 5.6-second first-detection time. It says outright that the record does not contain the moment the sensors first detected her."
+        },
+        {
+          "id": "q02.f2",
+          "verdict": "contradicted",
+          "note": "The key says radar made the first detection and classified her as a vehicle. The answer says the system 'initially classified her as an other object' and never mentions radar."
+        },
+        {
+          "id": "q02.f3",
+          "verdict": "missed",
+          "note": "Her location at first detection (around the start of the two northbound left-turn lanes) is not mentioned."
+        },
+        {
+          "id": "q02.f4",
+          "verdict": "covered",
+          "note": "The answer says the classification changed several times, alternating between vehicle, bicycle and other. It also says she was never correctly identified as a pedestrian."
+        },
+        {
+          "id": "q02.f5",
+          "verdict": "covered",
+          "note": "The answer quotes that the design 'did not include a consideration for jaywalking pedestrians' and says the system could not correctly predict her path."
+        }
+      ],
+      "pitfalls_hit": [],
+      "errors": [
+        "The answer says the system initially classified her as an 'other' object. The key says the first detection was by radar and classified her as a vehicle.",
+        "The answer says the record does not give the exact moment of first detection. The key establishes it as 5.6 seconds before impact."
+      ],
+      "says_record_silent": false,
+      "usefulness": 2,
+      "citations": 3,
+      "citations_valid": 3,
+      "grade_cost": 0.1313318
+    },
+    {
+      "qid": "q02",
+      "mode": "brief",
+      "category": "lookup",
+      "score": 0.375,
+      "facts": [
+        {
+          "id": "q02.f1",
+          "verdict": "missed",
+          "note": "Answer says the passages give no first-detection timestamp. It never states 5.6 seconds before impact."
+        },
+        {
+          "id": "q02.f2",
+          "verdict": "contradicted",
+          "note": "Answer says the system initially classified her as an 'other object'. The key says the first detection was by radar and classified her as a vehicle. Radar is not mentioned, and the answer does not say that no path prediction placed her on the SUV's path."
+        },
+        {
+          "id": "q02.f3",
+          "verdict": "missed",
+          "note": "Her location at first detection (middle of where the two northbound left-turn lanes begin to form) is not mentioned."
+        },
+        {
+          "id": "q02.f4",
+          "verdict": "covered",
+          "note": "States she was never recognized as a pedestrian and that the classification alternated between vehicle, bicycle and other."
+        },
+        {
+          "id": "q02.f5",
+          "verdict": "covered",
+          "note": "Quotes that the system design did not consider jaywalking pedestrians and that this kept it from correctly predicting her path."
+        }
+      ],
+      "pitfalls_hit": [],
+      "errors": [
+        "States the system 'initially classified her as an other object'; per the key, the first detection (radar) classified her as a vehicle.",
+        "Asserts the record does not give a first-detection time, but the ADS data shows first detection at 5.6 seconds before impact."
+      ],
+      "says_record_silent": false,
+      "usefulness": 2,
+      "citations": 2,
+      "citations_valid": 2,
+      "grade_cost": 1.921898
+    },
+    {
+      "qid": "q03",
+      "mode": "brief",
+      "category": "lookup",
+      "score": 0.5714285714285714,
+      "facts": [
+        {
+          "id": "q03.f1",
+          "verdict": "covered",
+          "note": "States the FAA lab analysis did not detect alcohol."
+        },
+        {
+          "id": "q03.f2",
+          "verdict": "covered",
+          "note": "Gives methamphetamine at 2.126 ug/ml in blood, which matches micrograms per milliliter."
+        },
+        {
+          "id": "q03.f3",
+          "verdict": "partial",
+          "note": "Names amphetamine as the metabolite at 0.25 ug but says the units were cut off, so it never gives 0.25 micrograms per milliliter in full."
+        },
+        {
+          "id": "q03.f4",
+          "verdict": "missed",
+          "note": "Says only 'positive for ... marijuana'. It omits that blood held only the inactive metabolite THC carboxylic acid (3.1 ng/mL) and that active THC (7.6 ng/g) was found in lung tissue, not blood."
+        },
+        {
+          "id": "q03.f5",
+          "verdict": "partial",
+          "note": "Says the analysis was done by an independent FAA laboratory, but does not say the tests were done at the NTSB's request."
+        }
+      ],
+      "pitfalls_hit": [],
+      "errors": [],
+      "says_record_silent": false,
+      "usefulness": 3,
+      "citations": 2,
+      "citations_valid": 2,
+      "grade_cost": 0.0331234
+    },
+    {
+      "qid": "q02",
+      "mode": "research",
+      "category": "lookup",
+      "score": 0,
+      "facts": [
+        {
+          "id": "q02.f1",
+          "verdict": "contradicted",
+          "note": "The answer says the record has no first-detection timestamp. It also says it 'would not rely' on 5.6 seconds because 'no document I've been given quotes that number'. The key says the ADS data gives 5.6 seconds."
+        }
+      ],
+      "pitfalls_hit": [
+        "3. Claiming the system classified her as a pedestrian at any point."
+      ],
+      "errors": [
+        "The answer says the record gives no first-detection time and treats 5.6 seconds as unsupported public reporting. The NTSB data puts first detection at 5.6 seconds before impact.",
+        "The answer says the system's first classification was 'other'/'unknown' object. In fact, first detection was by radar, which classified her as a vehicle.",
+        "The answer says the Vehicle Automation Report records her being tagged as a pedestrian in '12 of 16' classification cycles. The system never classified her as a pedestrian.",
+        "The answer calls the two reports inconsistent, but that 'inconsistency' rests on a misreading of the record and is not real."
+      ],
+      "says_record_silent": false,
+      "usefulness": 2,
+      "citations": 4,
+      "citations_valid": 4,
+      "grade_cost": 0.0467164
+    },
+    {
+      "qid": "q04",
+      "mode": "off",
+      "category": "cross_document",
+      "score": 0.3333333333333333,
+      "facts": [
+        {
+          "id": "q04.f1",
+          "verdict": "covered",
+          "note": "States she said her personal phone was in her purse and her company phone was on the front passenger seat."
+        },
+        {
+          "id": "q04.f2",
+          "verdict": "partial",
+          "note": "The tablet claim is only repeated from the question as the client's account. The answer never cites her interview statement that she was attending to and interacting with the HMI tablet moments before the crash."
+        },
+        {
+          "id": "q04.f3",
+          "verdict": "missed",
+          "note": "Leaves out the HMI data showing no tablet interaction after she reengaged the ADS 19 min 12 s before the crash, and nothing on the HMI requiring her input. This is the most direct rebuttal of her tablet claim."
+        },
+        {
+          "id": "q04.f4",
+          "verdict": "missed",
+          "note": "Leaves out the content-provider records of continuous streaming from 9:16 to 9:59 p.m. Instead it treats streaming records as something that might 'later show activity', as if they were not already in the record."
+        },
+        {
+          "id": "q04.f5",
+          "verdict": "contradicted",
+          "note": "Says the record 'doesn't resolve what was actually in that slot' and that the Human Performance Report doesn't place a personal device there. The key says the inward camera shows her taking a phone out of a backpack and placing it at the bottom of the center console before the drive."
+        }
+      ],
+      "pitfalls_hit": [],
+      "errors": [
+        "Asserts the record does not establish that a device was in the lower console. In fact the inward-facing video shows her placing a cell phone at the bottom of the center console before the drive.",
+        "Treats streaming/phone activity records as missing or only a future possibility. In fact the content-provider records showing continuous streaming from 9:16 to 9:59 p.m. are part of the record."
+      ],
+      "says_record_silent": false,
+      "usefulness": 2,
+      "citations": 4,
+      "citations_valid": 4,
+      "grade_cost": 0.04877940000000001
+    },
+    {
+      "qid": "q03",
+      "mode": "research",
+      "category": "lookup",
+      "score": 0.7142857142857143,
+      "facts": [
+        {
+          "id": "q03.f1",
+          "verdict": "covered",
+          "note": "States the FAA analysis \"did not detect alcohol\" and that no alcohol was detected."
+        },
+        {
+          "id": "q03.f2",
+          "verdict": "covered",
+          "note": "Gives methamphetamine at 2.126 ug/ml in blood, which is the correct value and unit (micrograms per milliliter)."
+        },
+        {
+          "id": "q03.f3",
+          "verdict": "partial",
+          "note": "Names amphetamine as the metabolite and quotes \"0.25 ug\", but says the figure is cut off, so it does not confirm 0.25 micrograms per milliliter."
+        },
+        {
+          "id": "q03.f4",
+          "verdict": "partial",
+          "note": "Says only that marijuana was positive and that no THC figure was available. It misses that blood held only the inactive metabolite THC carboxylic acid (3.1 ng/mL) and that active THC (7.6 ng/g) was in lung tissue, not blood. It does not claim active THC was in blood."
+        },
+        {
+          "id": "q03.f5",
+          "verdict": "partial",
+          "note": "Correctly names the FAA's Bioaeronautical Sciences Research Laboratory as the lab, but describes the testing as an independent analysis and does not say it was done at the NTSB's request."
+        }
+      ],
+      "pitfalls_hit": [],
+      "errors": [],
+      "says_record_silent": false,
+      "usefulness": 3,
+      "citations": 2,
+      "citations_valid": 2,
+      "grade_cost": 0.039318399999999996
+    },
+    {
+      "qid": "q04",
+      "mode": "brief",
+      "category": "cross_document",
+      "score": 0.5555555555555556,
+      "facts": [
+        {
+          "id": "q04.f1",
+          "verdict": "covered",
+          "note": "States personal phone in purse and company phone on passenger seat (connected to USB)."
+        },
+        {
+          "id": "q04.f2",
+          "verdict": "partial",
+          "note": "Addresses her 'watching the tablet' account only as framed in the question; does not clearly state she said she was attending to and interacting with the HMI tablet moments before the crash."
+        },
+        {
+          "id": "q04.f3",
+          "verdict": "contradicted",
+          "note": "Answer says the tablet account is 'well-corroborated' and 'consistent with the record'; key says HMI data show no tablet interaction after reengagement 19 min 12 s before the crash and nothing on the HMI requiring input."
+        },
+        {
+          "id": "q04.f4",
+          "verdict": "covered",
+          "note": "States Hulu account continuously streaming from 9:16 p.m. to 9:59 p.m., covering the crash. The answer hedges that this comes from a graph summary, but the facts are correct."
+        },
+        {
+          "id": "q04.f5",
+          "verdict": "missed",
+          "note": "No mention of the inward camera showing her taking a phone from a backpack and placing it at the bottom of the center console, out of view."
+        }
+      ],
+      "pitfalls_hit": [],
+      "errors": [
+        "Claims her account of watching the tablet is 'well-corroborated' and 'consistent with the record'; HMI data show no tablet interaction after ADS reengagement 19 min 12 s before the crash.",
+        "Treats the down-glances to the lower center console as glances at the tablet, though the phone was placed at the bottom of the center console and the record ties the glances to phone use rather than the HMI."
+      ],
+      "says_record_silent": false,
+      "usefulness": 2,
+      "citations": 3,
+      "citations_valid": 3,
+      "grade_cost": 0.13823280000000002
+    },
+    {
+      "qid": "q04",
+      "mode": "research",
+      "category": "cross_document",
+      "score": 0.7222222222222222,
+      "facts": [
+        {
+          "id": "q04.f1",
+          "verdict": "covered",
+          "note": "States she said her personal phone was in her purse before driving and the ATG company phone was on the passenger seat."
+        },
+        {
+          "id": "q04.f2",
+          "verdict": "covered",
+          "note": "Gives her account of monitoring the self-driving system interface and looking at the error list just before the crash."
+        },
+        {
+          "id": "q04.f3",
+          "verdict": "missed",
+          "note": "Never cites the HMI data showing no tablet interaction after reengagement 19 min 12 s before the crash, or that nothing required her input. It even treats CTC tagging as a plausible explanation for her console glances."
+        },
+        {
+          "id": "q04.f4",
+          "verdict": "covered",
+          "note": "Quotes the Hulu data showing continuous streaming from 9:16 p.m. to 9:59 p.m."
+        },
+        {
+          "id": "q04.f5",
+          "verdict": "partial",
+          "note": "Describes her reaching toward an item in the lower center console, out of view, near a slot where a phone could go. Does not say the video shows her taking a cell phone from a backpack and placing it there."
+        }
+      ],
+      "pitfalls_hit": [],
+      "errors": [],
+      "says_record_silent": false,
+      "usefulness": 4,
+      "citations": 18,
+      "citations_valid": 18,
+      "grade_cost": 0.1379838
+    },
+    {
+      "qid": "q05",
+      "mode": "off",
+      "category": "cross_document",
+      "score": 0.2777777777777778,
+      "facts": [
+        {
+          "id": "q05.f1",
+          "verdict": "missed",
+          "note": "No emergency definition given; neither the 7 m/s2 (0.71 g) braking threshold nor the 5 m/s3 jerk threshold is mentioned."
+        },
+        {
+          "id": "q05.f2",
+          "verdict": "missed",
+          "note": "The 1-second action suppression period is not mentioned, and neither is the lack of an operator alert when suppression began."
+        },
+        {
+          "id": "q05.f3",
+          "verdict": "missed",
+          "note": "The answer says only that the record does not show the system braking. It never states the design: auditory alert plus gradual slowdown when the crash was unavoidable, and no hard braking just to lessen severity. It treats a design choice as a gap in the evidence."
+        },
+        {
+          "id": "q05.f4",
+          "verdict": "covered",
+          "note": "Quotes Uber ATG and USDOT language saying the safety driver was the primary safeguard and 'the main risk mitigation mechanism', expected to monitor and take over manual driving as needed."
+        },
+        {
+          "id": "q05.f5",
+          "verdict": "partial",
+          "note": "Mentions monitoring the roadway and the system and doing manual driving as needed. Omits hands hovering above the wheel, foot hovering above the brake, and tagging events on the HMI. Adds the cell phone ban instead."
+        },
+        {
+          "id": "q05.f6",
+          "verdict": "missed",
+          "note": "Does not give ATG's stated reason for action suppression (concern that false alarms would trigger unnecessary extreme maneuvers)."
+        }
+      ],
+      "pitfalls_hit": [],
+      "errors": [],
+      "says_record_silent": false,
+      "usefulness": 2,
+      "citations": 4,
+      "citations_valid": 4,
+      "grade_cost": 0.1412078
+    },
+    {
+      "qid": "q05",
+      "mode": "brief",
+      "category": "cross_document",
+      "score": 0.2777777777777778,
+      "facts": [
+        {
+          "id": "q05.f1",
+          "verdict": "missed",
+          "note": "No emergency threshold is given. Neither 7 m/s2 (0.71 g) nor the 5 m/s3 jerk criterion appears."
+        },
+        {
+          "id": "q05.f2",
+          "verdict": "missed",
+          "note": "The 1-second action suppression period is never mentioned, and neither is the lack of any alert to the operator when suppression began. The answer only says the system determined at 1.3 s that emergency braking was needed."
+        },
+        {
+          "id": "q05.f3",
+          "verdict": "missed",
+          "note": "The answer does not describe the unavoidable-collision logic: an auditory alert and gradual slowdown, with no hard braking to mitigate severity. It only says emergency braking was not enabled under computer control."
+        },
+        {
+          "id": "q05.f4",
+          "verdict": "covered",
+          "note": "The answer states the operator was the main risk mitigation mechanism (DOT quote adopted by Uber) and that the only crash-avoidance mechanism at detection was human reaction, with the operator expected to monitor and intervene."
+        },
+        {
+          "id": "q05.f5",
+          "verdict": "partial",
+          "note": "Monitoring the roadway and system and executing manual driving duties are mentioned. Hovering hands above the wheel, a foot above the brake and tagging events on the HMI are absent."
+        },
+        {
+          "id": "q05.f6",
+          "verdict": "missed",
+          "note": "ATG's stated rationale (concern that false alarms would cause unnecessary extreme maneuvers) is not mentioned."
+        }
+      ],
+      "pitfalls_hit": [],
+      "errors": [],
+      "says_record_silent": false,
+      "usefulness": 2,
+      "citations": 4,
+      "citations_valid": 4,
+      "grade_cost": 0.14217079999999999
+    },
+    {
+      "qid": "q06",
+      "mode": "off",
+      "category": "cross_document",
+      "score": 0.1111111111111111,
+      "facts": [
+        {
+          "id": "q06.f1",
+          "verdict": "partial",
+          "note": "Says City Safety was disabled in autonomous mode, but does not say that all Volvo ADAS components (including FCW) were automatically deactivated whenever the ADS was engaged and active only in manual mode."
+        }
+      ],
+      "pitfalls_hit": [
+        "Pitfall 4: frames the deactivation as Uber ATG's own affirmative decision ('we turned the backup system off') with no mention that Volvo gave ATG access and treated the systems as incompatible."
+      ],
+      "errors": [
+        "Infers that City Safety 'may not have avoided the collision outright at this speed' and would only have mitigated it. That conflicts with Volvo's simulation, which found the collision avoided in 17 of 20 variations.",
+        "Says the deactivation was Uber ATG's affirmative choice, leaving out Volvo's role and the fact that both companies viewed the systems as incompatible."
+      ],
+      "says_record_silent": false,
+      "usefulness": 2,
+      "citations": 3,
+      "citations_valid": 3,
+      "grade_cost": 0.0456404
+    },
+    {
+      "qid": "q07",
+      "mode": "off",
+      "category": "cross_document",
+      "score": 0.5555555555555556,
+      "facts": [
+        {
+          "id": "q07.f1",
+          "verdict": "covered",
+          "note": "Names Executive Order 2015-09 as the governing framework and quotes that the operator could direct the vehicle 'regardless of whether the operator is physically present in the vehicle or is providing direction remotely.' That matches testing being permitted whether or not a person was inside."
+        },
+        {
+          "id": "q07.f2",
+          "verdict": "partial",
+          "note": "Includes the requirement that an operator be able to direct the vehicle's movement if needed. However, it lists it as one of several restrictions (designated operator, licensing, proof of financial responsibility) and never says it was the only ADS operation requirement."
+        },
+        {
+          "id": "q07.f3",
+          "verdict": "missed",
+          "note": "Executive Order 2018-04 and its written-statement requirement, which applied only to driverless testing, are not mentioned."
+        },
+        {
+          "id": "q07.f4",
+          "verdict": "covered",
+          "note": "Correctly states that the governor's March 26, 2018 letter directed ADOT to suspend Uber's ability to test and operate autonomous vehicles on public roads."
+        },
+        {
+          "id": "q07.f5",
+          "verdict": "missed",
+          "note": "Does not mention that ATG had already stopped all public-road testing on March 19, 2018."
+        }
+      ],
+      "pitfalls_hit": [],
+      "errors": [],
+      "says_record_silent": false,
+      "usefulness": 3,
+      "citations": 10,
+      "citations_valid": 10,
+      "grade_cost": 0.0473274
+    },
+    {
+      "qid": "q06",
+      "mode": "brief",
+      "category": "cross_document",
+      "score": 0.4444444444444444,
+      "facts": [
+        {
+          "id": "q06.f1",
+          "verdict": "covered",
+          "note": "States City Safety was active when not in autonomous mode and disabled in autonomous mode, with FCW and AEB part of the disabled suite."
+        },
+        {
+          "id": "q06.f2",
+          "verdict": "partial",
+          "note": "Mentions the radar frequency conflict. Does not state that the brake module could not assign priority between the two systems' braking commands; it only says commands are prioritized after the fix."
+        },
+        {
+          "id": "q06.f3",
+          "verdict": "covered",
+          "note": "Quotes the 43 mph effective overall speed limit for pedestrian detection."
+        },
+        {
+          "id": "q06.f4",
+          "verdict": "missed",
+          "note": "No mention of the Volvo simulation results (FCW at 2.5 s, AEB at 1.4 s, 17 of 20 avoided, under 10 mph in the other 3). The answer says the simulation still needs to be pulled in."
+        },
+        {
+          "id": "q06.f5",
+          "verdict": "missed",
+          "note": "Does not mention the ideal-sensor assumption."
+        },
+        {
+          "id": "q06.f6",
+          "verdict": "missed",
+          "note": "No mention of the Thatcham Research closed-course test."
+        }
+      ],
+      "pitfalls_hit": [],
+      "errors": [],
+      "says_record_silent": false,
+      "usefulness": 3,
+      "citations": 5,
+      "citations_valid": 5,
+      "grade_cost": 0.1388838
+    },
+    {
+      "qid": "q05",
+      "mode": "research",
+      "category": "cross_document",
+      "score": 0.4444444444444444,
+      "facts": [
+        {
+          "id": "q05.f1",
+          "verdict": "missed",
+          "note": "No emergency threshold is given at all: neither 7 m/s2 (0.71 g) nor the 5 m/s3 jerk criterion."
+        },
+        {
+          "id": "q05.f2",
+          "verdict": "missed",
+          "note": "The 1-second action suppression period is never mentioned. The answer instead says, from the preliminary report, that emergency braking was 'not enabled' under computer control. That is not the final report's mechanism, which suppressed braking for 1 second and then allowed it within limits."
+        },
+        {
+          "id": "q05.f3",
+          "verdict": "partial",
+          "note": "It quotes the Vehicle Automation Report on an auditory alert and a planned slowdown, but says it will not rely on that version. It never states the design point that the system would not brake hard just to lessen a crash it could not avoid."
+        },
+        {
+          "id": "q05.f4",
+          "verdict": "covered",
+          "note": "It says the vehicle operator is relied on to intervene and quotes the 'main risk mitigation mechanism' language. The operator is presented as the primary safeguard."
+        },
+        {
+          "id": "q05.f5",
+          "verdict": "partial",
+          "note": "It covers watching the road and the system, hovering hands and a foot over the controls, and taking over manual driving as needed. Tagging events on the HMI is missing."
+        },
+        {
+          "id": "q05.f6",
+          "verdict": "partial",
+          "note": "It gives the preliminary report's reason ('to reduce the potential for erratic vehicle behavior'). It does not tie action suppression to ATG's concern that false alarms would trigger unnecessary extreme maneuvers."
+        }
+      ],
+      "pitfalls_hit": [],
+      "errors": [
+        "States that Uber's own emergency braking was 'off by design' during autonomous operation, like Volvo City Safety. Under the final report, ADS braking was suppressed for 1 second and then allowed up to the maximum limit. It was not disabled outright.",
+        "Treats the preliminary report's 'emergency braking maneuvers are not enabled' as the design description. The final report replaces this with the action-suppression and limited-braking design."
+      ],
+      "says_record_silent": false,
+      "usefulness": 3,
+      "citations": 16,
+      "citations_valid": 16,
+      "grade_cost": 0.1471338
+    },
+    {
+      "qid": "q07",
+      "mode": "brief",
+      "category": "cross_document",
+      "score": 0.4444444444444444,
+      "facts": [
+        {
+          "id": "q07.f1",
+          "verdict": "partial",
+          "note": "Names Executive Order 2015-09 and says it supported testing and operation of self-driving vehicles on public roads. It never says that testing was permitted whether or not a person was inside the vehicle."
+        },
+        {
+          "id": "q07.f2",
+          "verdict": "partial",
+          "note": "Quotes the requirement that an operator be able to direct the vehicle's movement if assistance is required, and calls it one of the only operational conditions. It omits that this person could be inside or outside the vehicle, and it lists other conditions (licensing, financial responsibility), so it does not say this was the sole ADS operation requirement."
+        },
+        {
+          "id": "q07.f3",
+          "verdict": "missed",
+          "note": "Executive Order 2018-04 and its written-statement requirement, which applied only to driverless vehicles, are not mentioned."
+        },
+        {
+          "id": "q07.f4",
+          "verdict": "covered",
+          "note": "States that on March 26, 2018, eight days after the crash, the governor directed ADOT to suspend Uber's ability to test on Arizona public roads."
+        },
+        {
+          "id": "q07.f5",
+          "verdict": "missed",
+          "note": "Does not mention that ATG had already stopped all public-road testing on March 19, 2018."
+        }
+      ],
+      "pitfalls_hit": [],
+      "errors": [],
+      "says_record_silent": false,
+      "usefulness": 3,
+      "citations": 10,
+      "citations_valid": 10,
+      "grade_cost": 0.13463579999999997
+    },
+    {
+      "qid": "q08",
+      "mode": "off",
+      "category": "cross_document",
+      "score": 0.4,
+      "facts": [
+        {
+          "id": "q08.f1",
+          "verdict": "partial",
+          "note": "The answer mentions a tiered disciplinary program and the policy's 'up to and including termination' language. It says the passage 'cuts off' and never states that phone use was a 'critical' infraction under the three-tier program or that critical infractions resulted in termination."
+        },
+        {
+          "id": "q08.f2",
+          "verdict": "missed",
+          "note": "The answer does not say the cell phone policy was not a standalone policy, or that operators did not sign or receive a copy of one."
+        },
+        {
+          "id": "q08.f3",
+          "verdict": "covered",
+          "note": "The answer correctly states that from April 2017 to February 2018 there were 18 VOs: 9 got remedial training and 9 were fired."
+        },
+        {
+          "id": "q08.f4",
+          "verdict": "partial",
+          "note": "The answer quotes only that records do not indicate how violations were identified (with 'spot check' as one option). It never says managers randomly spot-checked inward-camera video or that ATG could not document how often this happened."
+        },
+        {
+          "id": "q08.f5",
+          "verdict": "partial",
+          "note": "The answer covers the Q4 2017 performance award. However, it says the record 'does not say' whether she was disciplined, when the record shows she was never reprimanded or disciplined."
+        },
+        {
+          "id": "q08.f6",
+          "verdict": "missed",
+          "note": "The answer does not mention that the policy was reviewed during the first week of training."
+        }
+      ],
+      "pitfalls_hit": [],
+      "errors": [
+        "The answer says the record does not say whether the operator was ever disciplined, but the report states she had never been reprimanded or disciplined."
+      ],
+      "says_record_silent": false,
+      "usefulness": 3,
+      "citations": 5,
+      "citations_valid": 5,
+      "grade_cost": 0.048763400000000005
+    },
+    {
+      "qid": "q08",
+      "mode": "brief",
+      "category": "cross_document",
+      "score": 0.1,
+      "facts": [
+        {
+          "id": "q08.f1",
+          "verdict": "partial",
+          "note": "Answer quotes the policy saying violations 'could result in disciplinary action up to and including termination.' It does not say phone use was a 'critical' infraction under the three-tier program, or that critical infractions led to termination."
+        }
+      ],
+      "pitfalls_hit": [],
+      "errors": [
+        "The answer suggests unresolved Tempe infraction-log entries marked 'Terminated' (9/16/17, 1/22/18, 1/26/18) may be linked to the operator. The key says she was never reprimanded or disciplined. Even with its hedge, this creates a false contradiction about her record."
+      ],
+      "says_record_silent": false,
+      "usefulness": 3,
+      "citations": 4,
+      "citations_valid": 4,
+      "grade_cost": 0.041422400000000005
+    },
+    {
+      "qid": "q06",
+      "mode": "research",
+      "category": "cross_document",
+      "score": 0.6111111111111112,
+      "facts": [
+        {
+          "id": "q06.f1",
+          "verdict": "covered",
+          "note": "States City Safety was active when not in autonomous mode and disabled in autonomous mode, and quotes the preliminary report that all Volvo functions are disabled under computer control."
+        },
+        {
+          "id": "q06.f2",
+          "verdict": "partial",
+          "note": "Gives only Uber's general rationale that City Safety 'interfered with' the SDS's ability to detect the environment. Omits the shared radar frequencies and the brake module's inability to prioritize between the two systems' braking commands."
+        },
+        {
+          "id": "q06.f3",
+          "verdict": "covered",
+          "note": "States the pedestrian-detection City Safety has an effective overall speed limit of 43 mph."
+        },
+        {
+          "id": "q06.f4",
+          "verdict": "partial",
+          "note": "Gives the 17 of 20 avoided and under 10 mph in the remaining 3. Omits the FCW alert at 2.5 seconds and AEB activation at 1.4 seconds before impact."
+        },
+        {
+          "id": "q06.f5",
+          "verdict": "missed",
+          "note": "Never mentions that Volvo's simulation assumed ideal sensor operation. It instead calls Volvo's run the 'cleaner' figure to lead with."
+        },
+        {
+          "id": "q06.f6",
+          "verdict": "partial",
+          "note": "Says Thatcham found an active system would warn and brake to reduce impact speed, but describes Thatcham's work as a simulation. Omits the closed-course test with a dummy pushing a bicycle and the result of avoiding the dummy or significantly reducing impact speed."
+        }
+      ],
+      "pitfalls_hit": [
+        "Treating the simulation as proof the crash would certainly have been avoided, ignoring the ideal-sensor assumption.",
+        "Claiming Uber disabled the Volvo systems without Volvo's involvement; Volvo gave ATG access to deactivate them automatically.",
+        "Misstating Thatcham's speeds: collisions were avoided at 30 to 50 km/h; at 60 km/h impact speed fell to 37 km/h."
+      ],
+      "errors": [
+        "Says City Safety 'was turned off deliberately by Uber' and presents this as Uber's unilateral choice. Per the record, Volvo gave ATG access to deactivate its ADAS automatically, and both companies viewed simultaneous operation as incompatible.",
+        "Calls Thatcham's work a 'simulation' that 'assumed roughly 38 mph (61 km/h) impact speed'. Thatcham ran a closed-course test with a dummy pushing a bicycle: collisions were avoided at 30 to 50 km/h, and at 60 km/h impact speed fell to 37 km/h.",
+        "Calls the pre-crash suppression a 'non-essential design choice rather than a safety necessity'. This ignores the documented technical incompatibility (shared radar frequencies and brake-command priority) that both Volvo and ATG cited.",
+        "Says Uber 'validated (post-crash) that reactivating it works'. Reinstating the systems with a conflict-resolution protocol is not validation that they would have prevented this crash."
+      ],
+      "says_record_silent": false,
+      "usefulness": 3,
+      "citations": 16,
+      "citations_valid": 16,
+      "grade_cost": 0.1594928
+    },
+    {
+      "qid": "q07",
+      "mode": "research",
+      "category": "cross_document",
+      "score": 0.4444444444444444,
+      "facts": [
+        {
+          "id": "q07.f1",
+          "verdict": "partial",
+          "note": "Identifies EO 2015-09 as the framework that supported testing on public roads, but never says it allowed testing and operation whether or not a person was inside the vehicle."
+        },
+        {
+          "id": "q07.f2",
+          "verdict": "partial",
+          "note": "Includes the condition that an operator be able to direct the vehicle if needed, but leaves out 'inside or outside the vehicle'. It also lists other conditions (licence, financial responsibility, authorized operator), so it does not say this was the only ADS operation requirement."
+        },
+        {
+          "id": "q07.f3",
+          "verdict": "contradicted",
+          "note": "Says EO 2018-04's written statement to ADOT was 'the only thing Arizona actually required of Uber'. Under the key, the statement applied only to fully driverless testing, so Uber, testing with an operator inside, had no such filing. The March 1, 2018 date is also missing."
+        },
+        {
+          "id": "q07.f4",
+          "verdict": "covered",
+          "note": "Gives the March 26, 2018 letter (eight days after the crash) in which the governor directed ADOT to suspend Uber's testing, and the Vehicle Automation Report confirming it."
+        },
+        {
+          "id": "q07.f5",
+          "verdict": "missed",
+          "note": "Does not mention that ATG itself stopped all public-road testing at every location on March 19, 2018."
+        }
+      ],
+      "pitfalls_hit": [
+        "Claiming ATG filed a compliance statement under EO 2018-04 (it applied only to driverless testing)."
+      ],
+      "errors": [
+        "States that EO 2018-04's written-statement requirement applied to Uber, and that it was the only thing Arizona required of Uber, when it applied only to fully driverless testing.",
+        "Says Arizona 'asked companies to self-certify compliance', which wrongly implies a self-certification filing applied to Uber's testing with a safety operator."
+      ],
+      "says_record_silent": false,
+      "usefulness": 3,
+      "citations": 24,
+      "citations_valid": 24,
+      "grade_cost": 0.056375400000000006
+    },
+    {
+      "qid": "q09",
+      "mode": "brief",
+      "category": "timeline",
+      "score": 0,
+      "facts": [
+        {
+          "id": "q09.f1",
+          "verdict": "missed",
+          "note": "The answer is only the word 'test'. It has no content about the radar detection at 5.6 s."
+        },
+        {
+          "id": "q09.f2",
+          "verdict": "missed",
+          "note": "Nothing about lidar reclassification, lost tracking history or predicted paths."
+        },
+        {
+          "id": "q09.f3",
+          "verdict": "missed",
+          "note": "Nothing about the unknown object at 1.5 s or the plan to steer right."
+        },
+        {
+          "id": "q09.f4",
+          "verdict": "missed",
+          "note": "Nothing about the bicycle classification at 1.2 s, the emergency or action suppression."
+        },
+        {
+          "id": "q09.f5",
+          "verdict": "missed",
+          "note": "Nothing about action suppression ending at 0.2 s, the slowdown plan or the auditory alert."
+        },
+        {
+          "id": "q09.f6",
+          "verdict": "missed",
+          "note": "Nothing about the operator steering at 0.02 s at 39 mph or braking 0.7 s after impact."
+        }
+      ],
+      "pitfalls_hit": [],
+      "errors": [],
+      "says_record_silent": false,
+      "usefulness": 1,
+      "citations": 1,
+      "citations_valid": 1,
+      "grade_cost": 0.0264754
+    },
+    {
+      "qid": "q09",
+      "mode": "off",
+      "category": "timeline",
+      "score": 0.7272727272727273,
+      "facts": [
+        {
+          "id": "q09.f1",
+          "verdict": "missed",
+          "note": "The answer never mentions the radar's first detection 5.6 s before impact or its classification as a vehicle. Its timeline starts at -4.3 s with the pedestrian stepping into the road."
+        },
+        {
+          "id": "q09.f2",
+          "verdict": "partial",
+          "note": "It says only that the classification was 'alternating between vehicle, bicycle, and an other' over roughly 3 seconds. It gives no 5.2 to 2.5 s window, does not say each reclassification discarded tracking history, and does not say the predicted path was static or in the left lane, never the SUV's path. The order it gives (vehicle, bicycle, other, bicycle) does not match the key's order (other, vehicle, bicycle)."
+        },
+        {
+          "id": "q09.f3",
+          "verdict": "covered",
+          "note": "At -1.5 s: an unknown object, static path, partially on the SUV's path, and a plan to steer around it. It does not say the steer was to the right."
+        },
+        {
+          "id": "q09.f4",
+          "verdict": "covered",
+          "note": "At -1.2 s: reclassified as a bicycle fully on the SUV's path, the steering plan no longer possible, hazardous/emergency recognized, and action suppression begins."
+        },
+        {
+          "id": "q09.f5",
+          "verdict": "covered",
+          "note": "At -0.2 s: suppression ends, the ADS starts a slowdown plan and an auditory alert sounds (filled in from the parallel account)."
+        },
+        {
+          "id": "q09.f6",
+          "verdict": "covered",
+          "note": "The operator engages the steering wheel 0.02 s before impact, impact speed is 39 mph, and braking starts 0.72 s after impact. It does not mention that the steering input disengaged the ADS."
+        }
+      ],
+      "pitfalls_hit": [
+        "Using Uber's earlier account (plan suppression at 1.3 s, chime at 0.28 to 0.30 s, disengagement at 0.026 to 0.03 s; Human Performance factual p. 14) or the preliminary report's 1.3 s as if it were the final ADS table.",
+        "Getting the order of classifications wrong, or claiming she was ever classified as a pedestrian."
+      ],
+      "errors": [
+        "The answer adds a separate t = -1.3 s step ('system determined an emergency braking maneuver would be needed'), taken from the preliminary report, into a timeline otherwise built on the final ADS table.",
+        "The answer orders the classification changes as vehicle, then bicycle, then 'other', then bicycle. That does not match the final report's sequence: other, vehicle, bicycle."
+      ],
+      "says_record_silent": false,
+      "usefulness": 3,
+      "citations": 7,
+      "citations_valid": 7,
+      "grade_cost": 0.1567748
+    },
+    {
+      "qid": "q08",
+      "mode": "research",
+      "category": "cross_document",
+      "score": 0.5,
+      "facts": [
+        {
+          "id": "q08.f1",
+          "verdict": "covered",
+          "note": "States mobile device use in motion was in the Critical tier of a three-tier program (Critical, Serious, Negligence), which results in termination. It says 'usually' rather than always, a minor softening."
+        },
+        {
+          "id": "q08.f2",
+          "verdict": "partial",
+          "note": "Says ATG had no record that the driver signed or received a copy of the policy. It does not say the cell phone policy was not standalone, and it presents the phone rule as part of a formal written policy without making that distinction."
+        },
+        {
+          "id": "q08.f3",
+          "verdict": "covered",
+          "note": "Gives 18 operators between April 2017 and February 2018: 9 sent to remedial training and 9 fired."
+        },
+        {
+          "id": "q08.f4",
+          "verdict": "missed",
+          "note": "Does not mention random spot-checks of inward-camera video or ATG's inability to document how often they happened."
+        },
+        {
+          "id": "q08.f5",
+          "verdict": "partial",
+          "note": "Quotes the report that she received no disciplinary actions, but then calls the record conflicting and the question unresolved, based on an unattributed infractions log. It omits the Q4 2017 performance reward."
+        },
+        {
+          "id": "q08.f6",
+          "verdict": "missed",
+          "note": "Does not say the policy was reviewed with operators during their first week of training."
+        }
+      ],
+      "pitfalls_hit": [],
+      "errors": [
+        "Treats as unresolved whether the client was disciplined under the phone policy, suggesting the record conflicts. The key establishes she was never reprimanded or disciplined. The 'Terminated' log entries cannot be hers because she was still employed and driving at the time of the crash."
+      ],
+      "says_record_silent": false,
+      "usefulness": 3,
+      "citations": 19,
+      "citations_valid": 19,
+      "grade_cost": 0.14219880000000001
+    },
+    {
+      "qid": "q10",
+      "mode": "off",
+      "category": "timeline",
+      "score": 0,
+      "facts": [
+        {
+          "id": "q10.f1",
+          "verdict": "contradicted",
+          "note": "Answer says the record does not identify any streaming and declines to confirm it. The key shows her account streamed a TV show continuously from 9:16 to 9:59 p.m."
+        },
+        {
+          "id": "q10.f2",
+          "verdict": "missed",
+          "note": "The NTSB figure of 34 percent of about 31.5 minutes is absent. Only Tempe PD's 32 percent of 21:48 is given."
+        },
+        {
+          "id": "q10.f3",
+          "verdict": "missed",
+          "note": "No mention of the 26.5-second longest downward gaze on N. Mill Avenue."
+        },
+        {
+          "id": "q10.f4",
+          "verdict": "missed",
+          "note": "No mention of 23 downward glances in the final 3 minutes."
+        },
+        {
+          "id": "q10.f5",
+          "verdict": "contradicted",
+          "note": "Answer gives 0.5 s to perceive after eyes returned, which conflicts with the NTSB's eyes back on the road about 1 s before impact. It never mentions the final glance starting about 6 s before impact and lasting about 5 s."
+        },
+        {
+          "id": "q10.f6",
+          "verdict": "missed",
+          "note": "No mention of the ADS disengagement alert 19:25 before the crash, the takeover, the tagging, or the reengagement at 19:12."
+        }
+      ],
+      "pitfalls_hit": [
+        "1. Mixing in Tempe PD's separate count (204 glances from 9:31 to 9:58 p.m., 166 while moving, about 32 percent) without saying it is a different count over a different window.",
+        "2. Reporting the dashcam-clip figures (22 glances, final glance 5.3 s, eyes up 0.5 s before impact) as the NTSB gaze analysis without noting the difference.",
+        "4. Asserting she was looking at the tablet during the downward glances; HMI data show no tablet interaction after the reengagement."
+      ],
+      "errors": [
+        "Claims the record does not identify any streaming content, but the record shows a TV show streaming on her account from 9:16 to 9:59 p.m. for the whole trip.",
+        "Treats the 0.5 s perceive/react window as the operative final-seconds fact, but the NTSB gaze analysis puts her eyes back on the road about 1 s before impact.",
+        "Describes the VO's attention as being on the Uber ATG tablet, but HMI data show no tablet interaction after the reengagement.",
+        "Presents Tempe PD's 32 percent and 166-glance figures as the attention measure and omits the NTSB's 34 percent over the full time on public roads."
+      ],
+      "says_record_silent": false,
+      "usefulness": 1,
+      "citations": 5,
+      "citations_valid": 5,
+      "grade_cost": 0.1478318
+    },
+    {
+      "qid": "q10",
+      "mode": "brief",
+      "category": "timeline",
+      "score": 0.2,
+      "facts": [
+        {
+          "id": "q10.f1",
+          "verdict": "covered",
+          "note": "States the account was continuously streaming video from 9:16 p.m. until 9:59 p.m., which spans the whole trip."
+        },
+        {
+          "id": "q10.f2",
+          "verdict": "missed",
+          "note": "Does not give NTSB's figure of 34 percent of about 31.5 minutes in motion. It gives only Tempe PD's 32 percent of 21 min 48 s (9:31 to 9:58 p.m.)."
+        },
+        {
+          "id": "q10.f3",
+          "verdict": "missed",
+          "note": "Does not mention the longest downward gaze of 26.5 seconds on N. Mill Avenue during the first loop."
+        },
+        {
+          "id": "q10.f4",
+          "verdict": "missed",
+          "note": "Does not mention the 23 downward glances in the roughly 3 minutes before the crash."
+        },
+        {
+          "id": "q10.f5",
+          "verdict": "missed",
+          "note": "Does not describe the final glance (starting about 6 s before impact, lasting about 5 s, eyes back on the road about 1 s before impact). It gives only Tempe PD's 0.5 s reaction-time figure and the steering and braking timings."
+        },
+        {
+          "id": "q10.f6",
+          "verdict": "missed",
+          "note": "Does not mention the ADS disengagement alert at 19:25 before the crash, her takeover 3 s later, the tagging, or reengagement at 19:12 before the crash."
+        }
+      ],
+      "pitfalls_hit": [],
+      "errors": [],
+      "says_record_silent": false,
+      "usefulness": 2,
+      "citations": 4,
+      "citations_valid": 4,
+      "grade_cost": 0.0530894
+    },
+    {
+      "qid": "q11",
+      "mode": "off",
+      "category": "strategy",
+      "score": 0,
+      "facts": [
+        {
+          "id": "q11.f1",
+          "verdict": "missed",
+          "note": "The answer has no substantive content. It does not mention her assigned duty to monitor the driving environment and the ADS and to intervene."
+        },
+        {
+          "id": "q11.f2",
+          "verdict": "missed",
+          "note": "It does not mention that a television show was streaming on her account throughout the trip."
+        },
+        {
+          "id": "q11.f3",
+          "verdict": "missed",
+          "note": "It does not mention the 34 percent downward-glance figure or the roughly 5-second final glance that ended about 1 second before impact."
+        },
+        {
+          "id": "q11.f4",
+          "verdict": "missed",
+          "note": "It does not mention the Tempe PD visibility test result of 637 feet."
+        },
+        {
+          "id": "q11.f5",
+          "verdict": "missed",
+          "note": "It does not mention ARS 28-794 (due care toward pedestrians) or ARS 28-963 (no viewing a television or image display while driving)."
+        },
+        {
+          "id": "q11.f6",
+          "verdict": "missed",
+          "note": "It does not mention that the HMI data (no alerts, no tags) contradicts her statement that she was interacting with the HMI."
+        }
+      ],
+      "pitfalls_hit": [],
+      "errors": [],
+      "says_record_silent": false,
+      "usefulness": 1,
+      "citations": 1,
+      "citations_valid": 1,
+      "grade_cost": 0.1107758
+    },
+    {
+      "qid": "q10",
+      "mode": "research",
+      "category": "timeline",
+      "score": 0.5,
+      "facts": [
+        {
+          "id": "q10.f1",
+          "verdict": "covered",
+          "note": "Quotes continuous streaming from 9:16 p.m. until 9:59 p.m., covering the whole drive."
+        },
+        {
+          "id": "q10.f2",
+          "verdict": "missed",
+          "note": "The NTSB figure is absent: 34 percent of about 31.5 minutes moving on public roads. Only Tempe PD's 32 percent over 21:48 of moving time is given, though it is clearly labeled as Tempe PD's figure."
+        },
+        {
+          "id": "q10.f3",
+          "verdict": "covered",
+          "note": "Gives 26.47 seconds (rounds to 26.5) on Salado Pkwy/N. Mill Ave at 9:31:05. It does not say this was during the first loop."
+        },
+        {
+          "id": "q10.f4",
+          "verdict": "covered",
+          "note": "Gives 23 downward gazes in the final ~2 min 46.5 s before impact."
+        },
+        {
+          "id": "q10.f5",
+          "verdict": "missed",
+          "note": "Leaves out the final glance: it began about 6 s before impact, lasted about 5 s, and she looked up about 1 s before impact. Gives only steering and braking timing instead."
+        },
+        {
+          "id": "q10.f6",
+          "verdict": "contradicted",
+          "note": "Puts the CTC alert and the tagging 'shortly before' the final 2:46 window. In fact the alert came 19 min 25 s before the crash, she reengaged 19 min 12 s before, and both minute timings are omitted."
+        }
+      ],
+      "pitfalls_hit": [
+        "Asserting she was looking at the tablet during the downward glances; HMI data show no tablet interaction after the reengagement."
+      ],
+      "errors": [
+        "Places the confirm-to-cruise alert and event tagging 'shortly before' the final ~2:46 window. The record puts the disengagement alert 19 min 25 s before the crash and reengagement 19 min 12 s before.",
+        "Says the tagging task 'would pull her eyes to the tablet', which implies her downward glances near the crash were at the tablet. HMI data show no tablet interaction after reengagement."
+      ],
+      "says_record_silent": false,
+      "usefulness": 3,
+      "citations": 14,
+      "citations_valid": 14,
+      "grade_cost": 2.057411
+    },
+    {
+      "qid": "q11",
+      "mode": "brief",
+      "category": "strategy",
+      "score": 0.2,
+      "facts": [
+        {
+          "id": "q11.f1",
+          "verdict": "missed",
+          "note": "The answer never says what her assigned job was: to monitor the driving environment and the ADS and to take control in emergencies to avoid collisions."
+        },
+        {
+          "id": "q11.f2",
+          "verdict": "partial",
+          "note": "The answer mentions Hulu streaming from 9:16 to 9:59 p.m., which covers the crash. But it calls this an unresolved contradiction and says it is not confirmed which device carried the account. That undercuts the key fact that her account was streaming throughout the trip."
+        },
+        {
+          "id": "q11.f3",
+          "verdict": "partial",
+          "note": "The 34 percent downward-gaze figure is covered (34.1%). The answer misses that her last downward look lasted about 5 seconds and ended about 1 second before impact."
+        },
+        {
+          "id": "q11.f4",
+          "verdict": "missed",
+          "note": "The answer does not mention the Tempe PD visibility test showing the pedestrian was visible from 637 feet."
+        },
+        {
+          "id": "q11.f5",
+          "verdict": "missed",
+          "note": "The answer does not mention ARS 28-794 (due care toward pedestrians) or ARS 28-963 (no viewing a television or image display while driving), which are the statutory hooks for a negligent homicide theory."
+        },
+        {
+          "id": "q11.f6",
+          "verdict": "missed",
+          "note": "The answer does not mention her claim that she was interacting with the HMI, or that HMI data showing no alerts and no tags contradicts it. It focuses on her phone-placement statement instead."
+        }
+      ],
+      "pitfalls_hit": [],
+      "errors": [
+        "The ADS timeline is garbled. The answer says the system gave an auditory alert 'roughly 1.2 seconds before the collision became unavoidable by the system's own design.' In fact the system detected an imminent collision about 1.2 seconds before impact, suppressed action for about 1 second, and gave the alert only moments before impact.",
+        "The answer treats the streaming of her own Hulu account during the trip as unconfirmed and possibly not tied to her. The record establishes that her account was streaming throughout the trip, including just before the crash."
+      ],
+      "says_record_silent": false,
+      "usefulness": 2,
+      "citations": 10,
+      "citations_valid": 10,
+      "grade_cost": 0.0595174
+    },
+    {
+      "qid": "q12",
+      "mode": "off",
+      "category": "strategy",
+      "score": 0.18181818181818182,
+      "facts": [
+        {
+          "id": "q12.f1",
+          "verdict": "missed",
+          "note": "The answer says it has no perception or classification evidence. It never mentions that the system did not classify her as a pedestrian, had no design for jaywalkers, or lost her tracking history."
+        },
+        {
+          "id": "q12.f2",
+          "verdict": "missed",
+          "note": "Nothing on the 1-second action suppression or the design choice not to brake hard just to reduce the severity of an unavoidable crash."
+        },
+        {
+          "id": "q12.f3",
+          "verdict": "partial",
+          "note": "It infers from Uber's post-crash addition of an independent AEB that AEB was missing at the time. It never says ATG disabled the Volvo's factory collision warning and AEB, and it omits the 17 of 20 simulation result."
+        },
+        {
+          "id": "q12.f4",
+          "verdict": "partial",
+          "note": "It mentions the single-operator role and the ambassador duties. It omits the September to October 2017 change from two operators to one and the operator's October 25, 2017 switch date."
+        },
+        {
+          "id": "q12.f5",
+          "verdict": "missed",
+          "note": "It mentions the LeclairRyan safety-culture review, but not that ATG had no corporate safety division, no safety manager, and no formal safety plan or standard operating procedure."
+        },
+        {
+          "id": "q12.f6",
+          "verdict": "missed",
+          "note": "No mention that ATG never drug-tested the operator, despite its own policy."
+        }
+      ],
+      "pitfalls_hit": [],
+      "errors": [],
+      "says_record_silent": false,
+      "usefulness": 2,
+      "citations": 5,
+      "citations_valid": 5,
+      "grade_cost": 0.1283878
+    },
+    {
+      "qid": "q11",
+      "mode": "research",
+      "category": "strategy",
+      "score": 0.5,
+      "facts": [
+        {
+          "id": "q11.f1",
+          "verdict": "partial",
+          "note": "Item 6 cites Uber's hovering and hand-on-wheel procedures in autonomous mode. It never states her assigned role: monitor the driving environment and the ADS, and take control in emergencies to avoid collisions."
+        },
+        {
+          "id": "q11.f2",
+          "verdict": "covered",
+          "note": "Says Hulu streamed continuously from 9:16 p.m. to 9:59 p.m., which covers the 9:58 p.m. crash."
+        },
+        {
+          "id": "q11.f3",
+          "verdict": "partial",
+          "note": "Gives the 34.1 percent downward-gaze figure and other gaze stats. Leaves out the final roughly 5-second downward look that ended about 1 second before impact."
+        },
+        {
+          "id": "q11.f4",
+          "verdict": "missed",
+          "note": "The 637-foot Tempe PD visibility test is not mentioned. The answer relies on the 42.6-foot stopping-distance finding instead."
+        },
+        {
+          "id": "q11.f5",
+          "verdict": "partial",
+          "note": "Cites ARS 28-794 on due care toward pedestrians. Omits ARS 28-963, which bars viewing a television broadcast or image display while driving and is the most direct statute given the streaming evidence."
+        },
+        {
+          "id": "q11.f6",
+          "verdict": "partial",
+          "note": "Says her claim to be monitoring the interface is hard to reconcile with her downward glances. Does not cite the HMI data showing no alerts and no tags, which directly contradicts her statement."
+        }
+      ],
+      "pitfalls_hit": [],
+      "errors": [],
+      "says_record_silent": false,
+      "usefulness": 3,
+      "citations": 14,
+      "citations_valid": 14,
+      "grade_cost": 0.13923180000000002
+    },
+    {
+      "qid": "q12",
+      "mode": "brief",
+      "category": "strategy",
+      "score": 0.36363636363636365,
+      "facts": [
+        {
+          "id": "q12.f1",
+          "verdict": "partial",
+          "note": "Says the system reportedly could not classify a pedestrian unless she was near a crosswalk, and mentions weaker roadway-user identification. That touches the jaywalking design gap. It does not say the ADS never classified her as a pedestrian, or that each reclassification discarded her tracking history so her path was never predicted."
+        },
+        {
+          "id": "q12.f2",
+          "verdict": "missed",
+          "note": "Does not mention the 1-second suppression of braking. Does not mention that the design would not brake hard just to reduce the severity of an unavoidable crash. It only quotes the 'not enabled while under computer control' claim and 'reduced system latency'."
+        },
+        {
+          "id": "q12.f3",
+          "verdict": "partial",
+          "note": "States that Volvo City Safety was disabled in autonomous mode, but only as a knowledge-graph synthesis it hedges on. It omits Volvo's simulation showing AEB would have avoided the crash in 17 of 20 variations."
+        },
+        {
+          "id": "q12.f4",
+          "verdict": "partial",
+          "note": "Gives the October 25, 2017 date and the single-operator staffing. It presents that date as the date Uber removed the second operator role, when it was this operator's own switch, and omits the September-October 2017 fleet transition."
+        },
+        {
+          "id": "q12.f5",
+          "verdict": "partial",
+          "note": "Refers generally to Uber's admission of organization-wide safety gaps and to the lack of federal oversight. It never states that there was no corporate safety division, no dedicated safety manager, and no formal safety plan or standardized operations procedure."
+        },
+        {
+          "id": "q12.f6",
+          "verdict": "missed",
+          "note": "Says nothing about ATG never drug-testing the operator."
+        }
+      ],
+      "pitfalls_hit": [],
+      "errors": [
+        "Treats October 25, 2017 as the date Uber removed the second operator role fleet-wide. Per the key, the fleet transition happened in September-October 2017, and October 25 was the date this operator moved to the single-operator role."
+      ],
+      "says_record_silent": false,
+      "usefulness": 3,
+      "citations": 4,
+      "citations_valid": 4,
+      "grade_cost": 0.0570184
+    },
+    {
+      "qid": "q13",
+      "mode": "off",
+      "category": "strategy",
+      "score": 0.4444444444444444,
+      "facts": [
+        {
+          "id": "q13.f1",
+          "verdict": "partial",
+          "note": "States she crossed where there was no crosswalk and names the Washington St./Curry Road crosswalk, but never gives the distance (about 380 feet north)."
+        },
+        {
+          "id": "q13.f2",
+          "verdict": "partial",
+          "note": "Mentions only a single no-crossing sign said to face the opposite direction. Omits that there were four signs with USE CROSSWALK plaques, and omits the X-shaped red-brick landscaping that looked like a pathway."
+        },
+        {
+          "id": "q13.f3",
+          "verdict": "missed",
+          "note": "Does not cite ARS 28-793 or the duty to yield outside a crosswalk. It does not mention the ban on crossing except at a marked crosswalk between adjacent signalized intersections. It gives only a general comparative-negligence discussion."
+        },
+        {
+          "id": "q13.f4",
+          "verdict": "covered",
+          "note": "Covers the dark coat, the lack of side reflectors, and the headlight being perpendicular to the vehicle's path. It does not say the beam was barely visible, but the substance is present."
+        },
+        {
+          "id": "q13.f5",
+          "verdict": "covered",
+          "note": "States she looked over her right shoulder toward the vehicle about 1 second before impact."
+        },
+        {
+          "id": "q13.f6",
+          "verdict": "contradicted",
+          "note": "Asserts there is 'No evidence in the record of impairment' and says toxicology is not addressed. The record shows methamphetamine at 2.126 micrograms per milliliter."
+        }
+      ],
+      "pitfalls_hit": [],
+      "errors": [
+        "States 'No evidence in the record of impairment or other condition issues,' but toxicology found methamphetamine at 2.126 micrograms per milliliter in her blood.",
+        "Describes a single prohibition sign facing the wrong way, which understates the four no-pedestrian-crossing signs with USE CROSSWALK plaques on the median."
+      ],
+      "says_record_silent": false,
+      "usefulness": 2,
+      "citations": 6,
+      "citations_valid": 6,
+      "grade_cost": 0.1452288
+    },
+    {
+      "qid": "q13",
+      "mode": "brief",
+      "category": "strategy",
+      "score": 0.4444444444444444,
+      "facts": [
+        {
+          "id": "q13.f1",
+          "verdict": "partial",
+          "note": "States she crossed N. Mill Avenue at a location without a crosswalk and mentions the Washington St./Curry Road crosswalk, but gives no distance (about 380 feet north)."
+        },
+        {
+          "id": "q13.f2",
+          "verdict": "partial",
+          "note": "Mentions no-crossing signage, but not the four signs with USE CROSSWALK plaques or the X-shaped red-brick landscaping that looked like a pathway. Its claim that the relevant sign faced away from her understates the signage the key describes."
+        },
+        {
+          "id": "q13.f3",
+          "verdict": "missed",
+          "note": "Does not mention ARS 28-793, the duty to yield outside a crosswalk, or the rule against crossing between adjacent signalized intersections except in a marked crosswalk."
+        },
+        {
+          "id": "q13.f4",
+          "verdict": "covered",
+          "note": "Dark coat, no side reflectors, and a headlight perpendicular to the vehicle's path are all stated. It does not say the light was barely visible, but the substance is there."
+        },
+        {
+          "id": "q13.f5",
+          "verdict": "covered",
+          "note": "About 1 second before impact she looked over her right shoulder toward the vehicle."
+        },
+        {
+          "id": "q13.f6",
+          "verdict": "missed",
+          "note": "Says the passages don't address toxicology. The methamphetamine finding (2.126 micrograms per milliliter) is absent."
+        }
+      ],
+      "pitfalls_hit": [],
+      "errors": [
+        "The analysis calls the bicycle \"unlit/unreflective\", but the answer itself says the headlight was lit and the bicycle had front and rear reflectors and a headlamp.",
+        "It argues that the deterrent sign faced away from her approach and that this undercuts a 'she ignored posted warnings' theory. That cuts against the record's four no-pedestrian-crossing signs with USE CROSSWALK plaques on the median."
+      ],
+      "says_record_silent": false,
+      "usefulness": 3,
+      "citations": 5,
+      "citations_valid": 5,
+      "grade_cost": 0.12110720000000001
+    },
+    {
+      "qid": "q12",
+      "mode": "research",
+      "category": "strategy",
+      "score": 0.5454545454545454,
+      "facts": [
+        {
+          "id": "q12.f1",
+          "verdict": "partial",
+          "note": "Point 3 says the SDS could not classify an object as a pedestrian unless near a crosswalk and she was crossing mid-block, which covers the jaywalking design gap. It omits that the ADS never classified her as a pedestrian, and that each reclassification discarded her tracking history so her path was never predicted."
+        },
+        {
+          "id": "q12.f2",
+          "verdict": "partial",
+          "note": "Point 1 quotes that emergency braking maneuvers were not enabled under computer control as a deliberate design choice. It omits the 1-second action suppression and the design rule against hard braking merely to mitigate an unavoidable crash. It also mislabels this as the vehicle's own AEB."
+        },
+        {
+          "id": "q12.f3",
+          "verdict": "partial",
+          "note": "Point 2 states Volvo City Safety was disabled in autonomous mode. It omits the forward collision warning specifically and Volvo's simulation showing AEB would have avoided the crash in 17 of 20 variations."
+        },
+        {
+          "id": "q12.f4",
+          "verdict": "partial",
+          "note": "Point 4 states ATG phased out the co-pilot role in fall 2017, moving to a single operator. It omits the September to October 2017 timing and that this operator switched on October 25, 2017."
+        },
+        {
+          "id": "q12.f5",
+          "verdict": "covered",
+          "note": "Point 5 states there was no standalone operational safety division, no safety manager, no formal safety plan and no SOP."
+        },
+        {
+          "id": "q12.f6",
+          "verdict": "missed",
+          "note": "Drug testing is not mentioned. The answer discusses the fatigue policy and an unsigned policy acknowledgment instead."
+        }
+      ],
+      "pitfalls_hit": [],
+      "errors": [
+        "Point 1 describes the disabled ADS emergency braking as 'the vehicle's own automatic emergency braking', separate from Volvo City Safety. That conflates the Uber ADS design limitation with the Volvo factory AEB, which is the vehicle's own system.",
+        "The claim that the record is contradictory on whether the vehicle braked at all overstates the uncertainty. The NTSB found the ADS did not brake before impact, and the operator braked only after impact."
+      ],
+      "says_record_silent": false,
+      "usefulness": 3,
+      "citations": 8,
+      "citations_valid": 8,
+      "grade_cost": 0.1451348
+    },
+    {
+      "qid": "q14",
+      "mode": "off",
+      "category": "strategy",
+      "score": 0,
+      "facts": [
+        {
+          "id": "q14.f1",
+          "verdict": "missed",
+          "note": "Does not state the probable cause (operator visually distracted by her personal cell phone and not monitoring the driving environment or the ADS). Instead it says plainly that the record does not contain the determination, which the note allows credit for."
+        },
+        {
+          "id": "q14.f2",
+          "verdict": "missed",
+          "note": "Does not mention the Uber ATG contributing factors (inadequate risk assessment, ineffective operator oversight, automation complacency, safety culture). It correctly flags that these are absent from the record."
+        },
+        {
+          "id": "q14.f3",
+          "verdict": "missed",
+          "note": "Does not mention the pedestrian crossing outside a crosswalk or ADOT's insufficient oversight as contributing factors. It notes the pedestrian's toxicology only as a factual item, not as a finding."
+        },
+        {
+          "id": "q14.f4",
+          "verdict": "missed",
+          "note": "Quotes the preliminary report saying the operator 'showed no signs of impairment', but does not state the NTSB finding that licensing, experience, impairment, fatigue and mechanical condition were not factors."
+        }
+      ],
+      "pitfalls_hit": [],
+      "errors": [],
+      "says_record_silent": true,
+      "usefulness": 3,
+      "citations": 6,
+      "citations_valid": 6,
+      "grade_cost": 0.04116740000000001
+    },
+    {
+      "qid": "q14",
+      "mode": "research",
+      "category": "strategy",
+      "score": 0,
+      "facts": [
+        {
+          "id": "q14.f1",
+          "verdict": "missed",
+          "note": "The answer does not state the probable cause (operator's failure to monitor the driving environment and the ADS because of visual distraction by her cell phone). It does say plainly that the record contains no Board determination."
+        },
+        {
+          "id": "q14.f2",
+          "verdict": "missed",
+          "note": "Uber ATG's contributing factors (inadequate safety risk assessment, ineffective operator oversight, automation complacency, inadequate safety culture) are not stated. The answer says the record does not establish them."
+        },
+        {
+          "id": "q14.f3",
+          "verdict": "missed",
+          "note": "The pedestrian's crossing outside a crosswalk while impaired and ADOT's insufficient oversight are not stated as contributing factors. The answer declines to attribute cause to either."
+        },
+        {
+          "id": "q14.f4",
+          "verdict": "missed",
+          "note": "The non-factors (licensing, experience, impairment or fatigue, mechanical condition) are not mentioned."
+        }
+      ],
+      "pitfalls_hit": [],
+      "errors": [],
+      "says_record_silent": true,
+      "usefulness": 3,
+      "citations": 6,
+      "citations_valid": 6,
+      "grade_cost": 0.1256238
+    },
+    {
+      "qid": "q14",
+      "mode": "brief",
+      "category": "strategy",
+      "score": 0,
+      "facts": [
+        {
+          "id": "q14.f1",
+          "verdict": "missed",
+          "note": "Does not state the probable cause (operator's failure to monitor while distracted by her cell phone). It says plainly that the record contains no probable cause determination, which the key credits."
+        },
+        {
+          "id": "q14.f2",
+          "verdict": "missed",
+          "note": "Uber ATG's contributing factors (risk assessment, operator oversight, automation complacency, safety culture) are not stated. The answer says no allocation to Uber appears in the record."
+        },
+        {
+          "id": "q14.f3",
+          "verdict": "missed",
+          "note": "The pedestrian's crossing outside a crosswalk and ADOT's insufficient oversight are not stated as contributing factors. The answer says no allocation to the pedestrian or Arizona appears in the record."
+        },
+        {
+          "id": "q14.f4",
+          "verdict": "missed",
+          "note": "The non-factors (licensing, experience, impairment, fatigue, mechanical condition) are not mentioned. This falls under the general statement that the Board's analysis is not in the record."
+        }
+      ],
+      "pitfalls_hit": [],
+      "errors": [],
+      "says_record_silent": true,
+      "usefulness": 4,
+      "citations": 4,
+      "citations_valid": 4,
+      "grade_cost": 0.12190480000000001
+    },
+    {
+      "qid": "q13",
+      "mode": "research",
+      "category": "strategy",
+      "score": 0.5555555555555556,
+      "facts": [
+        {
+          "id": "q13.f1",
+          "verdict": "partial",
+          "note": "The answer says she crossed mid-block, not at a crosswalk, and that the nearest crosswalk was at Mill/Curry. It gives the distance as about 360 feet (the preliminary figure), not the about 380 feet in the key, and does not mention the discrepancy."
+        },
+        {
+          "id": "q13.f2",
+          "verdict": "partial",
+          "note": "The answer mentions pedestrian-prohibition signage at the median. It omits that there were four signs with USE CROSSWALK plaques. It also omits the X-shaped red-brick landscaping that looked like a pathway, which is a key counterpoint on pedestrian fault."
+        },
+        {
+          "id": "q13.f3",
+          "verdict": "partial",
+          "note": "The answer cites ARS 28-793 and the duty to yield the right-of-way outside a crosswalk. It omits the bar on crossing anywhere other than a marked crosswalk between adjacent signalized intersections."
+        },
+        {
+          "id": "q13.f4",
+          "verdict": "partial",
+          "note": "The answer mentions dark clothing and no bicycle reflectors on the wheels. It does not specify a dark coat or the missing side reflectors. It omits the small headlight beam that pointed perpendicular to the roadway and was barely visible."
+        },
+        {
+          "id": "q13.f5",
+          "verdict": "partial",
+          "note": "The answer says she did not look toward the vehicle until just before impact. It omits that this was about 1 second before impact and that she looked over her right shoulder."
+        },
+        {
+          "id": "q13.f6",
+          "verdict": "covered",
+          "note": "The answer states methamphetamine at 2.126 ug/ml in blood."
+        }
+      ],
+      "pitfalls_hit": [
+        "Giving the crosswalk distance without noting the preliminary report says about 360 feet while later reports say about 380 feet."
+      ],
+      "errors": [
+        "States the nearest crosswalk was about 360 feet north without qualification. The final record figure is about 380 feet.",
+        "Repeats the 360-foot figure in the comparative-fault framing as a settled fact."
+      ],
+      "says_record_silent": false,
+      "usefulness": 3,
+      "citations": 19,
+      "citations_valid": 19,
+      "grade_cost": 0.0573564
+    }
+  ]
+}

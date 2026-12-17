@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>com.apple.security.application-groups</key>
+	<array>
+		<string>group.com.councilgpt.app</string>
+	</array>
+	<!-- Push notices (APNs through Firebase Cloud Messaging). Xcode's App Store
+	     export switches this to production from the distribution profile. -->
+	<key>aps-environment</key>
+	<string>development</string>
+	<!-- Universal links: https://<site>/m/* opens the app (the sites serve
+	     /.well-known/apple-app-site-association, which excludes /m/drive-picker). -->
+	<key>com.apple.developer.associated-domains</key>
+	<array>
+		<string>applinks:app.us.councilgpt.com</string>
+		<string>applinks:app.in.councilgpt.com</string>
+	</array>
+</dict>
+</plist>

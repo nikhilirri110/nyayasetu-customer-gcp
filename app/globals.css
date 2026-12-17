@@ -1,0 +1,1789 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "tw-shimmer";
+@source "../node_modules/streamdown/dist/*.js";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+  --font-serif: var(--font-serif-display);
+  /* Nyaya Setu status palette — one accent, calm states */
+  --color-ok: var(--ok);
+  --color-ok-soft: var(--ok-soft);
+  --color-run: var(--run);
+  --color-lisa-accent: var(--lisa-accent);
+  --color-run-soft: var(--run-soft);
+  --color-judgment: var(--judgment);
+  --color-judgment-soft: var(--judgment-soft);
+  --color-blocked: var(--blocked);
+  --color-blocked-soft: var(--blocked-soft);
+  --color-ink: var(--ink);
+  --color-paper: var(--paper);
+  /* Aliases used by workspace components; they map onto the palette above. */
+  --color-canvas: var(--background);
+  --color-surface: var(--card);
+  --color-surface-muted: var(--muted);
+  --color-line: var(--border);
+  --color-accent-soft: var(--accent);
+  /* Marketing night and bone: fixed in both themes (photographic sections). */
+  --color-night: oklch(0.165 0.008 165);
+  --color-bone: oklch(0.955 0.008 85);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-muted: var(--sidebar-muted);
+  --color-sidebar-muted-foreground: var(--sidebar-muted-foreground);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  
+  /* Quiet elevation — hairline borders carry most separation */
+  --shadow-input: 0px 1px 2px rgba(0, 0, 0, 0.04), 0px 0px 0px 1px rgba(0, 0, 0, 0.05);
+  --shadow-sm: 0px 1px 2px rgba(0, 0, 0, 0.04);
+  --shadow-md: 0px 4px 12px rgba(0, 0, 0, 0.08);
+  --shadow-lg: 0px 8px 24px rgba(0, 0, 0, 0.10);
+  --shadow-xl: 0px 12px 32px rgba(0, 0, 0, 0.12);
+
+  /* Nyaya Setu — product type scale (fixed rem, ~1.14 ratio; Linear density).
+     Tailwind's xs/sm/base stay stock (the marketing site shares them). */
+  --text-2xs: 0.6875rem;          /* 11px  labels, meta, section titles */
+  --text-2xs--line-height: 1rem;
+  /* 12 secondary · 13 UI body/tables/buttons · 14 reading body · serif 28–34 titles */
+
+  /* Motion — exponential ease-out from an already-visible default */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-glass: cubic-bezier(0.32, 0.72, 0, 1);
+  --animate-rise: rise var(--dur-3) var(--ease-out) both;
+  --animate-fade: fade var(--dur-2) var(--ease-out) both;
+}
+
+@keyframes graph-drift {
+  from { transform: translate3d(-1%, -0.6%, 0) scale(1.02); }
+  to { transform: translate3d(1%, 0.6%, 0) scale(1.04); }
+}
+@keyframes rise {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+:root {
+  /* Legora-neutral design system — light */
+  --radius: 0.5rem;
+
+  --background: oklch(0.985 0.004 85);     /* warm off-white paper */
+  --foreground: oklch(0.21 0.006 85);      /* charcoal ink */
+  --paper: oklch(0.975 0.006 85);
+  --ink: oklch(0.21 0.006 85);
+  --ok: oklch(0.47 0.09 155);
+  --ok-soft: oklch(0.95 0.03 155);
+  --run: oklch(0.50 0.10 245);
+  --run-soft: oklch(0.95 0.025 245);
+  --judgment: oklch(0.58 0.13 65);
+  --judgment-soft: oklch(0.96 0.04 80);
+  --blocked: oklch(0.52 0.17 28);
+  --blocked-soft: oklch(0.96 0.025 28);
+
+  --card: #ffffff;
+  --card-foreground: oklch(0.205 0.005 95);
+  --popover: #ffffff;
+  --popover-foreground: oklch(0.205 0.005 95);
+
+  --lisa-accent: oklch(0.66 0.14 70);        /* Nyaya Setu mark diamond: warm brass */
+  --primary: oklch(0.42 0.09 155);         /* deep forest green */
+  --primary-foreground: #ffffff;
+
+  --secondary: oklch(0.965 0.003 95);
+  --secondary-foreground: oklch(0.205 0.005 95);
+  --muted: oklch(0.965 0.003 95);
+  --muted-foreground: oklch(0.552 0.005 95);
+  --accent: oklch(0.955 0.004 120);        /* faint green-tinted hover fill */
+  --accent-foreground: oklch(0.205 0.005 95);
+
+  --destructive: oklch(0.55 0.19 25);
+
+  --border: oklch(0.922 0.004 95);
+  --input: oklch(0.922 0.004 95);
+  --ring: oklch(0.42 0.09 155);
+
+  /* Muted, professional chart palette */
+  --chart-1: oklch(0.42 0.09 155);  /* green */
+  --chart-2: oklch(0.55 0.10 250);  /* slate blue */
+  --chart-3: oklch(0.70 0.12 70);   /* amber */
+  --chart-4: oklch(0.55 0.12 300);  /* violet */
+  --chart-5: oklch(0.55 0.15 25);   /* red */
+
+  --sidebar: oklch(0.955 0.005 85);      /* a shade deeper than the paper so the rail reads apart */
+  --sidebar-foreground: oklch(0.28 0.005 95);
+  --sidebar-primary: oklch(0.42 0.09 155);
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: oklch(0.94 0.004 110);
+  --sidebar-accent-foreground: oklch(0.205 0.005 95);
+  --sidebar-border: oklch(0.90 0.005 85);
+  --sidebar-ring: oklch(0.42 0.09 155);
+  --sidebar-muted: oklch(0.955 0.003 95);
+  --sidebar-muted-foreground: oklch(0.552 0.005 95);
+
+  /* ── OS design layer ─────────────────────────────────────────────────── */
+  /* Motion durations: state changes are fast; surfaces settle a touch slower. */
+  --dur-1: 120ms;   /* hover, press */
+  --dur-2: 180ms;   /* toggles, tabs, popovers */
+  --dur-3: 260ms;   /* sheets, dialogs, reveals */
+  --dur-4: 420ms;   /* progress, large layout moves */
+
+  /* Elevation — warm-ink shadows with real offset; borders carry most separation. */
+  --elev-0: 0 0 0 0 transparent;
+  --elev-1: 0 1px 2px oklch(0.25 0.02 85 / 0.05);
+  --elev-2: 0 1px 2px oklch(0.25 0.02 85 / 0.04), 0 6px 16px -6px oklch(0.25 0.02 85 / 0.10);
+  --elev-3: 0 2px 6px oklch(0.25 0.02 85 / 0.05), 0 18px 44px -12px oklch(0.25 0.02 85 / 0.22);
+
+  /* Focus: one ring everywhere — the accent, offset from the surface. */
+  --focus-ring: color-mix(in oklab, var(--ring) 62%, transparent);
+
+  /* Liquid glass (web). The tint is the paper itself, so chrome reads as the
+     same material thinned out; the rim is a specular top edge + hairline. */
+  --glass-tint: color-mix(in oklab, var(--background) 70%, transparent);
+  --glass-tint-strong: color-mix(in oklab, var(--background) 82%, transparent);
+  --glass-blur: 18px;
+  --glass-blur-strong: 28px;
+  --glass-saturate: 1.7;
+  --glass-specular: oklch(1 0 0 / 0.7);
+  --glass-sheen: linear-gradient(180deg, oklch(1 0 0 / 0.38) 0%, oklch(1 0 0 / 0) 42%);
+  --glass-rim: color-mix(in oklab, var(--foreground) 9%, transparent);
+  /* Knowledge graph palette (light): deep, legible on paper */
+  --graph-document: oklch(0.42 0.01 85);
+  --graph-person: oklch(0.58 0.13 70);
+  --graph-organization: oklch(0.50 0.10 250);
+  --graph-place: oklch(0.52 0.09 170);
+  --graph-event: oklch(0.58 0.15 40);
+  --graph-law: oklch(0.50 0.12 300);
+  --graph-asset: oklch(0.58 0.09 95);
+  --graph-claim: oklch(0.55 0.14 5);
+  --graph-high: oklch(0.55 0.18 28);
+  --graph-medium: oklch(0.66 0.14 70);
+  --graph-low: oklch(0.62 0.01 95);
+  --graph-accent: oklch(0.62 0.14 70);
+}
+
+.dark {
+  /* Knowledge graph palette (dark): softer, lighter on charcoal */
+  --graph-document: oklch(0.90 0.01 85);
+  --graph-person: oklch(0.80 0.11 80);
+  --graph-organization: oklch(0.74 0.08 250);
+  --graph-place: oklch(0.76 0.09 170);
+  --graph-event: oklch(0.73 0.12 40);
+  --graph-law: oklch(0.73 0.09 300);
+  --graph-asset: oklch(0.80 0.07 95);
+  --graph-claim: oklch(0.74 0.11 5);
+  --graph-high: oklch(0.68 0.16 28);
+  --graph-medium: oklch(0.78 0.12 75);
+  --graph-low: oklch(0.70 0.01 95);
+  --graph-accent: oklch(0.82 0.12 80);
+  /* Legora-neutral design system — dark (charcoal, never true black) */
+  --background: oklch(0.185 0.004 95);
+  --foreground: oklch(0.93 0.003 95);
+  --paper: oklch(0.21 0.004 95);
+  --ink: oklch(0.93 0.003 95);
+  --ok: oklch(0.70 0.11 155);
+  --ok-soft: oklch(0.30 0.04 155);
+  --run: oklch(0.72 0.10 245);
+  --run-soft: oklch(0.30 0.04 245);
+  --judgment: oklch(0.78 0.12 75);
+  --judgment-soft: oklch(0.32 0.05 75);
+  --blocked: oklch(0.70 0.15 28);
+  --blocked-soft: oklch(0.32 0.05 28);
+
+  --card: oklch(0.225 0.004 95);
+  --card-foreground: oklch(0.93 0.003 95);
+  --popover: oklch(0.225 0.004 95);
+  --popover-foreground: oklch(0.93 0.003 95);
+
+  --lisa-accent: oklch(0.80 0.13 78);
+  --primary: oklch(0.62 0.10 155);
+  --primary-foreground: oklch(0.16 0.02 155);
+
+  --secondary: oklch(0.26 0.004 95);
+  --secondary-foreground: oklch(0.93 0.003 95);
+  --muted: oklch(0.26 0.004 95);
+  --muted-foreground: oklch(0.68 0.004 95);
+  --accent: oklch(0.28 0.008 130);
+  --accent-foreground: oklch(0.93 0.003 95);
+
+  --destructive: oklch(0.62 0.19 25);
+
+  --border: oklch(1 0 0 / 8%);
+  --input: oklch(1 0 0 / 10%);
+  --ring: oklch(0.62 0.10 155);
+
+  --chart-1: oklch(0.62 0.10 155);
+  --chart-2: oklch(0.65 0.10 250);
+  --chart-3: oklch(0.75 0.12 70);
+  --chart-4: oklch(0.65 0.12 300);
+  --chart-5: oklch(0.62 0.15 25);
+
+  --sidebar: oklch(0.155 0.004 95);      /* below the canvas in dark */
+  --sidebar-foreground: oklch(0.85 0.003 95);
+  --sidebar-primary: oklch(0.62 0.10 155);
+  --sidebar-primary-foreground: oklch(0.16 0.02 155);
+  --sidebar-accent: oklch(0.27 0.006 120);
+  --sidebar-accent-foreground: oklch(0.93 0.003 95);
+  --sidebar-border: oklch(1 0 0 / 8%);
+  --sidebar-ring: oklch(0.62 0.10 155);
+  --sidebar-muted: oklch(0.26 0.004 95);
+  --sidebar-muted-foreground: oklch(0.68 0.004 95);
+
+  --elev-1: 0 1px 2px oklch(0 0 0 / 0.3);
+  --elev-2: 0 1px 2px oklch(0 0 0 / 0.3), 0 8px 20px -6px oklch(0 0 0 / 0.45);
+  --elev-3: 0 2px 6px oklch(0 0 0 / 0.35), 0 20px 48px -12px oklch(0 0 0 / 0.6);
+  --glass-specular: oklch(1 0 0 / 0.1);
+  --glass-sheen: linear-gradient(180deg, oklch(1 0 0 / 0.05) 0%, oklch(1 0 0 / 0) 40%);
+  --glass-rim: oklch(1 0 0 / 0.1);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+    /* Apple's SF Pro inspired font rendering */
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    font-feature-settings: "kern" 1, "liga" 1;
+    text-rendering: optimizeLegibility;
+  }
+  
+  /* Apple-style focus rings (excludes dialog surfaces Radix auto-focuses on open,
+     which would otherwise draw an unwanted ring around the whole modal) */
+  *:focus-visible:not([data-slot="dialog-content"]):not([data-slot="sheet-content"]) {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+  }
+  html {
+    caret-color: var(--primary);
+    -webkit-tap-highlight-color: transparent;
+  }
+  
+  /* Remove list styles from sidebar components - no bullet points */
+  [data-sidebar="menu"],
+  [data-sidebar="group-content"] {
+    @apply list-none;
+  }
+  
+  [data-sidebar="menu-item"] {
+    @apply list-none;
+    list-style: none;
+  }
+}
+
+/* Markdown Content Styles */
+.prose {
+  @apply text-foreground;
+}
+
+.prose h1 {
+  @apply text-foreground leading-tight;
+  font-size: 1.375rem; /* 22px */
+  font-weight: 700;
+  margin-top: 2rem;
+  margin-bottom: 1rem;
+}
+
+.prose h2 {
+  @apply text-foreground leading-tight;
+  font-size: 1.25rem; /* 20px */
+  font-weight: 700;
+  margin-top: 1.5rem;
+  margin-bottom: 0.75rem;
+}
+
+.prose h3 {
+  @apply text-foreground leading-tight;
+  font-size: 1.125rem; /* 18px */
+  font-weight: 600;
+  margin-top: 1.25rem;
+  margin-bottom: 0.5rem;
+}
+
+.prose h4 {
+  @apply text-foreground leading-tight;
+  font-size: 1rem; /* 16px */
+  font-weight: 600;
+  margin-top: 1rem;
+  margin-bottom: 0.5rem;
+}
+
+.prose p {
+  @apply text-foreground leading-relaxed;
+  font-size: 1rem; /* 16px */
+  font-weight: 400;
+  margin-bottom: 1rem;
+  line-height: 1.6;
+}
+
+.prose ul {
+  @apply list-disc list-outside text-foreground;
+  font-size: 1rem; /* 16px */
+  font-weight: 400;
+  padding-left: 2.5rem;
+  margin-bottom: 1.25rem;
+  margin-top: 0.5rem;
+}
+
+.prose ol {
+  @apply list-decimal list-outside text-foreground;
+  font-size: 1rem; /* 16px */
+  font-weight: 400;
+  padding-left: 2.5rem;
+  margin-bottom: 1.25rem;
+  margin-top: 0.5rem;
+}
+
+.prose li {
+  @apply text-foreground leading-relaxed;
+  font-size: 1rem; /* 16px */
+  font-weight: 400;
+  margin-bottom: 0.5rem;
+  line-height: 1.6;
+}
+
+/* First level nested lists - significant indentation */
+.prose ul ul,
+.prose ol ol,
+.prose ul ol,
+.prose ol ul {
+  margin-top: 0.5rem;
+  margin-bottom: 0.5rem;
+  padding-left: 2.5rem;
+}
+
+/* Second level nested lists - even more indentation */
+.prose ul ul ul,
+.prose ol ol ol,
+.prose ul ol ul,
+.prose ol ul ol {
+  margin-top: 0.25rem;
+  margin-bottom: 0.25rem;
+  padding-left: 2.5rem;
+}
+
+/* Third level nested lists */
+.prose ul ul ul ul,
+.prose ol ol ol ol,
+.prose ul ol ul ul,
+.prose ol ul ol ol {
+  margin-top: 0.25rem;
+  margin-bottom: 0.25rem;
+  padding-left: 2rem;
+}
+
+/* Ensure proper spacing for nested lists within list items */
+.prose li ul,
+.prose li ol {
+  margin-top: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+
+/* Better spacing between list items */
+.prose li + li {
+  margin-top: 0.75rem;
+}
+
+/* Enhanced spacing for list items with nested content */
+.prose li ul,
+.prose li ol {
+  margin-bottom: 0.75rem;
+}
+
+/* Ensure list markers are properly positioned and styled */
+.prose ul li::marker {
+  @apply text-foreground;
+  font-size: 0.9rem;
+}
+
+.prose ol li::marker {
+  @apply text-foreground font-medium;
+  font-size: 0.9rem;
+}
+
+/* Bold text in lists stays inline */
+.prose li strong {
+  font-weight: 700;
+}
+
+/* Better paragraph spacing within list items */
+.prose li p {
+  font-size: 1rem; /* 16px */
+  font-weight: 400;
+  margin-bottom: 0.5rem;
+  margin-top: 0.25rem;
+}
+
+/* Ensure proper indentation for mixed content in lists */
+.prose li > *:not(ul):not(ol) {
+  @apply ml-0;
+}
+
+/* Professional document spacing improvements */
+.prose {
+  @apply leading-relaxed;
+  line-height: 1.6;
+  font-size: 1rem; /* 16px base font size */
+  font-weight: 400;
+}
+
+/* Better spacing for sections */
+.prose > * + * {
+  margin-top: 1rem;
+}
+
+/* Enhanced spacing for major sections */
+.prose h1 + *,
+.prose h2 + * {
+  margin-top: 0.5rem;
+}
+
+/* Professional list item content spacing */
+.prose li > p:first-child {
+  margin-top: 0;
+}
+
+.prose li > p:last-child {
+  margin-bottom: 0;
+}
+
+/* Better visual separation for nested content */
+.prose li ul,
+.prose li ol {
+  @apply border-l border-border/30;
+  margin-left: 1rem;
+  padding-left: 1.5rem;
+}
+
+/* Professional numbering for ordered lists */
+.prose ol {
+  counter-reset: item;
+}
+
+.prose ol li {
+  @apply relative;
+}
+
+/* Enhanced readability for complex nested structures */
+.prose li ul,
+.prose li ol {
+  padding-bottom: 1rem;
+}
+
+/* Additional professional spacing improvements */
+.prose blockquote {
+  margin: 1rem 0;
+  padding: 1rem 1.5rem;
+  border-left: 4px solid;
+  @apply border-l-primary bg-muted/30 rounded-r-lg;
+}
+
+.prose hr {
+  margin: 1.5rem 0;
+  @apply border-border;
+}
+
+.prose table {
+  margin: 1rem 0;
+}
+
+.prose pre {
+  margin: 1rem 0;
+  padding: 1rem;
+}
+
+/* Better spacing for code blocks */
+.prose code {
+  padding: 0.25rem 0.5rem;
+  margin: 0 0.125rem;
+}
+
+/* Enhanced spacing for emphasis elements */
+.prose strong {
+  font-weight: 700;
+}
+
+.prose em {
+  font-size: 1rem; /* 16px - same as body text */
+  font-weight: 400;
+  font-style: italic;
+  margin: 0 0.125rem;
+  @apply text-foreground;
+}
+
+.prose code {
+  @apply bg-muted px-1.5 py-0.5 rounded text-sm font-mono text-foreground;
+}
+
+.prose pre {
+  @apply bg-muted border rounded-md p-4 overflow-x-auto mb-4;
+}
+
+.prose pre code {
+  @apply bg-transparent p-0 text-foreground;
+}
+
+.prose blockquote {
+  @apply border-l-4 border-l-primary pl-4 italic text-muted-foreground bg-muted/30 py-2 rounded-r mb-4;
+}
+
+.prose table {
+  @apply w-full border-collapse mb-4;
+}
+
+.prose th {
+  @apply border border-border px-3 py-2 text-left font-semibold text-foreground bg-muted;
+}
+
+.prose td {
+  @apply border border-border px-3 py-2 text-foreground;
+}
+
+.prose a {
+  @apply text-primary hover:underline;
+}
+
+.prose img {
+  @apply max-w-full h-auto rounded-lg border border-border shadow-sm my-4;
+}
+
+/* Syntax Highlighting - GitHub Dark Style */
+.dark pre code.hljs {
+  @apply bg-transparent;
+  color: #e6edf3;
+}
+
+.dark code.hljs {
+  @apply bg-muted;
+  color: #e6edf3;
+}
+
+/* Keywords - Blue */
+.dark .hljs-keyword,
+.dark .hljs-selector-tag,
+.dark .hljs-literal,
+.dark .hljs-section,
+.dark .hljs-doctag,
+.dark .hljs-type,
+.dark .hljs-selector-class,
+.dark .hljs-selector-id {
+  color: #79c0ff;
+}
+
+/* Strings - Green/Cyan */
+.dark .hljs-string,
+.dark .hljs-regexp,
+.dark .hljs-addition,
+.dark .hljs-attribute,
+.dark .hljs-meta-string {
+  color: #a5d6ff;
+}
+
+/* Numbers - Purple */
+.dark .hljs-number,
+.dark .hljs-built_in,
+.dark .hljs-builtin-name,
+.dark .hljs-literal,
+.dark .hljs-type,
+.dark .hljs-params {
+  color: #d2a8ff;
+}
+
+/* Comments - Gray */
+.dark .hljs-comment,
+.dark .hljs-quote {
+  color: #8b949e;
+  font-style: italic;
+}
+
+/* Functions - Yellow/Orange */
+.dark .hljs-function,
+.dark .hljs-title,
+.dark .hljs-title.function_,
+.dark .hljs-title.class_,
+.dark .hljs-title.class {
+  color: #ffa657;
+}
+
+/* Variables - Orange */
+.dark .hljs-variable,
+.dark .hljs-template-variable,
+.dark .hljs-attr,
+.dark .hljs-variable.language_ {
+  color: #ff7b72;
+}
+
+/* Tags/Names - Green */
+.dark .hljs-tag,
+.dark .hljs-name {
+  color: #7ee787;
+}
+
+/* Operators */
+.dark .hljs-operator,
+.dark .hljs-punctuation {
+  color: #ff7b72;
+}
+
+/* Light mode syntax highlighting */
+:root:not(.dark) pre code.hljs {
+  @apply bg-transparent;
+  color: #24292f;
+}
+
+:root:not(.dark) code.hljs {
+  @apply bg-muted;
+  color: #24292f;
+}
+
+:root:not(.dark) .hljs-keyword,
+:root:not(.dark) .hljs-selector-tag,
+:root:not(.dark) .hljs-type {
+  color: #cf222e;
+}
+
+:root:not(.dark) .hljs-string,
+:root:not(.dark) .hljs-regexp {
+  color: #0a3069;
+}
+
+:root:not(.dark) .hljs-number,
+:root:not(.dark) .hljs-built_in {
+  color: #8250df;
+}
+
+:root:not(.dark) .hljs-comment,
+:root:not(.dark) .hljs-quote {
+  color: #6e7781;
+  font-style: italic;
+}
+
+:root:not(.dark) .hljs-function,
+:root:not(.dark) .hljs-title {
+  color: #8250df;
+}
+
+:root:not(.dark) .hljs-variable {
+  color: #953800;
+}
+
+:root:not(.dark) .hljs-tag,
+:root:not(.dark) .hljs-name {
+  color: #116329;
+}
+
+/* Math Equations */
+.katex {
+  @apply text-foreground;
+}
+
+.katex-display {
+  @apply my-4;
+}
+
+/* File Type Icons */
+.file-icon {
+  @apply w-8 h-8 flex-shrink-0;
+}
+
+.file-icon.image {
+  @apply text-green-500;
+}
+
+.file-icon.video {
+  @apply text-blue-500;
+}
+
+.file-icon.audio {
+  @apply text-purple-500;
+}
+
+.file-icon.code {
+  @apply text-orange-500;
+}
+
+.file-icon.document {
+  @apply text-blue-500;
+}
+
+.file-icon.file {
+  @apply text-gray-500;
+}
+
+/* Task Lists */
+.prose ul.task-list {
+  @apply list-none;
+  font-size: 1rem; /* 16px */
+  font-weight: 400;
+  padding-left: 2.5rem;
+  margin-bottom: 1.25rem;
+  margin-top: 0.5rem;
+}
+
+.prose li.task-list-item {
+  @apply flex items-start gap-3;
+  font-size: 1rem; /* 16px */
+  font-weight: 400;
+  margin-bottom: 0.5rem;
+  line-height: 1.6;
+}
+
+.prose li.task-list-item input[type="checkbox"] {
+  @apply mt-1 h-4 w-4 rounded border-border text-primary focus:ring-primary;
+}
+
+.prose li.task-list-item input[type="checkbox"]:checked {
+  @apply bg-primary border-primary;
+}
+
+/* Enhanced Code Blocks */
+.prose pre {
+  @apply relative;
+}
+
+.prose pre::before {
+  content: attr(data-language);
+  @apply absolute top-2 right-2 text-xs text-muted-foreground font-mono bg-muted/80 px-2 py-1 rounded;
+}
+
+/* Strikethrough */
+.prose del {
+  @apply text-muted-foreground;
+}
+
+/* Horizontal Rules */
+.prose hr {
+  @apply border-border my-6;
+}
+
+/* Smooth scrolling - Apple style */
+html {
+  scroll-behavior: smooth;
+  /* Keep the page from shifting sideways when one tab scrolls and the next does not. */
+  scrollbar-gutter: stable;
+}
+
+/* Better focus rings - Handled in base layer above */
+
+/* Apple-style scrollbars - minimal and elegant */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  @apply bg-transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(0, 0, 0, 0.2);
+  border-radius: 100px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(0, 0, 0, 0.35);
+  background-clip: padding-box;
+}
+
+.dark ::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.2);
+  background-clip: padding-box;
+}
+
+.dark ::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.35);
+  background-clip: padding-box;
+}
+
+/* Firefox scrollbar - Apple style */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(0, 0, 0, 0.2) transparent;
+}
+
+.dark * {
+  scrollbar-color: rgba(255, 255, 255, 0.2) transparent;
+}
+
+/* Streamdown (MessageResponse) ChatGPT-style list rendering */
+/* Target Streamdown's output with multiple selectors for compatibility */
+/* But exclude sidebar elements */
+[data-streamdown] ul:not([data-sidebar]),
+.streamdown ul:not([data-sidebar]),
+[class*="streamdown"] ul:not([data-sidebar]) {
+  list-style-type: disc;
+  margin: 0.5rem 0;
+  padding-left: 1.5rem;
+  line-height: 1.75;
+  list-style-position: outside;
+}
+
+[data-streamdown] ul li:not([data-sidebar]),
+.streamdown ul li:not([data-sidebar]),
+[class*="streamdown"] ul li:not([data-sidebar]) {
+  margin: 0.125rem 0;
+  padding-left: 0.25rem;
+  line-height: 1.75;
+  display: list-item;
+}
+
+/* Compact bullet points - ChatGPT style */
+[data-streamdown] ul li::marker,
+.streamdown ul li::marker,
+[class*="streamdown"] ul li::marker {
+  color: currentColor;
+  font-size: 0.75rem;
+}
+
+/* Remove excessive spacing between list items - ChatGPT compact style */
+[data-streamdown] ul li + li,
+.streamdown ul li + li,
+[class*="streamdown"] ul li + li {
+  margin-top: 0.125rem;
+}
+
+/* Target ul elements within message containers for ChatGPT-style rendering */
+/* This ensures lists in chat messages have compact spacing - but NOT in sidebars */
+div[class*="rounded-2xl"]:not([data-slot*="sidebar"]) ul,
+div[class*="bg-transparent"]:not([data-slot*="sidebar"]) ul,
+div[class*="bg-muted"]:not([data-slot*="sidebar"]) ul {
+  list-style-type: disc;
+  margin: 0.5rem 0;
+  padding-left: 1.5rem;
+  line-height: 1.75;
+}
+
+div[class*="rounded-2xl"]:not([data-slot*="sidebar"]) ul li,
+div[class*="bg-transparent"]:not([data-slot*="sidebar"]) ul li,
+div[class*="bg-muted"]:not([data-slot*="sidebar"]) ul li {
+  margin: 0.125rem 0;
+  padding-left: 0.25rem;
+  line-height: 1.75;
+}
+
+div[class*="rounded-2xl"]:not([data-slot*="sidebar"]) ul li + li,
+div[class*="bg-transparent"]:not([data-slot*="sidebar"]) ul li + li,
+div[class*="bg-muted"]:not([data-slot*="sidebar"]) ul li + li {
+  margin-top: 0.125rem;
+}
+
+/* Ordered lists */
+[data-streamdown] ol,
+.streamdown ol {
+  list-style-type: decimal;
+  margin: 0.5rem 0;
+  padding-left: 1.5rem;
+  line-height: 1.75;
+}
+
+[data-streamdown] ol li,
+.streamdown ol li {
+  margin: 0.25rem 0;
+  padding-left: 0.25rem;
+  line-height: 1.75;
+}
+
+/* Paragraphs in Streamdown */
+[data-streamdown] p,
+.streamdown p {
+  margin: 0.75rem 0;
+  line-height: 1.75;
+}
+
+[data-streamdown] p:first-child,
+.streamdown p:first-child {
+  margin-top: 0;
+}
+
+[data-streamdown] p:last-child,
+.streamdown p:last-child {
+  margin-bottom: 0;
+}
+
+/* Headings */
+[data-streamdown] h1,
+[data-streamdown] h2,
+[data-streamdown] h3,
+[data-streamdown] h4,
+[data-streamdown] h5,
+[data-streamdown] h6,
+.streamdown h1,
+.streamdown h2,
+.streamdown h3,
+.streamdown h4,
+.streamdown h5,
+.streamdown h6 {
+  margin: 1rem 0 0.5rem 0;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+[data-streamdown] h1:first-child,
+[data-streamdown] h2:first-child,
+[data-streamdown] h3:first-child,
+[data-streamdown] h4:first-child,
+[data-streamdown] h5:first-child,
+[data-streamdown] h6:first-child,
+.streamdown h1:first-child,
+.streamdown h2:first-child,
+.streamdown h3:first-child,
+.streamdown h4:first-child,
+.streamdown h5:first-child,
+.streamdown h6:first-child {
+  margin-top: 0;
+}
+
+/* Code blocks */
+[data-streamdown] pre,
+.streamdown pre {
+  margin: 0.75rem 0;
+  padding: 1rem;
+  border-radius: 0.375rem;
+  overflow-x: auto;
+}
+
+[data-streamdown] code,
+.streamdown code {
+  font-size: 0.875rem;
+  font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+}
+
+[data-streamdown] pre code,
+.streamdown pre code {
+  padding: 0;
+  background: transparent;
+}
+
+/* Inline code */
+[data-streamdown] :not(pre) > code,
+.streamdown :not(pre) > code {
+  padding: 0.125rem 0.375rem;
+  border-radius: 0.25rem;
+  background: oklch(from var(--muted) l c h / 0.5);
+}
+
+/* Blockquotes */
+[data-streamdown] blockquote,
+.streamdown blockquote {
+  margin: 0.75rem 0;
+  padding-left: 1rem;
+  border-left: 3px solid oklch(from var(--primary) l c h / 0.3);
+  color: oklch(from var(--muted-foreground) l c h);
+  font-style: italic;
+}
+
+/* Links */
+[data-streamdown] a,
+.streamdown a {
+  color: oklch(from var(--primary) l c h);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+[data-streamdown] a:hover,
+.streamdown a:hover {
+  text-decoration: none;
+}
+
+/* Strong and emphasis */
+[data-streamdown] strong,
+.streamdown strong {
+  font-weight: 600;
+}
+
+[data-streamdown] em,
+.streamdown em {
+  font-style: italic;
+}
+
+/* Tables */
+[data-streamdown] table,
+.streamdown table {
+  margin: 0.75rem 0;
+  border-collapse: collapse;
+  width: 100%;
+}
+
+[data-streamdown] table th,
+[data-streamdown] table td,
+.streamdown table th,
+.streamdown table td {
+  padding: 0.5rem;
+  border: 1px solid oklch(from var(--border) l c h / 0.5);
+}
+
+[data-streamdown] table th,
+.streamdown table th {
+  font-weight: 600;
+  background: oklch(from var(--muted) l c h / 0.3);
+}
+
+/* Horizontal rules */
+[data-streamdown] hr,
+.streamdown hr {
+  margin: 1rem 0;
+  border: none;
+  border-top: 1px solid oklch(from var(--border) l c h / 0.5);
+}
+
+/* Legal Document Formatting Styles */
+.prose-legal {
+  @apply text-foreground;
+  font-size: 12pt; /* 16px base font size */
+  line-height: 2.0; /* Double spacing for legal documents */
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+/* Legal document paragraphs - block format */
+.prose-legal p {
+  font-size: 12pt;
+  line-height: 2.0;
+  margin-bottom: 12pt; /* Space between paragraphs (block format) */
+  margin-top: 0;
+  text-indent: 0; /* No first-line indentation (block format) */
+  text-align: left;
+  @apply text-foreground;
+}
+
+/* Legal document headings */
+.prose-legal h1 {
+  font-size: 18pt;
+  font-weight: 700;
+  line-height: 1.4;
+  margin-top: 24pt;
+  margin-bottom: 12pt;
+  text-align: left;
+  @apply text-foreground;
+}
+
+.prose-legal h2 {
+  font-size: 16pt;
+  font-weight: 700;
+  line-height: 1.4;
+  margin-top: 20pt;
+  margin-bottom: 10pt;
+  text-align: left;
+  @apply text-foreground;
+}
+
+.prose-legal h3 {
+  font-size: 14pt;
+  font-weight: 600;
+  line-height: 1.4;
+  margin-top: 16pt;
+  margin-bottom: 8pt;
+  text-align: left;
+  @apply text-foreground;
+}
+
+.prose-legal h4 {
+  font-size: 12pt;
+  font-weight: 600;
+  line-height: 1.4;
+  margin-top: 12pt;
+  margin-bottom: 6pt;
+  text-align: left;
+  @apply text-foreground;
+}
+
+/* Legal document lists */
+.prose-legal ul,
+.prose-legal ol {
+  font-size: 12pt;
+  line-height: 2.0;
+  margin-top: 12pt;
+  margin-bottom: 12pt;
+  padding-left: 2rem;
+  @apply text-foreground;
+}
+
+.prose-legal li {
+  font-size: 12pt;
+  line-height: 2.0;
+  margin-bottom: 6pt;
+  @apply text-foreground;
+}
+
+/* Legal document emphasis */
+.prose-legal strong {
+  font-weight: 700;
+  @apply text-foreground;
+}
+
+.prose-legal em {
+  font-style: italic;
+  @apply text-foreground;
+}
+
+/* Legal document links */
+.prose-legal a {
+  @apply text-primary underline;
+  text-underline-offset: 2px;
+}
+
+.prose-legal a:hover {
+  @apply text-primary/80;
+}
+
+/* Legal document blockquotes */
+.prose-legal blockquote {
+  margin: 12pt 0;
+  padding: 12pt 16pt;
+  border-left: 4px solid;
+  @apply border-l-primary bg-muted/30;
+  font-size: 12pt;
+  line-height: 2.0;
+  font-style: italic;
+}
+
+/* Legal document tables */
+.prose-legal table {
+  font-size: 12pt;
+  line-height: 1.5;
+  margin: 12pt 0;
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.prose-legal th {
+  font-size: 12pt;
+  font-weight: 600;
+  padding: 8pt;
+  border: 1px solid;
+  @apply border-border bg-muted text-foreground;
+  text-align: left;
+}
+
+.prose-legal td {
+  font-size: 12pt;
+  padding: 8pt;
+  border: 1px solid;
+  @apply border-border text-foreground;
+}
+
+/* Legal document code */
+.prose-legal code {
+  font-size: 11pt;
+  @apply bg-muted px-1.5 py-0.5 rounded text-foreground;
+  font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+}
+
+.prose-legal pre {
+  font-size: 11pt;
+  margin: 12pt 0;
+  padding: 12pt;
+  @apply bg-muted border border-border rounded;
+  overflow-x: auto;
+}
+
+.prose-legal pre code {
+  @apply bg-transparent p-0;
+}
+
+/* Legal document horizontal rules */
+.prose-legal hr {
+  margin: 12pt 0;
+  border: none;
+  border-top: 1px solid;
+  @apply border-border;
+}
+/* ========================================
+   PROFESSIONAL UI REFINEMENTS - APPLE STYLE
+   ======================================== */
+
+/* Professional spacing and alignment */
+[role="main"],
+main {
+  @apply space-y-0;
+}
+
+/* Remove default ul/ol styling inside content areas but keep in prose */
+[role="main"] ul:not(.prose ul),
+[role="main"] ol:not(.prose ol) {
+  @apply list-none;
+}
+
+/* Badge consistency */
+[data-slot="badge"] {
+  @apply inline-flex items-center;
+}
+
+/* Input focus enhancement (exclude input-group so assistant bar has no focus line;
+   exclude command-input so the search/command palette field has no focus border) */
+input:focus-visible:not([data-slot="input-group-control"]):not([data-slot="command-input"]) {
+  @apply border-primary/50;
+}
+
+/* Assistant input bar: no focus ring or outline when clicking the textarea */
+[data-slot="input-group-control"]:focus,
+[data-slot="input-group-control"]:focus-visible {
+  box-shadow: none !important;
+  outline: none !important;
+}
+
+/* Command palette search field: no focus ring (the field auto-focuses on open,
+   so the ring reads as a permanent border rather than a keyboard focus cue) */
+[data-slot="command-input"]:focus,
+[data-slot="command-input"]:focus-visible {
+  box-shadow: none !important;
+  outline: none !important;
+}
+[data-slot="input-group"]:focus-within {
+  border-color: var(--input);
+  box-shadow: 0px 1px 2px rgba(0, 0, 0, 0.04), 0px 0px 0px 1px rgba(0, 0, 0, 0.06);
+}
+
+/* Icon consistency */
+[role="img"],
+svg {
+  @apply inline-block;
+}
+
+/* Dialog backdrop blur enhancement */
+[data-slot="dialog-overlay"] {
+  @apply backdrop-blur-[2px];
+}
+
+/* Consistent text selection color */
+::selection {
+  @apply bg-primary/20 text-foreground;
+}
+
+::-moz-selection {
+  @apply bg-primary/20 text-foreground;
+}
+
+/* Smooth streaming: GPU-accelerated scroll container */
+[role="log"] {
+  will-change: scroll-position;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Off-screen messages skip rendering for performance */
+[role="log"] > div > div:not(:last-child) {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 120px;
+}
+
+/* Streaming cursor: blinking caret at end of active Streamdown */
+[data-streamdown][data-mode="streaming"]::after {
+  content: "";
+  display: inline-block;
+  width: 2px;
+  height: 1.1em;
+  margin-left: 1px;
+  vertical-align: text-bottom;
+  background: currentColor;
+  opacity: 0.7;
+  animation: streamdown-blink 0.8s steps(2) infinite;
+}
+
+@keyframes streamdown-blink {
+  0% { opacity: 0.7; }
+  50% { opacity: 0; }
+}
+
+/* While dragging the sidebar rail, kill width/margin transitions so the panel
+   tracks the cursor 1:1 instead of easing behind it. */
+[data-sidebar-resizing] [data-slot="sidebar-gap"],
+[data-sidebar-resizing] [data-slot="sidebar-container"],
+[data-sidebar-resizing] [data-slot="sidebar-inset"] {
+  transition: none !important;
+}
+
+[data-sidebar-resizing] {
+  cursor: col-resize;
+}
+
+/* Smooth expand/collapse for the agent activity timeline */
+@keyframes activity-collapse-down {
+  from { height: 0; opacity: 0; }
+  to { height: var(--radix-collapsible-content-height); opacity: 1; }
+}
+@keyframes activity-collapse-up {
+  from { height: var(--radix-collapsible-content-height); opacity: 1; }
+  to { height: 0; opacity: 0; }
+}
+.activity-content {
+  overflow: hidden;
+}
+.activity-content[data-state="open"] {
+  animation: activity-collapse-down 220ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+.activity-content[data-state="closed"] {
+  animation: activity-collapse-up 180ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+/* Mobile friendly touch targets — legacy surfaces only. The OS product sets
+   html[data-os] and sizes its own controls (dense filters, segmented controls
+   and table actions would otherwise inflate to 44px and break alignment). */
+@media (max-width: 640px) {
+  html:not([data-os]) button {
+    @apply min-h-[44px] min-w-[44px];
+  }
+
+  html:not([data-os]) [role="button"] {
+    @apply min-h-[44px];
+  }
+}
+/* ── Doc view page canvas (unified-docs spec §2) ─────────────────────────── */
+/* Faint page-break guide every A4 page height (1123px at 96dpi), offset by
+   the sheet's top padding so guides land where physical page breaks would. */
+.doc-page {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent 1122px,
+    var(--border) 1122px,
+    var(--border) 1123px
+  );
+  background-origin: content-box;
+}
+
+/* Word/GDocs-adjacent document typography inside the sheet. */
+.doc-page .tiptap {
+  font-size: 12pt;
+  line-height: 1.55;
+}
+.doc-page .tiptap table {
+  border-collapse: collapse;
+  width: 100%;
+}
+.doc-page .tiptap td,
+.doc-page .tiptap th {
+  border: 1px solid var(--border);
+  padding: 0.35rem 0.5rem;
+  vertical-align: top;
+}
+.doc-page .tiptap th {
+  background: var(--muted);
+}
+.doc-page .tiptap .selectedCell {
+  outline: 2px solid var(--ring);
+  outline-offset: -2px;
+}
+
+/* Print: show only the document sheet, full-bleed on A4. */
+@media print {
+  body:has(.doc-page) * {
+    visibility: hidden;
+  }
+  body:has(.doc-page) .doc-page,
+  body:has(.doc-page) .doc-page * {
+    visibility: visible;
+  }
+  body:has(.doc-page) .doc-page {
+    position: absolute;
+    inset: 0;
+    width: auto;
+    min-height: auto;
+    margin: 0;
+    padding: 0;
+    border: none;
+    box-shadow: none;
+    background-image: none;
+  }
+  @page {
+    size: A4;
+    margin: 2cm;
+  }
+}
+
+/* Collaboration carets (tiptap collaboration-caret) */
+.collaboration-caret__caret {
+  border-left: 1px solid;
+  border-right: 1px solid;
+  margin-left: -1px;
+  margin-right: -1px;
+  pointer-events: none;
+  position: relative;
+  word-break: normal;
+}
+.collaboration-caret__label {
+  border-radius: 3px 3px 3px 0;
+  color: #fff;
+  font-size: 10px;
+  font-weight: 600;
+  left: -1px;
+  line-height: normal;
+  padding: 0.1rem 0.3rem;
+  position: absolute;
+  top: -1.35em;
+  user-select: none;
+  white-space: nowrap;
+}
+
+/* Inline comment anchors */
+.doc-comment-mark {
+  background: color-mix(in oklab, #f59e0b 22%, transparent);
+  border-bottom: 2px solid color-mix(in oklab, #f59e0b 65%, transparent);
+  cursor: pointer;
+}
+
+/* ─────────────────────────────────────────────────────────────────────────
+   Live voice input — the composer while recording.
+
+   Deliberately has NO coloured ring. An accent-coloured border here reads as
+   an alert (and picks up the brand green, which fights the composer's own
+   border). The recording state is already unambiguous from the red dot, the
+   timer, and the textarea being replaced — all this adds is a neutral halo
+   that breathes with --voice-level, which the recorder writes per audio frame.
+   ───────────────────────────────────────────────────────────────────────── */
+
+@property --voice-level {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+.voice-active {
+  position: relative;
+  isolation: isolate;
+}
+
+.voice-active::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 0;
+  box-shadow: 0 0 calc(8px + var(--voice-level) * 14px)
+    color-mix(
+      in oklab,
+      var(--foreground) calc(4% + var(--voice-level) * 9%),
+      transparent
+    );
+  transition: box-shadow 120ms linear;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .voice-active::after {
+    transition: none;
+  }
+}
+
+/* Nyaya Setu — Nyaya Setu-written documents (memos, matrices, chat) */
+.prose-os { font-size: 0.925rem; line-height: 1.7; color: var(--foreground); }
+.prose-os h1 { font-family: var(--font-serif-display), Georgia, serif; font-weight: 400; font-size: 1.6rem; line-height: 1.25; margin: 0.2em 0 0.8em; letter-spacing: -0.01em; }
+.prose-os h2 { font-size: 1.02rem; font-weight: 600; margin: 1.8em 0 0.6em; padding-top: 0.9em; border-top: 1px solid var(--border); }
+.prose-os h3 { font-size: 0.95rem; font-weight: 600; margin: 1.3em 0 0.4em; }
+.prose-os p { margin: 0.65em 0; }
+.prose-os ul, .prose-os ol { margin: 0.5em 0 0.8em; padding-left: 1.25em; }
+.prose-os ul { list-style: disc; }
+.prose-os ol { list-style: decimal; }
+.prose-os li { margin: 0.25em 0; }
+.prose-os li::marker { color: var(--muted-foreground); }
+.prose-os strong { font-weight: 600; }
+.prose-os em { color: var(--muted-foreground); }
+.prose-os blockquote { font-family: var(--font-serif-display), Georgia, serif; border-left: 2px solid var(--border); padding-left: 1em; color: var(--muted-foreground); }
+.prose-os code { font-family: var(--font-geist-mono); font-size: 0.85em; background: var(--muted); padding: 0.1em 0.3em; border-radius: 4px; }
+.prose-os > :first-child { margin-top: 0; }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   Nyaya Setu — Liquid Glass for the web
+   Chrome only: sidebar, sticky bars, tab bars, palette, sheets, dialogs,
+   popovers, menus, floating toolbars. Documents, tables and evidence stay
+   opaque and crisp. The material is the paper background thinned out, blurred
+   and saturated so whatever scrolls beneath tints it; a specular top edge and
+   a hairline rim give it a physical edge. Opaque under reduced transparency,
+   high contrast, or where backdrop-filter is unsupported.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* Bars and rails: light material, rim only on the edge that meets content. */
+@utility glass {
+  background-color: var(--glass-tint);
+  background-image: var(--glass-sheen);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  box-shadow: inset 0 1px 0 0 var(--glass-specular);
+  @media (prefers-reduced-transparency: reduce) {
+    background-color: var(--background);
+    background-image: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  @media (prefers-contrast: more) {
+    background-color: var(--background);
+    background-image: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    background-color: var(--background);
+  }
+}
+
+/* Floating surfaces (palette, sheets, dialogs, popovers, menus): denser tint,
+   deeper blur, full rim + specular edge, real elevation. */
+@utility glass-strong {
+  background-color: var(--glass-tint-strong);
+  background-image: var(--glass-sheen);
+  -webkit-backdrop-filter: blur(var(--glass-blur-strong)) saturate(var(--glass-saturate));
+  backdrop-filter: blur(var(--glass-blur-strong)) saturate(var(--glass-saturate));
+  box-shadow:
+    inset 0 1px 0 0 var(--glass-specular),
+    inset 0 0 0 1px var(--glass-rim),
+    var(--elev-3);
+  @media (prefers-reduced-transparency: reduce) {
+    background-color: var(--popover);
+    background-image: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  @media (prefers-contrast: more) {
+    background-color: var(--popover);
+    background-image: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    background-color: var(--popover);
+  }
+}
+
+/* Sticky bar inside a centred column: the material bleeds to the viewport
+   edges (the shell's <main> clips horizontal overflow). Needs `relative`/`sticky`. */
+@utility glass-bleed {
+  isolation: isolate;
+  &::before {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    left: 50%;
+    width: 100vw;
+    transform: translateX(-50%);
+    z-index: -1;
+    pointer-events: none;
+    border-bottom: 1px solid color-mix(in oklab, var(--foreground) 7%, transparent);
+    background-color: var(--glass-tint);
+    background-image: var(--glass-sheen);
+    -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+    backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+    box-shadow: inset 0 1px 0 0 var(--glass-specular);
+    transition: box-shadow var(--dur-2) var(--ease-out);
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    &::before { background-color: var(--background); background-image: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  }
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    &::before { background-color: var(--background); }
+  }
+}
+
+/* Lifted state for a stuck bar (pairs with glass-bleed). */
+@utility glass-bleed-lifted {
+  &::before { box-shadow: inset 0 1px 0 0 var(--glass-specular), 0 10px 24px -18px oklch(0.25 0.02 85 / 0.35); }
+}
+
+/* Interactive glass controls (floating toolbar buttons): press feedback. */
+@utility glass-press {
+  transition: transform var(--dur-1) var(--ease-out), background-color var(--dur-1) var(--ease-out);
+  &:active { transform: scale(0.97); }
+}
+
+/* Glass control: floating pill controls (Ask Nyaya Setu, the voice button). */
+@utility glass-control {
+  position: relative;
+  isolation: isolate;
+  background-color: var(--glass-tint-strong);
+  background-image: var(--glass-sheen);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  box-shadow: inset 0 1px 0 0 var(--glass-specular), inset 0 0 0 1px var(--glass-rim), var(--elev-1);
+  transition: box-shadow var(--dur-2) var(--ease-out), background-color var(--dur-2) var(--ease-out), transform var(--dur-1) var(--ease-out);
+  &:hover { box-shadow: inset 0 1px 0 0 var(--glass-specular), inset 0 0 0 1px var(--glass-rim), var(--elev-2); }
+  &:active { transform: scale(0.985); }
+  @media (prefers-reduced-transparency: reduce) {
+    background-color: var(--card); background-image: none; -webkit-backdrop-filter: none; backdrop-filter: none;
+  }
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    background-color: var(--card);
+  }
+}
+
+/* The floating sidebar: a slab of the rail colour thinned to glass, inset from
+   the window so the ambient canvas shows around and through it. */
+@utility glass-panel {
+  background-color: color-mix(in oklab, var(--sidebar) 74%, transparent);
+  background-image: var(--glass-sheen);
+  -webkit-backdrop-filter: blur(var(--glass-blur-strong)) saturate(var(--glass-saturate));
+  backdrop-filter: blur(var(--glass-blur-strong)) saturate(var(--glass-saturate));
+  box-shadow: inset 0 1px 0 0 var(--glass-specular), inset 0 0 0 1px var(--glass-rim), var(--elev-2);
+  @media (prefers-reduced-transparency: reduce) {
+    background-color: var(--sidebar); background-image: none; -webkit-backdrop-filter: none; backdrop-filter: none;
+  }
+  @media (prefers-contrast: more) {
+    background-color: var(--sidebar); background-image: none; -webkit-backdrop-filter: none; backdrop-filter: none;
+  }
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    background-color: var(--sidebar);
+  }
+}
+
+/* Elevation utilities — declare depth once (border OR shadow, not both). */
+@utility elev-1 { box-shadow: var(--elev-1); }
+@utility elev-2 { box-shadow: var(--elev-2); }
+@utility elev-3 { box-shadow: var(--elev-3); }
+
+/* Scrim behind sheets and dialogs: warm ink, light enough to keep context. */
+@utility scrim {
+  background-color: oklch(0.22 0.01 85 / 0.22);
+  @media (prefers-reduced-transparency: reduce) { background-color: oklch(0.22 0.01 85 / 0.45); }
+}
+
+/* Numerals in data: tabular, slashed-zero off, lining. */
+@utility nums {
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+/* Hairline row hover for dense tables and lists. */
+@utility row-hover {
+  transition: background-color var(--dur-1) var(--ease-out);
+  &:hover { background-color: color-mix(in oklab, var(--foreground) 3%, transparent); }
+}
+
+/* Reduced motion: keep state changes, drop travel. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* The sidebar wordmark: a band in the site's flag colours sweeps across it
+ * once every few seconds (the tw-shimmer look, in three colours). India:
+ * saffron, white (navy on light) and green. US: red, white and blue (red,
+ * blue, red on light). */
+.brand-shimmer, .brand-shimmer-mark {
+  --flag-1: #ff9933;
+  --flag-2: #000080;
+  --flag-3: #138808;
+}
+.brand-shimmer {
+  background-image: linear-gradient(100deg, currentColor 0 42%, var(--flag-1) 46%, var(--flag-2) 50%, var(--flag-3) 54%, currentColor 58% 100%);
+  background-size: 320% 100%;
+  background-position: 100% 0;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: brand-shimmer 7s ease-in-out 1.5s infinite;
+}
+.dark :is(.brand-shimmer, .brand-shimmer-mark) { --flag-2: #ffffff; }
+/* US: Old Glory red, white and blue. Blue is lifted on dark so it still reads. */
+[data-country="US"] :is(.brand-shimmer, .brand-shimmer-mark) { --flag-1: #b22234; --flag-2: #3c3b6e; --flag-3: #b22234; }
+.dark [data-country="US"] :is(.brand-shimmer, .brand-shimmer-mark) { --flag-1: #b22234; --flag-2: #ffffff; --flag-3: #5b6ad0; }
+@keyframes brand-shimmer {
+  0% { background-position: 100% 0; }
+  22%, 100% { background-position: 0 0; }
+}
+/* The signed-in person's avatar: a soft ring that blends through the site's
+ * flag colours (washed out, never solid bands). */
+.country-ring {
+  --ring-1: #ff9933; --ring-2: #ffffff; --ring-3: #138808;
+  background: conic-gradient(from 210deg,
+    color-mix(in oklch, var(--ring-1) 70%, transparent),
+    color-mix(in oklch, var(--ring-2) 55%, transparent),
+    color-mix(in oklch, var(--ring-3) 70%, transparent),
+    color-mix(in oklch, var(--ring-2) 55%, transparent),
+    color-mix(in oklch, var(--ring-1) 70%, transparent));
+}
+:root:not(.dark) .country-ring { --ring-2: #8b8fd6; }
+[data-country="US"].country-ring { --ring-1: #b22234; --ring-2: #ffffff; --ring-3: #3c3b6e; }
+.dark [data-country="US"].country-ring { --ring-3: #5b6ad0; }
+:root:not(.dark) [data-country="US"].country-ring { --ring-2: #c9cbe0; }
+
+/* The name as it swaps in (sidebar wordmark): one sweep shortly after it lands. */
+.brand-shimmer.brand-shimmer-once { animation: brand-shimmer-once 1.6s ease-in-out 0.5s 1 both; }
+@keyframes brand-shimmer-once {
+  from { background-position: 100% 0; }
+  to { background-position: 0 0; }
+}
+
+/* The collapsed mark: the same band crosses the logo on the same beat. */
+.brand-shimmer-sweep {
+  transform: translateX(-512px);
+  animation: brand-shimmer-sweep 7s ease-in-out 1.5s infinite;
+}
+@keyframes brand-shimmer-sweep {
+  0% { transform: translateX(-512px); }
+  22%, 100% { transform: translateX(512px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .brand-shimmer, .brand-shimmer.brand-shimmer-once { animation: none; background: none; -webkit-text-fill-color: currentColor; }
+  .brand-shimmer-sweep { animation: none; display: none; }
+}
+
+/* Horizontal chip and tab rows scroll by touch or trackpad without a visible bar. */
+/* Plain CSS, not @utility: the global scrollbar rules above are unlayered and would beat a utility. */
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+
+/* The product canvas: paper lit from two corners (brass light top left, a breath
+   of forest bottom right) so the glass chrome has something to carry. Static, faint. */
+html[data-os] body {
+  background-image:
+    radial-gradient(1100px 620px at -8% -12%, oklch(0.94 0.035 80 / 0.75), transparent 70%),
+    radial-gradient(1000px 700px at 108% 112%, oklch(0.95 0.03 155 / 0.6), transparent 70%);
+  background-attachment: fixed;
+}
+html.dark[data-os] body {
+  background-image:
+    radial-gradient(1100px 620px at -8% -12%, oklch(0.26 0.025 80 / 0.55), transparent 70%),
+    radial-gradient(1000px 700px at 108% 112%, oklch(0.25 0.03 155 / 0.45), transparent 70%);
+}
+
+/* Toasts float over the product, so they take the floating glass material. */
+[data-sonner-toast][data-styled="true"] {
+  -webkit-backdrop-filter: blur(var(--glass-blur-strong)) saturate(var(--glass-saturate));
+  backdrop-filter: blur(var(--glass-blur-strong)) saturate(var(--glass-saturate));
+  background-image: var(--glass-sheen);
+  box-shadow: inset 0 1px 0 0 var(--glass-specular), var(--elev-3);
+}
+@media (prefers-reduced-transparency: reduce) {
+  [data-sonner-toast][data-styled="true"] { --normal-bg: var(--popover); -webkit-backdrop-filter: none; backdrop-filter: none; background-image: none; }
+}

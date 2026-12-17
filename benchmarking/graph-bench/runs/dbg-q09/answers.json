@@ -1,0 +1,234 @@
+{
+  "run": "dbg-q09",
+  "matter": "u6biqq988vlrz4d",
+  "case": "NTSB HWY18MH010, Tempe AZ, March 18 2018",
+  "started": "2026-10-01T01:37:50.723Z",
+  "questions_sha256": "e9d956e2d43ef158bfd2f30665d28bbe796542209ad571fd7936d77be7ba20fc",
+  "answer_model": "claude-sonnet-5",
+  "graph": {
+    "built_at": "2026-10-01 00:26:06.022Z",
+    "stats": {
+      "by_type": {
+        "place": 8,
+        "asset": 23,
+        "claim": 118,
+        "document": 29,
+        "event": 28,
+        "law": 41,
+        "organization": 33,
+        "person": 20
+      },
+      "communities": 12,
+      "documents": 29,
+      "entities": 271,
+      "relations": 418,
+      "verified_pct": 98
+    },
+    "cost_usd": 13.6253
+  },
+  "modes": [
+    "research"
+  ],
+  "finished": "2026-10-01T01:39:35.655Z",
+  "answers": [
+    {
+      "qid": "q09",
+      "category": "timeline",
+      "mode": "research",
+      "used_mode": "research",
+      "answer": "Here's the sequence as the documents describe it, built mainly from the Vehicle Automation Report's second-by-second table [P2] and the Preliminary and Human Performance reports. I've flagged where sources disagree rather than picking one version.\n\n**-4.3 seconds (272 feet away):** The pedestrian steps from the paved median into northbound Mill Avenue. The SDV would have just cleared the Red Mountain Freeway underpass at this point [P4].\n\n**-1.5 seconds (44 mph):** Lidar detects an \"unknown object.\" Because it's a changed classification with no tracking history, the system doesn't assign it a goal and predicts its path as static. Despite the object being partially in the SUV's lane, the system generates a motion plan to steer around it, valid for the next two data points [P2].\n\n**-1.3 seconds:** The self-driving system determines that an emergency braking maneuver would be needed to mitigate a collision [P1].\n\n**-1.2 seconds (43 mph):** Lidar reclassifies the object as a \"Bicycle,\" now predicted to be fully on the SUV's path. The earlier steer-around plan is no longer viable, so the situation becomes hazardous and **action suppression begins** [P2]. This is the one-second window during which \"the ADS suppresses planned braking\" while it verifies the hazard [G50], [G62].\n\n**~-1 second:** The pedestrian looks over her right shoulder at the vehicle, per the outward-facing dashcam [P1], [P7], [P4]. It's not established whether this was her first notice of the vehicle.\n\n**-0.2 seconds (40 mph):** Action suppression ends (one second after it began). The situation \"remains hazardous,\" and the ADS initiates a plan. [P2] cuts off here, but the Vehicle Automation Report continues: \"per design, the system did not engage emergency brakes, but rather provided an auditory alert to the vehicle operator as it initiated a plan for the vehicle slowdown\" [P5], [G52].\n\n**-0.02 seconds:** The operator's evasive steering maneuver begins, per Uber ATG's SDS data cited in the Human Performance report [P7]. The Preliminary Report describes this more loosely as intervention \"less than a second before impact\" [P1], [G19].\n\n**Impact:** Speed at impact is given as **39 mph** in the Preliminary Report [P1], but the Highway Group report, relying on Tempe PD's reading of the airbag-module EDR, puts it at **43.5 mph** [P6]. This gap is unresolved in the record.\n\n**+0.72 seconds:** The operator begins braking, per the SDS data [P7]; the Preliminary Report similarly says braking began \"less than a second after the impact\" [P1].\n\n**+1 second:** Speed had fallen from 39 to 36 mph, per the Vehicle Factors Group report, with a recorded delta-V of 14.9 mph [G63], [G34], consistent with the Bosch CDR's -14.9 mph longitudinal delta-V [P9].\n\n**Three conflicts in this sequence I can't reconcile from what I have:**\n\n1. **Whether an alert was given at all.** [P5]/[G52] says the system \"provided an auditory alert to the vehicle operator\" during the slowdown plan. But the Preliminary Report says automatic emergency braking \"is not enabled while the vehicle is under computer control... The system is not designed to alert the operator\" [G17]. These two documents directly contradict each other.\n\n2. **Whether the vehicle braked at all before impact.** The sequence above implies no braking before impact, consistent with Thatcham's assertion that \"the vehicle did not brake in response to the pedestrian\" [G69]. But the post-impact delta-V data and the 39-to-36 mph drop show the vehicle did slow in the second after impact. Whether that satisfies \"braked in response to the pedestrian\" is an interpretive question the documents don't resolve.\n\n3. **Impact speed itself** (39 mph vs. 43.5 mph) affects where the operator's reaction window sits and what \"avoidable\" means under Tempe PD's own math in [P10].\n\nLisa's view: the overall shape (late, oscillating classification; a built-in one-second suppression delay; no pre-impact automatic braking; operator intervention only at the last instant) is consistent across documents. I would not hand this timeline to opposing counsel or the client without flagging the speed and alert-existence discrepancies first, since they bear directly on both the operator's reaction-time analysis [P10] and on whether Uber's \"not designed to alert\" statement [G17] can be squared with its own report claiming an alert was given [G52].",
+      "citations": [
+        {
+          "key": "P1",
+          "source": "q5wyfw2nam4o6vr",
+          "label": "NTSB Preliminary Report ¶3",
+          "locator": "¶3",
+          "quote": "Page 3 of 4\nFigure 2. View of the self-driving system data playback at about 1.3 seconds before impact, when the\nsystem determined an emergency braking maneuver would be needed to mitigate a collision. Yellow\nbands are shown in meters ahead. Orange lines show the center of mapped travel lanes. The purple\nshaded area shows the path the vehicle traveled, with the green line showing the center of that path.\nThe self-driving system data showed that the vehicle operator intervened less than a second before\nimpact by engaging the steering wheel. The vehicle speed at impact was 39 mph. The operator b",
+          "start": 5240,
+          "end": 7456,
+          "verified": true
+        },
+        {
+          "key": "P2",
+          "source": "882ghp91b7vxgek",
+          "label": "Vehicle Automation Report ¶11",
+          "locator": "¶11",
+          "quote": "Tempe, AZ – Vehicle Automation Report Page 11 of 16\nTime (s)\nrelative to\nimpact\nSpeed\n(mph)\nClassification and Path\nPredictiona Other Events / Detailsb\n- 1.5 44c\nClassification: Unknown - by lidar\nPath prediction: Static;\npartially on the path of the SUV\n- Lidar detects an unknown object; since\nthis is a changed classification, and an\nunknown object, it lacks tracking history\nand is not assigned a goal. ADS predicts\nthe object’s path as static.\n- Although the detected object is partially in\nthe SUV’s lane of travel, the ADS\ngenerates a motion plan around the object\n(maneuver to the right of th",
+          "start": 22956,
+          "end": 25610,
+          "verified": true
+        },
+        {
+          "key": "P4",
+          "source": "8ei9nw8kjn67105",
+          "label": "Human Performance Group Factual Report ¶16",
+          "locator": "¶16",
+          "quote": "Tempe, AZ –Human Performance Factua l Pa ge 16 of 21\n2.2. Pre-Crash Activities\nBecause she was homeless, and because there was a lack of cooperation from those who\nknew her, the NTSB was unable to determine with certainty the pedestrian’s activities prior to the\ncrash. Her path in the seconds prior to the crash was recorded by Uber ATG’s SDS, which showed\nthe pedestrian stepping from the paved center median pathway and into northbound Mill Avenue\nwhen the SDV was 272-feet away (4.3 seconds prior to impact). At this distance, the SDV would\nhave cleared the Red Mountain Freeway underpass. The pe",
+          "start": 41057,
+          "end": 44258,
+          "verified": true
+        },
+        {
+          "key": "P5",
+          "source": "882ghp91b7vxgek",
+          "label": "Vehicle Automation Report ¶12",
+          "locator": "¶12",
+          "quote": "Tempe, AZ – Vehicle Automation Report Page 12 of 16\nclassified her as a pedestrian—or predicted correctly her goal as a jaywalking pedestrian or a\ncyclist—because she was crossing the N. Mill Avenue at a location without a crosswalk; the system\ndesign did not include a consideration for jaywalking pedestrians. Instead, the system had initially\nclassified her as an other object which are not assigned goals. As the ADS changed the\nclassification of the pedestrian several times—alternating between vehicle, bicycle, and an other—\nthe system was unable to correctly predict the path of the detected ",
+          "start": 25612,
+          "end": 27263,
+          "verified": true
+        },
+        {
+          "key": "P6",
+          "source": "l0qw06cr4x94z7a",
+          "label": "Highway Group Factual Report ¶10",
+          "locator": "¶10",
+          "quote": "Tempe, AZ – Highway Factors Factual Report Page 10 of 13\nEvaluation of the Electronic Data Recorder (EDR) associated with the air bag control\nmodule on the Volvo by Tempe PD showed that the Uber/Volvo was traveling at 43.5 mph at\nimpact. Additionally, Tempe PD evaluated the Uber/Volvo vehicle speed using the distance the\npedestrian was thrown and a separate evaluation from the distance the bicycle traveled after\nimpact. The pedestrian traveled 74.92 feet after impact, and the bicycle came to rest 105.25 feet\nafter impact. Tempe PD used the Searle minimum throw formula for pedestrian impacts wh",
+          "start": 11038,
+          "end": 14413,
+          "verified": true
+        },
+        {
+          "key": "P7",
+          "source": "8ei9nw8kjn67105",
+          "label": "Human Performance Group Factual Report ¶8",
+          "locator": "¶8",
+          "quote": "Tempe, AZ –Human Performance Factua l Pa ge 8 of 21\nroadway, she had 0.5 seconds to perceive and react to the presence of the pedestrian. According to\ndata supplied by Uber ATG of the SDS data, the VO initiated an evasive maneuver with the\nsteering wheel 0.02 seconds prior to impact, and initiated braking 0.72 seconds after impact.\nThe pedestrian was visible on the video clip for about 2 seconds prior to the collision. Her\nshoes were the first objects to become visible, followed by the wheel rims of the bicycle she was\npushing besides her. About a second before the collision, the pedestrian is",
+          "start": 18676,
+          "end": 22127,
+          "verified": true
+        },
+        {
+          "key": "P9",
+          "source": "4e4vg22eq04lfbw",
+          "label": "Bosch Crash Data Retrieval Report ¶5",
+          "locator": "¶5",
+          "quote": "System Status at Event (Event Record 1)\nData Area Status, Event Record 1 Unlocked, Data Stored\nData Area Read Status, Event Record 1 Data Not Read\nComplete File Recorded (Yes/No) Yes\nMulti-Event, Number of Events (1,2) Event Number 1\nTime from Preceding Event (sec) Written but No Data Available\nMaximum Delta-V, Longitudinal (MPH [km/h]) -14.9 [-24.0]\nTime, Maximum Delta-V, Longitudinal (msec) >300\nMaximum Delta-V, Lateral (MPH [km/h]) -1.2 [-2.0]\nTime, Maximum Delta-V, Lateral (msec) >300\nDeployment Command Data (Event Record 1)\nFrontal Airbag Deployment, Time to Deploy, First Stage, Driver (m",
+          "start": 4689,
+          "end": 7113,
+          "verified": true
+        },
+        {
+          "key": "P10",
+          "source": "8ei9nw8kjn67105",
+          "label": "Human Performance Group Factual Report ¶11",
+          "locator": "¶11",
+          "quote": "Tempe, AZ –Human Performance Factua l Pa ge 11 of 21\nThe Tempe Police analyzed the dash cam video and determined that the VOs actual\nreaction time upon seeing the pedestrian in the roadway was 0 .5 seconds. Using the 85th percentile\nsight distance of 143 feet, the driver's actual reaction time of 0.5 seconds, the vehicle's reported\nspeed of 43.5 mph (63.8 feet/second), and the average drag factor determined from skid testing of\n0.92, the Tempe Police determined that had this VO been alert to the roadway ahead, she could\nhave reacted and brought the vehicle to rest 42.6 feet prior to the pedest",
+          "start": 25060,
+          "end": 28744,
+          "verified": true
+        },
+        {
+          "key": "G17",
+          "source": "q5wyfw2nam4o6vr",
+          "label": "NTSB Preliminary Report ¶2",
+          "locator": "¶2",
+          "quote": "emergency braking maneuvers are\nnot enabled while the vehicle is under computer control, to reduce the potential for erratic vehicle\nbehavior. The vehicle operator is relied on to intervene and take action. The system is not designed to\nalert the operator.",
+          "start": 4564,
+          "end": 4820,
+          "verified": true
+        },
+        {
+          "key": "G19",
+          "source": "q5wyfw2nam4o6vr",
+          "label": "NTSB Preliminary Report ¶3",
+          "locator": "¶3",
+          "quote": "the vehicle operator intervened less than a second before\nimpact by engaging the steering wheel",
+          "start": 5689,
+          "end": 5784,
+          "verified": true
+        },
+        {
+          "key": "G34",
+          "source": "nqra715c1xdj9zg",
+          "label": "Vehicle Factors Group Factual Report ¶8",
+          "locator": "¶8",
+          "quote": "The recorded event was classified as a front impact with a maximum longitudinal change\nin velocity of 14.9 mph in the forward (negative) direction",
+          "start": 14853,
+          "end": 14999,
+          "verified": true
+        },
+        {
+          "key": "G50",
+          "source": "882ghp91b7vxgek",
+          "label": "Vehicle Automation Report ¶9",
+          "locator": "¶9",
+          "quote": "When the system detects an emergency situation, it initiates action suppression. This is a\none-second period during which the ADS suppresses planned braking",
+          "start": 18186,
+          "end": 18342,
+          "verified": true
+        },
+        {
+          "key": "G52",
+          "source": "882ghp91b7vxgek",
+          "label": "Vehicle Automation Report ¶12",
+          "locator": "¶12",
+          "quote": "per\ndesign, the system did not engage emergency brakes, but rather provided an auditory alert to the\nvehicle operator as it initiated a plan for the vehicle slowdown.",
+          "start": 26771,
+          "end": 26937,
+          "verified": true
+        },
+        {
+          "key": "G62",
+          "source": "882ghp91b7vxgek",
+          "label": "Vehicle Automation Report ¶9",
+          "locator": "¶9",
+          "quote": "the ADS suppresses planned braking while the (1) system verifies\nthe nature of the detected hazard",
+          "start": 18308,
+          "end": 18406,
+          "verified": true
+        },
+        {
+          "key": "G63",
+          "source": "nqra715c1xdj9zg",
+          "label": "Vehicle Factors Group Factual Report ¶9",
+          "locator": "¶9",
+          "quote": "At the time of the impact with the pedestrian, the SUV was traveling at 39 mph; one second\nlater, the speed was reduced to only 36 mph.",
+          "start": 17439,
+          "end": 17574,
+          "verified": true
+        },
+        {
+          "key": "G69",
+          "source": "pgeebirvbec3aq9",
+          "label": "Volvo XC90 Testing by Thatcham Research ¶3",
+          "locator": "¶3",
+          "quote": "the vehicle did not brake in response to the pedestrian",
+          "start": 2610,
+          "end": 2665,
+          "verified": true
+        }
+      ],
+      "trail": [
+        "Searched for \"Preliminary Report\"",
+        "Searched for \"Bosch CDR\"",
+        "Opened NTSB Preliminary Report",
+        "Opened Bosch Crash Data Retrieval Report",
+        "Opened Vehicle Automation Report",
+        "Opened Late System Detection of Pedestrian (claim)",
+        "Opened Action suppression process",
+        "Opened Vehicle operator takeover 0.02 seconds before impact",
+        "Opened Vehicle Speed Data at Impact",
+        "Searched for \"6.2 seconds before impact detection\"",
+        "Searched for \"audible alert vehicle slowdown plan\"",
+        "Opened Vehicle speed collapse from 71 km/h to 0 km/h",
+        "Opened Claim: vehicle did not brake before impact",
+        "Opened No emergency braking engaged before impact"
+      ],
+      "timings": {
+        "context_ms": 437,
+        "research_ms": 44739,
+        "answer_ms": 59753,
+        "total_ms": 104929
+      },
+      "cost": {
+        "answer": 0.47222220000000004,
+        "research": 0.1463738,
+        "total": 0.618596
+      },
+      "tokens_in": 1228117,
+      "tokens_out": 6332,
+      "model": "claude-sonnet-5"
+    }
+  ]
+}

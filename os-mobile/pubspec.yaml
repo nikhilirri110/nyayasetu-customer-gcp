@@ -1,0 +1,110 @@
+name: councilgpt_os
+description: "CouncilGPT OS: the phone app for the legal operating system."
+publish_to: 'none'
+
+# CouncilGPT OS mobile. Store name "CouncilGPT OS", home-screen name "CouncilGPT".
+version: 1.0.0+2
+
+environment:
+  sdk: ^3.13.3
+
+dependencies:
+  flutter:
+    sdk: flutter
+  cupertino_icons: ^1.0.8
+  flutter_riverpod: ^3.4.3
+  pocketbase: ^0.25.2
+  flutter_secure_storage: ^11.2.0
+  shared_preferences: ^2.5.6
+  http: ^1.6.0
+  path_provider: ^2.1.6
+  connectivity_plus: ^7.3.2
+  url_launcher: ^6.3.3
+  flutter_svg: ^2.3.0
+  go_router: ^18.1.0
+  local_auth: ^3.0.2
+  flutter_markdown_plus: ^1.0.12
+  markdown: ^7.3.1
+  scrollable_positioned_list: ^0.3.8
+  open_filex: ^5.0.0
+  file_picker: ^13.1.0
+  image_picker: ^1.2.4
+  image: ^4.12.0
+  cunning_document_scanner: ^3.0.3
+  pdf: ^3.13.1
+  webview_flutter: ^4.14.1
+  share_plus: ^13.3.1
+  pdfrx: ^2.6.5
+  record: ^7.1.1
+  html: ^0.15.7
+  # Pinned: android/build.gradle.kts compiles this plugin against SDK 36
+  # because 1.9.0 asks for `compileSdk 37` (see the note there). Check that
+  # workaround before moving to another version.
+  receive_sharing_intent: 1.9.0
+  firebase_core: ^5.0.0
+  firebase_messaging: ^17.0.0
+  package_info_plus: ^10.2.2
+  fleather: ^1.28.0
+  # The editor is built on the decoupled Material library; its widgets need
+  # its own Material and Theme above them (see note_editor.dart).
+  material_ui: ^1.7.0
+  pasteboard: ^0.5.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+  flutter_launcher_icons: ^0.14.4
+  flutter_native_splash: ^2.4.8
+
+flutter:
+  uses-material-design: true
+
+  assets:
+    - assets/brand/
+
+  # Same families as the web app. The files are variable fonts, so every weight
+  # comes from one file per family (Newsreader also carries an optical-size axis).
+  fonts:
+    - family: Geist
+      fonts:
+        - asset: assets/fonts/Geist-Variable.ttf
+    - family: GeistMono
+      fonts:
+        - asset: assets/fonts/GeistMono-Variable.ttf
+    - family: Newsreader
+      fonts:
+        - asset: assets/fonts/Newsreader-Variable.ttf
+        - asset: assets/fonts/Newsreader-Italic-Variable.ttf
+          style: italic
+
+# App icon: the CouncilGPT mark on the web's ink. Images come from
+# tool/brand-images.sh; regenerate with `dart run flutter_launcher_icons`.
+flutter_launcher_icons:
+  image_path: "assets/launcher/icon.png"
+  ios: true
+  remove_alpha_ios: true
+  android: true
+  min_sdk_android: 24
+  adaptive_icon_background: "#1A1815"
+  adaptive_icon_foreground: "assets/launcher/icon_foreground.png"
+  adaptive_icon_monochrome: "assets/launcher/icon_foreground.png"
+  # The foreground image already keeps the mark inside the safe circle.
+  adaptive_icon_foreground_inset: 0
+
+# Launch screen: the mark on paper (light) or ink (dark), the same colors as the
+# app's first frame. Regenerate with `dart run flutter_native_splash:create`.
+flutter_native_splash:
+  color: "#FBFAF7"
+  color_dark: "#131311"
+  image: assets/launcher/splash_light.png
+  image_dark: assets/launcher/splash_dark.png
+  ios_content_mode: center
+  android: true
+  ios: true
+  web: false
+  android_12:
+    color: "#FBFAF7"
+    color_dark: "#131311"
+    image: assets/launcher/splash_android12_light.png
+    image_dark: assets/launcher/splash_android12_dark.png

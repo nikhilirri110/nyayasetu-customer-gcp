@@ -1,0 +1,41 @@
+services:
+  terraform-worker:
+    build:
+      context: ../../..
+      dockerfile: deploy/nyayasetu/terraform-worker/Dockerfile
+    image: nyayasetu-terraform-worker:local
+    container_name: ns-console-terraform-worker
+    init: true
+    read_only: true
+    user: "10001:10001"
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    pids_limit: 128
+    mem_limit: 1g
+    tmpfs:
+      - /tmp:rw,exec,nosuid,size=1g
+    environment:
+      TYPE3_LISTEN_HOST: 0.0.0.0
+      TYPE3_LISTEN_PORT: 8798
+      TYPE3_PB_URL: http://pocketbase:8090
+      TYPE3_PB_ADMIN_EMAIL: ${PB_ADMIN_EMAIL:?}
+      TYPE3_PB_ADMIN_PASSWORD: ${PB_ADMIN_PASSWORD:?}
+      TYPE3_WORKER_KEY: ${TYPE3_WORKER_KEY:?}
+      TYPE3_WORKER_SERVICE_ACCOUNT_EMAIL: ${TYPE3_WORKER_SERVICE_ACCOUNT_EMAIL:?}
+      TYPE3_TF_STATE_BUCKET: ${TYPE3_TF_STATE_BUCKET:?}
+      TYPE3_LETSENCRYPT_EMAIL: ${TYPE3_LETSENCRYPT_EMAIL:?}
+      TYPE3_SOURCE_BASE_ENV_SECRET: ${TYPE3_SOURCE_BASE_ENV_SECRET:-}
+      TYPE3_GIT_REF: ${TYPE3_GIT_REF:-dev}
+      TYPE3_MAX_ATTEMPTS: ${TYPE3_MAX_ATTEMPTS:-3}
+    networks: [ns-console-type3]
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8798/healthz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+networks:
+  ns-console-type3:
+    name: ns-console-type3
+    external: true

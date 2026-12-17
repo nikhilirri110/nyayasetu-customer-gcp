@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- App Store / TestFlight export for `flutter build ipa --export-options-plist ios/ExportOptions-AppStore.plist`.
+     Manual signing with the team's Apple Distribution certificate and the two App Store profiles
+     (created through the App Store Connect API; see os-mobile/RELEASE.md). -->
+<plist version="1.0">
+<dict>
+	<key>method</key>
+	<string>app-store-connect</string>
+	<key>teamID</key>
+	<string>NX95VBS9WK</string>
+	<key>signingStyle</key>
+	<string>manual</string>
+	<key>signingCertificate</key>
+	<string>Apple Distribution</string>
+	<key>provisioningProfiles</key>
+	<dict>
+		<key>com.councilgpt.app</key>
+		<string>CouncilGPT App Store</string>
+		<key>com.councilgpt.app.ShareExtension</key>
+		<string>CouncilGPT Share App Store</string>
+	</dict>
+	<key>uploadSymbols</key>
+	<true/>
+	<key>manageAppVersionAndBuildNumber</key>
+	<false/>
+</dict>
+</plist>

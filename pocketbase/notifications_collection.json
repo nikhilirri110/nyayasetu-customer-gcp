@@ -1,0 +1,126 @@
+[
+  {
+    "name": "notifications",
+    "type": "base",
+    "listRule": "@request.auth.id != \"\" && @request.auth.status = true && @request.auth.verified = true && user_id = @request.auth.id",
+    "viewRule": "@request.auth.id != \"\" && @request.auth.status = true && @request.auth.verified = true && user_id = @request.auth.id",
+    "createRule": "@request.auth.id != \"\" && @request.auth.status = true && @request.auth.verified = true && ((@collection.cases.id ?= caseId && @collection.cases.lawyerId ?= @request.auth.id) || (@collection.case_memberships:actor.caseId ?= caseId && @collection.case_memberships:actor.userId ?= @request.auth.id && @collection.case_memberships:actor.status ?= \"active\" && @collection.case_memberships:actor.role ?= \"admin\")) && ((@collection.cases.id ?= caseId && @collection.cases.lawyerId ?= user_id) || (@collection.case_memberships:recipient.caseId ?= caseId && @collection.case_memberships:recipient.userId ?= user_id && @collection.case_memberships:recipient.status ?= \"active\"))",
+    "updateRule": "@request.auth.id != \"\" && @request.auth.status = true && @request.auth.verified = true && user_id = @request.auth.id && @request.body.user_id:changed = false && @request.body.type:changed = false && @request.body.title:changed = false && @request.body.body:changed = false && @request.body.link:changed = false && @request.body.caseId:changed = false && @request.body.mandatory:changed = false && @request.body.dedupeKey:changed = false",
+    "deleteRule": "@request.auth.id != \"\" && @request.auth.status = true && @request.auth.verified = true && user_id = @request.auth.id",
+    "fields": [
+      {
+        "autogeneratePattern": "",
+        "hidden": false,
+        "max": 0,
+        "min": 0,
+        "name": "user_id",
+        "pattern": "",
+        "presentable": false,
+        "primaryKey": false,
+        "required": false,
+        "type": "text"
+      },
+      {
+        "autogeneratePattern": "",
+        "hidden": false,
+        "max": 0,
+        "min": 0,
+        "name": "type",
+        "pattern": "",
+        "presentable": false,
+        "primaryKey": false,
+        "required": false,
+        "type": "text"
+      },
+      {
+        "autogeneratePattern": "",
+        "hidden": false,
+        "max": 0,
+        "min": 0,
+        "name": "title",
+        "pattern": "",
+        "presentable": false,
+        "primaryKey": false,
+        "required": false,
+        "type": "text"
+      },
+      {
+        "autogeneratePattern": "",
+        "hidden": false,
+        "max": 2000,
+        "min": 0,
+        "name": "body",
+        "pattern": "",
+        "presentable": false,
+        "primaryKey": false,
+        "required": false,
+        "type": "text"
+      },
+      {
+        "autogeneratePattern": "",
+        "hidden": false,
+        "max": 0,
+        "min": 0,
+        "name": "link",
+        "pattern": "",
+        "presentable": false,
+        "primaryKey": false,
+        "required": false,
+        "type": "text"
+      },
+      {
+        "hidden": false,
+        "max": "",
+        "min": "",
+        "name": "readAt",
+        "presentable": false,
+        "required": false,
+        "type": "date"
+      },
+      {
+        "autogeneratePattern": "",
+        "hidden": false,
+        "max": 0,
+        "min": 0,
+        "name": "caseId",
+        "pattern": "",
+        "presentable": false,
+        "primaryKey": false,
+        "required": false,
+        "type": "text"
+      },
+      {
+        "hidden": false,
+        "name": "mandatory",
+        "presentable": false,
+        "required": false,
+        "type": "bool"
+      },
+      {
+        "hidden": false,
+        "max": "",
+        "min": "",
+        "name": "acknowledgedAt",
+        "presentable": false,
+        "required": false,
+        "type": "date"
+      },
+      {
+        "autogeneratePattern": "",
+        "hidden": false,
+        "max": 200,
+        "min": 0,
+        "name": "dedupeKey",
+        "pattern": "",
+        "presentable": false,
+        "primaryKey": false,
+        "required": false,
+        "type": "text"
+      }
+    ],
+    "indexes": [
+      "CREATE INDEX idx_notifications_user ON notifications (user_id)",
+      "CREATE UNIQUE INDEX `idx_notifications_dedupe_open` ON `notifications` (`user_id`, `dedupeKey`) WHERE `dedupeKey` != '' AND `acknowledgedAt` = ''"
+    ]
+  }
+]

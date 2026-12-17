@@ -1,0 +1,13 @@
+import { db } from '../src/pb.js';
+const pb = await db();
+const pbs = await pb.collection('sources').getFullList<any>({ filter: 'kind = "playbook"' });
+console.log('playbook sources', pbs.map((s) => [s.id, s.title, s.matter]));
+const ev = await pb.collection('evidence').getFullList<any>({ filter: 'quote ~ "Meridian" || note ~ "Meridian"' });
+console.log('evidence mentioning Meridian', ev.length);
+const is = await pb.collection('issues').getFullList<any>({ filter: 'playbook_position ~ "Meridian" || description ~ "Meridian" || recommendation ~ "Meridian" || deviation ~ "Meridian" || action_required ~ "Meridian"' });
+console.log('issues mentioning Meridian', is.length, is.slice(0, 3).map((i) => i.title));
+const wp = await pb.collection('work_products').getFullList<any>({ filter: 'content ~ "Meridian"' });
+console.log('work products mentioning Meridian', wp.length);
+const msgs = await pb.collection('messages').getFullList<any>({ filter: 'content ~ "Meridian"' });
+console.log('messages', msgs.length);
+process.exit(0);
