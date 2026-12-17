@@ -8,5 +8,5 @@ boot_disk_gb                 = 50
 admin_email                  = "YOUR_ADMIN_EMAIL"
 worker_service_account_email = "ns-type3-worker@main-i59jif.iam.gserviceaccount.com"
 letsencrypt_email            = "YOUR_EMAIL"
-git_ref                      = "dev"
+git_ref                      = "main"
 create_firm_vm               = false

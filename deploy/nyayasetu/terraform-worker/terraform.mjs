@@ -287,7 +287,7 @@ function terraformVariables(firm, letsencryptEmail, workerServiceAccountEmail, g
     machine_type: firm.gcp_machine_type,
     boot_disk_gb: firm.boot_disk_gb,
     letsencrypt_email: letsencryptEmail,
-    git_ref: gitRef || 'dev',
+    git_ref: gitRef || 'main',
     ssh_iap_only: true,
     deployment_ownership: target.ownership,
     impersonate_service_account: target.serviceAccountEmail,

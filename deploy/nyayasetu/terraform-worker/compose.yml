@@ -25,7 +25,7 @@ services:
       TYPE3_TF_STATE_BUCKET: ${TYPE3_TF_STATE_BUCKET:?}
       TYPE3_LETSENCRYPT_EMAIL: ${TYPE3_LETSENCRYPT_EMAIL:?}
       TYPE3_SOURCE_BASE_ENV_SECRET: ${TYPE3_SOURCE_BASE_ENV_SECRET:-}
-      TYPE3_GIT_REF: ${TYPE3_GIT_REF:-dev}
+      TYPE3_GIT_REF: ${TYPE3_GIT_REF:-main}
       TYPE3_MAX_ATTEMPTS: ${TYPE3_MAX_ATTEMPTS:-3}
     networks: [ns-console-type3]
     restart: unless-stopped

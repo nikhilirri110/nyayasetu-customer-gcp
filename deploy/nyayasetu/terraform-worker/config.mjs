@@ -119,7 +119,7 @@ export function workerConfig(env = process.env) {
   if (sourceBaseEnvSecret && !/^projects\/[a-z][a-z0-9-]{4,28}[a-z0-9]\/secrets\/[A-Za-z0-9_-]{1,255}\/versions\/latest$/.test(sourceBaseEnvSecret)) {
     throw new Error('invalid_TYPE3_SOURCE_BASE_ENV_SECRET');
   }
-  const gitRef = (env.TYPE3_GIT_REF || 'dev').trim();
+  const gitRef = (env.TYPE3_GIT_REF || 'main').trim();
   if (!/^[A-Za-z0-9][A-Za-z0-9._/-]{0,99}$/.test(gitRef) || gitRef.includes('..')) {
     throw new Error('invalid_TYPE3_GIT_REF');
   }

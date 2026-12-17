@@ -183,6 +183,7 @@ docker run -d --name councilgpt-traefik-1 --restart unless-stopped \
 # Build the real Nyaya Setu images and provision the firm.
 cd "$NS_HOME/src/deploy/nyayasetu"
 
+chmod +x ./ns
 ./ns build
 if ! ./ns provision "$FIRM_SLUG" "$VERSION" >/dev/null 2>&1; then
   echo "Firm provisioning failed"

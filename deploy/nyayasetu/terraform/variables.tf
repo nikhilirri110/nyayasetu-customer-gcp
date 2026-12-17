@@ -79,13 +79,13 @@ variable "boot_disk_gb" {
 
 variable "git_repo" {
   type    = string
-  default = "https://github.com/Vamshi-SM/test-lisa.git"
+  default = "https://github.com/nikhilirri110/nyayasetu-customer-gcp.git"
 }
 
 variable "git_ref" {
   type        = string
-  default     = "dev"
-  description = "Branch or tag the firm VM clones at boot. Set a release tag for production; dev is the default so a test VM never points at a missing ref."
+  default     = "main"
+  description = "Branch or tag the firm VM clones at boot. Set a release tag for production; main is the default so a test VM never points at a missing ref."
 
   validation {
     condition     = can(regex("^[A-Za-z0-9][A-Za-z0-9._/-]{0,99}$", var.git_ref)) && !strcontains(var.git_ref, "..")
