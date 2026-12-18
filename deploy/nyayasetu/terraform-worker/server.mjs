@@ -1,3 +1,4 @@
+import { verifyCustomerSource } from './preflight.mjs';
 import { createServer } from 'node:http';
 import { pathToFileURL } from 'node:url';
 import { isPocketBaseId, isType3Operation, workerConfig } from './config.mjs';
@@ -123,7 +124,13 @@ async function start() {
     config,
     logger: (event) => console.error(JSON.stringify(event)),
   });
-  const server = createServer(createWorkerApi({ worker, signingKey: config.signingKey }));
+  const access = createProjectAccessVerifier();
+  const verifier = {
+    async verify(target) {
+      return verifyCustomerSource(await access.verify(target), secretManager, target.projectId);
+    },
+  };
+  const server = createServer(createWorkerApi({ worker, signingKey: config.signingKey, verifier }));
   server.listen(config.listenPort, config.listenHost, () => {
     console.log(JSON.stringify({ event: 'type3_worker_listening', port: config.listenPort }));
   });

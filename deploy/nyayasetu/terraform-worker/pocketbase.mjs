@@ -58,6 +58,25 @@ export class PocketBaseClient {
     });
   }
 
+  async assertCleanupReady(firmId, jobId) {
+    const firm = await this.getFirm(firmId);
+    if (firm.deployment_type !== 'type3' || firm.deployment_status !== 'destroying') throw new Error('firm_job_mismatch');
+    for (const collection of ['ns_jobs', 'ns_events']) {
+      const schema = await this.request('/api/collections/' + collection);
+      const field = schema.fields?.find(f => f.name === 'firm');
+      if (!field?.cascadeDelete || field.collectionId !== firm.collectionId ||
+          (collection === 'ns_jobs' && !schema.indexes?.some(sql => sql.includes('idx_ns_one_live_job')))) {
+        throw new Error('cleanup_schema_missing');
+      }
+    }
+    const job = await this.getJob(jobId);
+    if (job.firm !== firmId || job.kind !== 'type3_destroy' || job.status !== 'running') throw new Error('firm_job_mismatch');
+  }
+
+  async deleteFirm(firmId, signal) {
+    return this.request('/api/collections/ns_firms/records/' + encodeURIComponent(firmId), { method: 'DELETE', signal });
+  }
+
   async listRunnableJobs(page = 1) {
     const filter = '(status = "queued" || status = "leased" || status = "running")';
     const query = new URLSearchParams({ page: String(page), perPage: '100', filter, sort: 'created' });
