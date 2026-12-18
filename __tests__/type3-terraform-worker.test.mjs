@@ -108,7 +108,7 @@ describe('Type 3 Terraform worker', () => {
     expect(workerConfig(env).workerServiceAccountEmail).toBe(workerServiceAccountEmail);
     expect(() => workerConfig({ ...env, TYPE3_WORKER_SERVICE_ACCOUNT_EMAIL: 'not-an-identity' }))
       .toThrow('invalid_TYPE3_WORKER_SERVICE_ACCOUNT_EMAIL');
-    expect(workerConfig(env).gitRef).toBe('dev');
+    expect(workerConfig(env).gitRef).toBe('main');
     expect(workerConfig({ ...env, TYPE3_GIT_REF: 'v5.0.1' }).gitRef).toBe('v5.0.1');
     expect(() => workerConfig({ ...env, TYPE3_GIT_REF: 'bad ref' })).toThrow('invalid_TYPE3_GIT_REF');
     expect(() => workerConfig({ ...env, TYPE3_GIT_REF: 'a..b' })).toThrow('invalid_TYPE3_GIT_REF');
@@ -292,6 +292,7 @@ describe('Type 3 Terraform worker', () => {
       sourceBaseEnvSecret,
       secretManager,
       runCommand,
+      resourceCheck: vi.fn(async () => {}),
       checkHealth,
     });
     try {
@@ -315,6 +316,7 @@ describe('Type 3 Terraform worker', () => {
       expect(checkHealth).toHaveBeenCalledWith(
         'https://acmefirm.203-0-113-10.sslip.io',
         undefined,
+        { progress: expect.any(Function) },
       );
     } finally {
       await rm(root, { recursive: true, force: true });
@@ -344,6 +346,7 @@ describe('Type 3 Terraform worker', () => {
       sourceBaseEnvSecret,
       secretManager,
       runCommand,
+      resourceCheck: vi.fn(async () => {}),
       checkHealth: vi.fn(),
     });
     try {
@@ -442,5 +445,43 @@ describe('Type 3 Terraform worker', () => {
     expect(first).not.toBeNull();
     expect(second).toBeNull();
     await first.release();
+  });
+});
+
+describe('Type 3 removal', () => {
+  function removal(run) {
+    const pb = fakePocketBase(records({ job: { kind: 'type3_destroy' } }));
+    pb.assertCleanupReady = vi.fn();
+    pb.deleteFirm = vi.fn();
+    return makeCore({ pb, run });
+  }
+
+  it('deletes the parent only after verified destruction and never patches its cascaded job', async () => {
+    const run = vi.fn(async () => ({ cleanupVerified: true }));
+    const { core, pb } = removal(run);
+    expect((await core.runJob(jobId)).status).toBe('succeeded');
+    expect(pb.assertCleanupReady).toHaveBeenCalledTimes(2);
+    expect(pb.deleteFirm).toHaveBeenCalledWith(firmId, expect.any(AbortSignal));
+    expect(pb.deleteFirm.mock.invocationCallOrder[0]).toBeGreaterThan(run.mock.invocationCallOrder[0]);
+    expect(pb.updateJob.mock.invocationCallOrder.at(-1)).toBeLessThan(pb.deleteFirm.mock.invocationCallOrder[0]);
+  });
+
+  it('does not destroy infrastructure before the migration is installed', async () => {
+    const run = vi.fn();
+    const { core, pb } = removal(run);
+    pb.assertCleanupReady.mockRejectedValue(new Error('cleanup_schema_missing'));
+    expect((await core.runJob(jobId)).status).toBe('failed');
+    expect(run).not.toHaveBeenCalled();
+    expect(pb.deleteFirm).not.toHaveBeenCalled();
+  });
+
+  it.each([false, true])('retains a retryable record on unverified or failed destroy (%s)', async (fail) => {
+    const { core, pb } = removal(async () => {
+      if (fail) throw new Error('firm_resources_remain');
+      return {};
+    });
+    expect((await core.runJob(jobId)).status).toBe('failed');
+    expect(pb.data.firm.status).toBe('failed');
+    expect(pb.deleteFirm).not.toHaveBeenCalled();
   });
 });
