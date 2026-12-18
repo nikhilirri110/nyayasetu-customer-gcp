@@ -86,7 +86,7 @@ operation.
 4. Terraform creates the VM and firewall with `create_firm_vm=true`.
 5. VM startup uses its attached service account to retrieve `base.env` with
    bounded retries before provisioning the application. The worker waits up to
-   30 minutes for `/api/version` health.
+   60 minutes for `/api/version` health.
 
 Secret payloads are not included in HTTP requests, logs, Terraform variables,
 plan files, state, VM metadata, or PocketBase. Failures are reduced to safe
@@ -215,7 +215,5 @@ IAM assignment, and worker signing-key provisioning remain operator tasks.
 Before enabling apply, configure the source secret and worker access, dedicated
 state bucket/versioning, attached worker service account/custom roles, the
 firm VM's narrow runtime roles, and the production domain/certificate plan.
-The console-side job creator/status UI and explicit destroy-confirmation flow
-are not included in this worker-preparation change. Then run a GCP integration
-test in a non-production project. No GCP resources are created, modified, or
-deleted by tests in this repository.
+The console supports stage reporting and confirmed deletion. Follow TYPE3-RELEASE.md
+at the repository root. Test a disposable firm in a non-production project first.

@@ -76,7 +76,7 @@ export class GcsLockStore {
       },
       release: async () => {
         if (released) return;
-        const response = await this.request(this.objectUrl(firmId, `?ifGenerationMatch=${encodeURIComponent(generation)}`), {
+        const response = await this.request(this.objectUrl(firmId, `?generation=${encodeURIComponent(generation)}&ifGenerationMatch=${encodeURIComponent(generation)}`), {
           method: 'DELETE',
         });
         if (response.status !== 404 && response.status !== 412 && !response.ok) {

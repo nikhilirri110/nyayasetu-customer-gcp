@@ -221,89 +221,26 @@ A new source version affects **new** firms only. Section 17 covers existing ones
 
 ## 9. Console environment
 
-The console calls the worker for customer verification and fails closed without these settings.
-
-**[central VM]** Edit `/opt/nyayasetu/console/.env` and add:
-
-```bash
-TYPE3_WORKER_URL=http://ns-console-terraform-worker:8798
-TYPE3_WORKER_KEY=<the same 32+ character key the worker uses>
-```
-
-Then restart the console so the new values are read:
-
-**[central VM]**
-
-```bash
-cd /opt/nyayasetu/console
-docker compose up -d
-docker compose logs --tail 20 console
-```
-
-Expected: the console starts without a configuration error, and a Type 3 form page shows no "worker not configured" warning. `TYPE3_WORKER_URL` may be omitted only if the default container name is used; the key never may.
+Use the existing protected /opt/nyayasetu/console/.env for the installation described in this release.
+The console and worker must use the same TYPE3_WORKER_KEY. Console Compose supplies the private worker URL.
+Do not expose port 8798. Do not overwrite existing settings or regenerate credentials.
 
 ## 10. Worker environment
 
-The worker reads its settings from the shell or from an env file passed to Compose. The file must be readable only by root.
-
-**[central VM]**
-
-```bash
-sudo install -m 600 /dev/null /opt/nyayasetu/console/type3-worker.env
-sudo tee /opt/nyayasetu/console/type3-worker.env >/dev/null <<'ENV'
-PB_ADMIN_EMAIL=admin@example.com
-PB_ADMIN_PASSWORD=REPLACE_WITH_THE_CONSOLE_SUPERUSER_PASSWORD
-TYPE3_WORKER_KEY=REPLACE_WITH_A_32_PLUS_CHARACTER_SECRET
-TYPE3_WORKER_SERVICE_ACCOUNT_EMAIL=ns-type3-worker@main-i59jif.iam.gserviceaccount.com
-TYPE3_TF_STATE_BUCKET=main-i59jif-nyayasetu-type3-state
-TYPE3_LETSENCRYPT_EMAIL=ops@example.com
-TYPE3_SOURCE_BASE_ENV_SECRET=projects/main-i59jif/secrets/ns-type3-source-base-env/versions/latest
-TYPE3_GIT_REF=dev
-TYPE3_MAX_ATTEMPTS=3
-ENV
-```
-
-| Setting | Required | Meaning |
-|---|---|---|
-| `PB_ADMIN_EMAIL`, `PB_ADMIN_PASSWORD` | yes | worker-only PocketBase superuser |
-| `TYPE3_WORKER_KEY` | yes | 32+ characters; HMAC for worker requests |
-| `TYPE3_WORKER_SERVICE_ACCOUNT_EMAIL` | yes | the worker's own identity |
-| `TYPE3_TF_STATE_BUCKET` | yes | the bucket from section 7 |
-| `TYPE3_LETSENCRYPT_EMAIL` | yes | certificate contact |
-| `TYPE3_SOURCE_BASE_ENV_SECRET` | yes for apply | source version resource name, never a payload |
-| `TYPE3_GIT_REF` | optional | branch or tag the firm VM clones (default `dev`) |
-| `TYPE3_MAX_ATTEMPTS` | optional | retry cap, default 3, maximum 10 |
-
-Also supported, with defaults, if you need them: `TYPE3_POLL_MS` (5000, 1000-60000), `TYPE3_LEASE_MS` (120000, 30000-600000), `TYPE3_WORKER_ID`, `TYPE3_LISTEN_HOST` (0.0.0.0), `TYPE3_LISTEN_PORT` (8798). The Compose file pins host, port and `TYPE3_PB_URL`; leave them alone unless you know why.
-
-`TYPE3_GIT_REF` must exist in the repository before you deploy. A missing ref fails at `git clone` on the VM and ends as `application_health_timeout`. Use a release tag for production.
+See deploy/nyayasetu/terraform-worker/console.env.example for the required worker subset.
+Do not replace a complete console configuration with the example. Use the actual file from the deployed Compose command if it differs.
+For customer projects also provision the per-project source secret as described in CUSTOMER-GCP-RECOVERY.md.
 
 ## 11. Building and restarting the worker
 
-The worker joins the console's private network `ns-console-type3`, which the console Compose project creates. Start the console first, once, or the worker refuses to start.
+After the console is healthy and no jobs are running, use a root Bash shell on the central VM.
 
-**[central VM]**, from the repository root (`/opt/nyayasetu/src`):
-
-```bash
+~~~bash
 cd /opt/nyayasetu/src
-sudo docker compose -f deploy/nyayasetu/terraform-worker/compose.yml \
-  --env-file /opt/nyayasetu/console/type3-worker.env build
-sudo docker compose -f deploy/nyayasetu/terraform-worker/compose.yml \
-  --env-file /opt/nyayasetu/console/type3-worker.env up -d
-```
-
-Check it:
-
-**[central VM]**
-
-```bash
-sudo docker ps --filter name=ns-console-terraform-worker --format "table({{.Status}},{{.Names}})"
-sudo docker logs --tail 50 ns-console-terraform-worker
-```
-
-Expected: `healthy` and a log line containing `type3_worker_listening`. The health check is an unauthenticated `GET /healthz` inside the container.
-
-After changing the worker image (a new release, or a change to `deploy/nyayasetu/terraform-worker/`), rebuild and `up -d` again. After changing only the env file, `up -d` recreates the container. A restart with a job in flight is safe: the lease expires after `TYPE3_LEASE_MS` and another attempt can take it.
+bash deploy/nyayasetu/terraform-worker/check-config.sh
+docker compose --env-file /opt/nyayasetu/console/.env -f deploy/nyayasetu/terraform-worker/compose.yml up -d --build
+docker logs --tail 30 ns-console-terraform-worker
+~~~
 
 ## 12. Reading PocketBase job records
 
@@ -470,7 +407,7 @@ Finally, make one real voice call from the firm's app. The health endpoint prove
 |---|---|---|
 | `voice_credentials_unavailable` | the voice container answers but ADC returns no token: missing `roles/aiplatform.user`, Vertex API disabled, or IAM not yet propagated | check section 15's two probes; grant the role; wait two minutes; retry |
 | `voice_health_timeout` | `/voice/healthz` never answered 200 with `credentials: ok`: container down, route missing, certificate not ready | `sudo docker logs ns-<slug>-voice`, then `docker ps`, then the Traefik logs |
-| `application_health_timeout` | app never answered `/api/version` within 30 minutes | read `/var/log/nyayasetu-startup.log`: usually a failed `git clone` (bad `TYPE3_GIT_REF`), a full disk, or a failed image build |
+| `application_health_timeout` | app never answered `/api/version` within 60 minutes | read `/var/log/nyayasetu-startup.log`: usually a failed `git clone` (bad `TYPE3_GIT_REF`), a full disk, or a failed image build |
 | `terraform_operation_failed`, stderr shows `resourcemanager.projects.setIamPolicy` | the deployment identity cannot make the Vertex binding | managed: section 3's role update; customer: re-run `deploy/nyayasetu/customer-gcp/setup-customer-project.sh` |
 | `terraform_operation_failed`, stderr shows `SERVICE_DISABLED` for `aiplatform.googleapis.com` | API off and the identity cannot enable it | `gcloud services enable aiplatform.googleapis.com` and retry |
 | `secret_version_missing` | the firm secret has no enabled version and the source is empty or unreadable | add a source version (section 8) and retry |
@@ -557,32 +494,18 @@ What is not safe:
 
 Before a retry, read the failure code in section 12 and fix the cause. Most Type 3 failures are one of: an IAM grant not yet propagated, a missing API, or a bad git ref.
 
-## 19. Safe destroy
+## 19. Remove a dedicated firm
 
-Preferred: the firm's page in the console, **Remove the VM**. It queues one `type3_destroy` job after confirmation, and the page follows it.
+See [the upgrade and verification guide](../TYPE3-RELEASE.md) before upgrading the console.
+Use **Remove firm**, check the project and type the exact subdomain. This permanently removes
+the managed deployment and its linked PocketBase firm, jobs and events. The CLI destroy job
+has the same deletion semantics. Never queue one for a firm that should retain its data.
 
-From a terminal, the same job:
-
-**[worker]**
-
-```bash
-node type3-firm.mjs --destroy <firm id>
-```
-
-What the destroy removes, and only this: the VM, its boot disk, both firewall rules, the VM service account, the `<slug>-base-env` secret with its versions, the secret accessor and Vertex AI bindings for that service account, and the firm's state objects under its prefix. Shared resources are untouched: the state bucket, the six custom roles, the worker service account, the source secret, and every other firm.
-
-If Terraform created the state objects but the destroy job did not finish, remove the prefix by hand after confirming the VM is gone:
-
-**[local]**
-
-```powershell
-gcloud compute instances describe ns-<slug> --zone=asia-south1-a --project=main-i59jif
-gcloud storage rm --recursive gs://main-i59jif-nyayasetu-type3-state/nyayasetu/type3/<firm id>/
-```
-
-Then mark the firm record `deployment_status = destroyed`, or delete the firm and its jobs from the console.
-
-Do **not** delete the state bucket, the custom roles, the worker service account, or the source secret while another Type 3 firm exists. For a customer-owned firm, the customer can delete their six custom roles after the destroy; leave the APIs alone.
+Terraform destroys its resources under the validated firm state prefix. The worker checks the
+VM, disk, firewall rules, service account and secret, then removes eligible state versions.
+Incomplete cleanup keeps the firm visible for **Retry removal**. Do not manually delete the
+PocketBase record or state to clear an error. Keep customer permissions until completion.
+Shared services, project-level setup, external backups and retained copies are outside this operation.
 
 ## 20. Costs
 
@@ -592,7 +515,7 @@ For a managed firm with the console defaults (`e2-standard-4`, 50 GB), roughly:
 - 50 GB `pd-balanced` boot disk: about 5 USD a month
 - Vertex AI usage: billed by Google per token and per audio minute for voice, transcription and every Gemini call the firm makes. Read the current Vertex AI pricing for the models in `ALLOWED_MODELS` and `VOICE_LIVE_MODEL`; a busy firm's model bill will exceed the VM bill.
 - Secret Manager, Cloud Storage, and egress: negligible at firm volume
-- A stopped VM still pays for the disk. A destroyed VM pays only for its state objects and the bucket.
+- A stopped VM still pays for the disk. Check remaining storage and backup charges after removal.
 
 The AI spend is per firm and per model. The license's `monthly_ai_budget_inr` is recorded on the firm, not enforced by Google.
 
@@ -602,7 +525,7 @@ The AI spend is per firm and per model. The license's `monthly_ai_budget_inr` is
 2. `bootstrap-type3.ps1 -PreflightOnly` is all `[PASS]`. [local]
 3. The bootstrap completed, and `nsType3WorkerServices` carries the two project-IAM permissions. [local]
 4. `ns-type3-source-base-env` has an `ENABLED` version. [local]
-5. `/opt/nyayasetu/console/type3-worker.env` exists, mode 600, with all required values. [central VM]
+5. `/opt/nyayasetu/console/.env` exists, mode 600, with all required values. [central VM]
 6. The worker container is `healthy` and logs `type3_worker_listening`. [central VM]
 7. The console has `TYPE3_WORKER_URL` and the same `TYPE3_WORKER_KEY`. [central VM]
 8. A firm exists with a `type3_apply` job and, for customer-owned, `customer_access_status = verified`. [console]

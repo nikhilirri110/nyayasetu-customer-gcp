@@ -1,3 +1,5 @@
+import { checkSource, customerSource, checkResources, diagnostic } from './preflight.mjs';
+import { stageReader, verifyAbsent, purgeState } from './lifecycle.mjs';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { chmod, cp, mkdtemp, mkdir, readdir, rm, writeFile } from 'node:fs/promises';
@@ -48,16 +50,17 @@ export function createTerraformExecutor({
   letsencryptEmail,
   workerServiceAccountEmail,
   sourceBaseEnvSecret = '',
-  gitRef = 'dev',
+  gitRef = 'main',
   secretManager,
   runCommand = execFileAsync,
   checkHealth = waitForApplicationHealth,
   verifyAccess = null,
+  resourceCheck = checkResources,
 }) {
   return {
-    async run(operation, firm, firmId, statePrefix, signal, onPhase = async () => {}) {
+    async run(operation, firm, firmId, statePrefix, signal, onPhase = async () => {}, jobId) {
       if (!['apply', 'destroy', 'status'].includes(operation)) throw new Error('unsupported_operation');
-      if (statePrefix !== type3StatePrefix(firmId)) throw new Error('invalid_state_prefix');
+      if (firm.id !== firmId || statePrefix !== type3StatePrefix(firmId)) throw new Error('invalid_state_prefix');
       if (operation === 'apply' && (!secretManager || (firmOwnership(firm) !== 'customer' && !sourceBaseEnvSecret))) {
         throw new Error('secret_source_not_configured');
       }
@@ -72,6 +75,10 @@ export function createTerraformExecutor({
         await verifyAccess(target);
       }
 
+      if (operation === 'apply' && target.ownership === 'customer') {
+        await onPhase('init', 'source_check');
+        await checkSource(secretManager, target.projectId);
+      }
       return this.runTerraform(operation, firm, statePrefix, signal, {
         terraformRoot,
         workRoot,
@@ -84,6 +91,7 @@ export function createTerraformExecutor({
         runCommand,
         checkHealth,
         onPhase,
+        jobId,
         target,
       });
     },
@@ -100,9 +108,14 @@ export function createTerraformExecutor({
         secretManager,
         runCommand,
         checkHealth,
-        onPhase,
+        jobId,
         target,
       } = options;
+      let phase = 'init';
+      async function onPhase(next, stage) {
+        phase = stage || next;
+        await options.onPhase(next, stage);
+      }
       const workspace = await mkdtemp(path.join(workRoot, `${firm.id}-`));
       try {
         const entries = new Set(await readdir(terraformRoot));
@@ -145,13 +158,24 @@ export function createTerraformExecutor({
         }
         if (operation === 'destroy') {
           await onPhase('destroy');
+          const snapshot = await runCommand('terraform', ['state', 'pull'], common);
+          await resourceCheck(snapshot.stdout, target, firm, signal);
           await runCommand('terraform', [
             'destroy', '-auto-approve', '-input=false', '-no-color', '-lock-timeout=5m',
             '-var=create_firm_vm=true',
           ], common);
-          return { outputs: null };
+          await onPhase('destroy', 'verify_cleanup');
+          const remaining = await runCommand('terraform', ['state', 'list'], common);
+          if (remaining.stdout.trim()) throw new Error('firm_resources_remain');
+          await verifyAbsent(target, firm.sub, signal);
+          await onPhase('destroy', 'purge_state');
+          await purgeState(stateBucket, firm.id, signal);
+          return { outputs: null, cleanupVerified: true };
         }
         if (operation === 'apply') {
+          await onPhase('plan', 'resource_check');
+          const snapshot = await runCommand('terraform', ['state', 'pull'], common);
+          await resourceCheck(snapshot.stdout, target, firm, signal);
           await onPhase('plan');
           await runCommand('terraform', [
             'apply', '-auto-approve', '-input=false', '-no-color', '-lock-timeout=5m',
@@ -170,7 +194,7 @@ export function createTerraformExecutor({
             : secretManager;
           if (!await manager.hasEnabledVersion(target.projectId, secretId)) {
             const source = target.ownership === 'customer'
-              ? `projects/${TYPE3_PROJECT_ID}/secrets/ns-customer-${target.projectId}-base-env/versions/latest`
+              ? customerSource(target.projectId)
               : sourceBaseEnvSecret;
             const payload = await secretManager.readSource(source);
             try {
@@ -191,21 +215,21 @@ export function createTerraformExecutor({
           const { stdout } = await runCommand('terraform', ['output', '-json'], common);
           const outputs = safeOutputs(JSON.parse(stdout), firm.sub);
           await onPhase('readiness');
-          await checkHealth(outputs.firm_url, signal);
+          await checkHealth(outputs.firm_url, signal, { progress: stageReader(target, firm.sub, signal, onPhase) });
           return { outputs };
         }
         throw new Error('unsupported_operation');
       } catch (error) {
         if (error?.name === 'AbortError' || error?.code === 'ABORT_ERR') throw new Error('lease_lost');
         if (error?.kind === 'signal') throw new Error('lease_lost');
-        const stderr = typeof error?.stderr === 'string' ? error.stderr : '';
+        const summary = diagnostic(error);
         console.error(JSON.stringify({
-          event: 'type3_terraform_diagnostic',
-          error_name: error?.name || '',
-          exit_code: error?.code ?? '',
-          ownership: options.target?.ownership || 'nyayasetu',
-          stderr: stderr.slice(-6000)
+          event: 'type3_terraform_diagnostic', operation, phase, ownership: target.ownership,
+          job_id: /^[a-z0-9]{15}$/.test(jobId || '') ? jobId : undefined,
+          exit_code: Number.isInteger(error?.code) ? error.code : undefined,
+          ...summary,
         }));
+        if (summary.reason !== 'terraform_operation_failed') throw new Error(summary.reason);
         if (error?.message && /^[a-z0-9_]+$/.test(error.message)) throw error;
         throw new Error('terraform_operation_failed');
       } finally {
@@ -227,7 +251,8 @@ export function createTerraformExecutor({
  */
 export async function waitForApplicationHealth(firmUrl, signal, options = {}) {
   const {
-    timeoutMs = 30 * 60_000,
+    timeoutMs = 60 * 60_000,
+    progress,
     intervalMs = 10_000,
     requestTimeoutMs = 10_000,
     fetchImpl = fetch,
@@ -237,6 +262,7 @@ export async function waitForApplicationHealth(firmUrl, signal, options = {}) {
   let voice = 'unknown';
   while (Date.now() < deadline) {
     if (signal?.aborted) throw new Error('lease_lost');
+    if (progress) await progress();
     const requestSignal = signal
       ? AbortSignal.any([signal, AbortSignal.timeout(requestTimeoutMs)])
       : AbortSignal.timeout(requestTimeoutMs);
@@ -281,9 +307,13 @@ function terraformVariables(firm, letsencryptEmail, workerServiceAccountEmail, g
     region: target.region,
     zone: target.zone,
     firm_slug: firm.sub,
+    firm_record_id: firm.id,
     firm_name: firm.name,
     admin_email: firm.admin_email,
     admin_name: firm.admin_name,
+    license_seats: firm.license?.seats ?? 5,
+    license_expires_on: firm.license?.expires_on || '',
+    monthly_ai_budget_inr: firm.license?.budget_inr ?? 0,
     machine_type: firm.gcp_machine_type,
     boot_disk_gb: firm.boot_disk_gb,
     letsencrypt_email: letsencryptEmail,

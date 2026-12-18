@@ -60,7 +60,10 @@ $serviceAccountRolePermissions = @(
 $computeRolePermissions = @(
     'compute.instances.create'
     'compute.instances.get'
+    'compute.instances.getGuestAttributes'
     'compute.instances.delete'
+    'compute.instances.setLabels'
+    'compute.networks.updatePolicy'
     'compute.instances.setMetadata'
     'compute.instances.setServiceAccount'
     'compute.instances.setTags'
@@ -634,8 +637,10 @@ function Assert-SafetyConfiguration {
         throw 'Safety check failed: secret lifecycle permissions must exclude the configured source secret.'
     }
     if ($computeCondition -match "resource\.name == 'projects/$projectId'" -or
-        $computeRolePermissions -contains 'compute.networks.updatePolicy') {
-        throw 'Safety check failed: compute mutations must not be project-wide or include default-network policy updates.'
+        $computeCondition -notmatch [regex]::Escape("resource.type == 'compute.googleapis.com/Network' && resource.name == 'projects/$projectId/global/networks/default'") -or
+        $computeRolePermissions -notcontains 'compute.networks.updatePolicy' -or
+        $computeRolePermissions -notcontains 'compute.instances.setLabels') {
+        throw 'Compute requires VM labels and a policy grant restricted to the default network.'
     }
     if ($bucketRolePermissions -notcontains 'storage.objects.list' -or
         $bucketCondition -notmatch [regex]::Escape("projects/_/buckets/$bucketName") -or
@@ -913,7 +918,9 @@ function Assert-CustomRole {
         $Role.title -cne $Definition.Title -or
         $Role.description -cne $Definition.Description -or
         $Role.stage -ne 'GA') {
-        throw "Custom role '$($Definition.Id)' already exists with different permissions or metadata. It was not changed; review it manually."
+        $missing = @($expectedPermissions | Where-Object { $_ -notin $actualPermissions })
+        $extra = @($actualPermissions | Where-Object { $_ -notin $expectedPermissions })
+        throw "Custom role $($Definition.Id) differs. Missing: $($missing -join ','). Extra: $($extra -join ','). Review metadata and conditions. No permissions were removed."
     }
 }
 

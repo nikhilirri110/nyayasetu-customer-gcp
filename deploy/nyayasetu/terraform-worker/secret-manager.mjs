@@ -14,6 +14,7 @@ export class GcpSecretManager {
   async request(url, options = {}) {
     const token = await this.tokenProvider();
     const response = await this.fetch(url, {
+      signal: AbortSignal.timeout(20000),
       ...options,
       headers: { ...options.headers, authorization: `Bearer ${token}` },
     });

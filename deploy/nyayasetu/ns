@@ -45,10 +45,15 @@ cmd_build() {
   if pgrep -f "server-deploy.sh" >/dev/null 2>&1; then die "a live-site deploy is running; build later"; fi
   log "building $v"
   local nb="nice -n 10 docker build --pull=false"
+  if declare -F report_stage >/dev/null; then report_stage image_app; fi
   (cd "$NS_SRC" && $nb -f Dockerfile.os -t "nyayasetu-app:$v" --build-arg NEXT_PUBLIC_OS_PB_URL=/pb --build-arg VOICE_UPSTREAM=http://voice:8790 --build-arg COUNTRY_CODE=IN .)
+  if declare -F report_stage >/dev/null; then report_stage image_engine; fi
   (cd "$NS_SRC" && $nb -f engine/Dockerfile -t "nyayasetu-engine:$v" .)
+  if declare -F report_stage >/dev/null; then report_stage image_voice; fi
   (cd "$NS_SRC" && $nb -f voice/Dockerfile -t "nyayasetu-voice:$v" .)
+  if declare -F report_stage >/dev/null; then report_stage image_pocketbase; fi
   (cd "$NS_SRC" && $nb -t "nyayasetu-pocketbase:$v" infra/v5/pocketbase)
+  if declare -F report_stage >/dev/null; then report_stage image_provisioner; fi
   (cd "$NS_SRC" && $nb -t "nyayasetu-provisioner:$v" deploy/nyayasetu/provisioner)
   { echo "$v"; grep -vx "$v" "$NS_HOME/versions" 2>/dev/null || true; } >"$NS_HOME/versions.tmp" && mv "$NS_HOME/versions.tmp" "$NS_HOME/versions"
   log "built $v"
@@ -92,7 +97,13 @@ cmd_provision() {
   [ -n "$v" ] && grep -qx "$v" "$NS_HOME/versions" || die "version '$v' is not built"
   [ "$(free_kb)" -ge $((8 * 1024 * 1024)) ] || die "less than 8 GB free on this server"
   log "provisioning $sub ($v)"
-  new_firm_env "$sub" "$v"
+  if [ -f "$NS_HOME/.gcp-adc" ] && [ -s "$(firm_env "$sub")" ]; then
+    # Startup retries must retain the existing database password and encryption keys.
+    env_set "$(firm_env "$sub")" NS_VERSION "$v"
+    env_set "$(firm_env "$sub")" DOMAIN "$sub.$NS_DOMAIN_ROOT"
+  else
+    new_firm_env "$sub" "$v"
+  fi
   [ -n "$rec" ] && env_set "$(firm_env "$sub")" NS_FIRM_ID "$rec"
   for n in "ns-$sub-int" "ns-$sub-edge"; do docker network inspect "$n" >/dev/null 2>&1 || docker network create "$n" >/dev/null; done
   compose_firm "$sub" up -d || { echo "{\"sub\":\"$sub\",\"error\":\"containers did not start\"}"; return 1; }

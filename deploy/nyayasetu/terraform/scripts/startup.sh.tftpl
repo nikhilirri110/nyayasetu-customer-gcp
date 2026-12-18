@@ -1,8 +1,14 @@
-
 #!/usr/bin/env bash
 set -Eeuo pipefail
 exec > >(tee -a /var/log/nyayasetu-startup.log) 2>&1
-trap 'echo "[ERROR] Startup failed at line $LINENO. See /var/log/nyayasetu-startup.log"' ERR
+# Best effort only. Publish fixed stage codes, never commands or log text.
+report_stage() {
+  curl -fsS --max-time 2 -X PUT -H 'Metadata-Flavor: Google' \
+    --data-binary "$1" http://metadata.google.internal/computeMetadata/v1/instance/guest-attributes/nyayasetu/stage \
+    >/dev/null 2>&1 || true
+}
+export -f report_stage
+trap 'report_stage failed; echo "[ERROR] Startup failed at line $LINENO. See /var/log/nyayasetu-startup.log"' ERR
 
 decode_value() {
   printf '%s' "$1" | base64 --decode
@@ -23,6 +29,19 @@ BASE_ENV_SECRET='${base_env_secret_name}'
 NS_HOME=/opt/nyayasetu
 
 export DEBIAN_FRONTEND=noninteractive
+umask 077
+
+# A normal same-address reboot should not rebuild images or re-invite the admin.
+if [ -s "$NS_HOME/deployment-result.txt" ] && [ -s "$NS_HOME/firms/$FIRM_SLUG/.env" ]; then
+  CURRENT_IP="$(curl -fsS --max-time 5 -H 'Metadata-Flavor: Google' \
+    http://metadata.google.internal/computeMetadata/v1/instance/network-interfaces/0/access-configs/0/external-ip || true)"
+  if [ -n "$CURRENT_IP" ] && grep -Fxq "public_ip=$CURRENT_IP" "$NS_HOME/deployment-result.txt"; then
+    systemctl start docker
+    echo "Existing deployment detected. Docker restart policies manage the containers."
+    exit 0
+  fi
+fi
+umask 022
 
 # Install required packages.
 apt-get update
@@ -70,6 +89,7 @@ fetch_secret "$BASE_ENV_SECRET" "$NS_HOME/base.env"
 
 echo "Secret retrieval completed."
 
+report_stage docker
 # Install Docker.
 install -m 0755 -d /etc/apt/keyrings
 curl -fsSL https://download.docker.com/linux/ubuntu/gpg \
@@ -87,6 +107,7 @@ systemctl enable --now docker
 
 mkdir -p "$NS_HOME/src" "$NS_HOME/firms" "$NS_HOME/backups" "$NS_HOME/traefik"
 
+report_stage checkout
 # Clone or update the Nyaya Setu repository.
 if [ -d "$NS_HOME/src/.git" ]; then
   git -C "$NS_HOME/src" fetch --depth 1 origin "$GIT_REF"
@@ -125,6 +146,7 @@ if [ -d "$NS_HOME/secrets/gcp.json" ] && [ -z "$(ls -A "$NS_HOME/secrets/gcp.jso
   rmdir "$NS_HOME/secrets/gcp.json"
 fi
 
+report_stage proxy
 # Standalone reverse proxy for this dedicated firm VM.
 mkdir -p "$NS_HOME/traefik/letsencrypt"
 touch "$NS_HOME/traefik/letsencrypt/acme.json"
@@ -184,12 +206,16 @@ docker run -d --name councilgpt-traefik-1 --restart unless-stopped \
 cd "$NS_HOME/src/deploy/nyayasetu"
 
 chmod +x ./ns
+report_stage build
 ./ns build
+report_stage provision
 if ! ./ns provision "$FIRM_SLUG" "$VERSION" >/dev/null 2>&1; then
   echo "Firm provisioning failed"
+  report_stage failed
   exit 1
 fi
 
+report_stage admin
 # Create the first admin invitation and apply the license.
 CONSOLE_KEY="$(sed -n 's/^NS_CONSOLE_KEY=//p' "$NS_HOME/firms/$FIRM_SLUG/.env" | tail -1)"
 
@@ -248,9 +274,11 @@ console.log(JSON.stringify({
 NODE
 then
   echo "Firm admin initialization failed"
+  report_stage failed
   exit 1
 fi
 
+report_stage voice_check
 # Voice gateway readiness. The worker checks this again from outside and owns
 # the deployment status; this pass leaves the reason in
 # /var/log/nyayasetu-startup.log and records the verdict below, so an
@@ -272,7 +300,7 @@ else
 fi
 
 # Record deployment details without printing secret values.
-cat > "$NS_HOME/deployment-result.txt" <<RESULT
+cat > "$NS_HOME/deployment-result.tmp" <<RESULT
 firm_slug=$FIRM_SLUG
 version=$VERSION
 public_ip=$PUBLIC_IP
@@ -281,7 +309,9 @@ url=https://$FIRM_SLUG.$NS_DOMAIN_ROOT
 voice=$VOICE_HEALTH
 RESULT
 
-chmod 600 "$NS_HOME/deployment-result.txt"
+chmod 600 "$NS_HOME/deployment-result.tmp"
+mv "$NS_HOME/deployment-result.tmp" "$NS_HOME/deployment-result.txt"
 
+report_stage finished
 echo "NYAYASETU_DEPLOYMENT_FINISHED"
 cat "$NS_HOME/deployment-result.txt"

@@ -17,7 +17,7 @@ export async function consoleApi<T = any>(path: string, init: RequestInit & { js
   let data: any = null;
   try { data = text ? JSON.parse(text) : null; } catch { /* not JSON */ }
   if (res.status === 428) { setPlatformSession(''); throw new NeedsCode(data?.error || 'Enter your code'); }
-  if (!res.ok) throw new Error(data?.error || `Request failed (${res.status})`);
+  if (!res.ok) throw Object.assign(new Error(data?.error || `Request failed (${res.status})`), { status: res.status });
   return data as T;
 }
 
@@ -30,7 +30,7 @@ export interface NsFirm {
   gcp_project_id?: string; gcp_region?: string; gcp_zone?: string; gcp_machine_type?: string; boot_disk_gb?: number;
   instance_name?: string; external_ip?: string; firm_url?: string; terraform_state_prefix?: string;
 }
-export interface Type3Job { id: string; kind: string; status: string; phase: string; attempt: number; max_attempts: number; last_error: string; updated: string }
+export interface Type3Job { id: string; kind: string; status: string; phase: string; stage?: string; attempt: number; max_attempts: number; last_error: string; updated: string }
 export const isType3 = (f: Pick<NsFirm, 'deployment_type'>) => f.deployment_type === 'type3';
 export const DOMAIN_ROOT = 'nyayasetu.councilgpt.com';
 export const inr = (n: number) => new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(n || 0);

@@ -34,18 +34,60 @@ const PHASES: Record<string, string> = {
   complete: 'Done',
 };
 
+const RECOVERY: Record<string, string> = {
+  network_policy_denied: 'Check compute.networks.updatePolicy on the default VPC for the deployment identity.',
+  instance_labels_denied: 'Check compute.instances.setLabels on the target VM. Review role bindings before retrying.',
+  customer_source_missing: 'Create the customer configuration in the operator project and enable the latest secret version.',
+  customer_source_invalid: 'Check that the latest customer secret version is enabled and nonempty.',
+  customer_source_denied: 'Grant the central worker access to this customer configuration only.',
+  customer_source_unavailable: 'Check access to Secret Manager in the operator project.',
+  firewall_reconciliation_required: 'A firewall name conflicts with this deployment. Compare the firm state and rule ownership before retrying.',
+  vm_reconciliation_required: 'A VM with this name is outside the expected state. Review its identity before retrying.',
+  vm_owned_elsewhere: 'This VM belongs to a different firm record. Check the selected project and subdomain.',
+  state_identity_mismatch: 'The Terraform state does not match this firm. Stop and review project, zone and state prefix.',
+  resource_lookup_failed: 'The deployment account could not inspect the target VM or firewall rules. Check its read permissions.',
+  terraform_permission_denied: 'Check the effective permissions and IAM conditions in the selected project.',
+  resource_conflict: 'A resource name is already in use. Verify ownership and state before retrying.',
+};
+const STAGES: Record<string, string> = {
+  source_check: 'Checking customer configuration access',
+  resource_check: 'Checking existing VM and firewall ownership',
+  docker: 'Installing Docker', checkout: 'Downloading the release', proxy: 'Starting Traefik',
+  build: 'Preparing Docker images', image_app: 'Building image 1 of 5 ? Application',
+  image_engine: 'Building image 2 of 5 ? Engine', image_voice: 'Building image 3 of 5 ? Voice',
+  image_pocketbase: 'Building image 4 of 5 ? PocketBase', image_provisioner: 'Building image 5 of 5 ? Provisioner',
+  provision: 'Starting firm containers', admin: 'Setting up the administrator and license',
+  voice_check: 'Checking voice credentials', finished: 'Checking public application and voice endpoints',
+  failed: 'Startup reported an error. Check the firm VM startup log.',
+  verify_cleanup: 'Checking for remaining cloud resources', purge_state: 'Removing Terraform state versions',
+};
+
 export function ConsoleFirm({ sub }: { sub: string }) {
   const [d, setD] = React.useState<Detail | null>(null);
   const [error, setError] = React.useState('');
   const [busy, setBusy] = React.useState('');
+  const removing = React.useRef(false);
   const load = React.useCallback(async () => {
-    try { setD(await consoleApi(`/firms/${sub}`)); setError(''); }
-    catch (e: any) { if (!(e instanceof NeedsCode)) setError(e?.message || 'Could not load'); }
+    try {
+      const next = await consoleApi<Detail>(`/firms/${sub}`);
+      removing.current = next.job?.kind === 'type3_destroy';
+      setD(next);
+      setError('');
+    }
+    catch (e: any) {
+      if (removing.current && e?.status === 404) {
+        window.location.replace('/console');
+        return;
+      }
+      if (!(e instanceof NeedsCode)) setError(e?.message || 'Could not load'); }
   }, [sub]);
   React.useEffect(() => { void load(); }, [load]);
   const t3 = !!d && isType3(d.firm);
-  // A job is running while its latest event is a .started one (the newest event comes first).
-  const working = d?.firm.status === 'provisioning' || !!d?.events[0]?.kind.endsWith('.started');
+  // Dedicated firms follow durable worker jobs. Shared firms use provisioner events.
+  const inFlight = ['queued', 'leased', 'running'].includes(d?.job?.status || '');
+  const working = t3
+    ? inFlight || d?.firm.deployment_status === 'destroying' || d?.firm.status === 'provisioning'
+    : d?.firm.status === 'provisioning' || !!d?.events[0]?.kind.endsWith('.started');
   const locked = !!busy || working;
   React.useEffect(() => {
     if (!working) return;
@@ -55,7 +97,7 @@ export function ConsoleFirm({ sub }: { sub: string }) {
 
   const act = async (action: string, json: unknown = {}, done = '') => {
     setBusy(action);
-    try { await consoleApi(`/firms/${sub}/${action}`, { json }); if (done) toast.success(done); await load(); }
+    try { await consoleApi(`/firms/${sub}/${action}`, { json }); if (action === 'destroy') removing.current = true; if (done) toast.success(done); await load(); }
     catch (e: any) { toast.error(e?.message || 'That did not work'); }
     finally { setBusy(''); }
   };
@@ -66,6 +108,11 @@ export function ConsoleFirm({ sub }: { sub: string }) {
   const u = f.usage || {};
   const invite = d.events.find((e) => e.kind === 'provision.firm')?.detail?.invite_link;
   const job = d.job || null;
+  const code = job?.last_error || f.last_error || '';
+  const deleting = job?.kind === 'type3_destroy';
+  const failed = !inFlight && (job?.status === 'failed' || f.status === 'failed');
+  const stage = job?.stage && job.status === 'running' && Object.hasOwn(STAGES, job.stage)
+    ? STAGES[job.stage] : undefined;
   const address = t3 && f.firm_url ? f.firm_url.replace(/^https?:\/\//, '') : `${f.sub}.${DOMAIN_ROOT}`;
 
   return (
@@ -83,10 +130,10 @@ export function ConsoleFirm({ sub }: { sub: string }) {
         actions={<Button size="sm" variant="ghost" onClick={load} aria-label="Refresh"><RefreshCw /></Button>}
       />
       {f.status === 'provisioning' && !t3 && <Panel className="flex items-center gap-3 p-4 text-[13.5px]"><Loader2 className="size-4 animate-spin" />Starting the instance: containers, then the firm and its admin. This takes a few minutes; you can leave this page.</Panel>}
-      {t3 && f.status !== 'active' && f.status !== 'destroyed' && (
+      {t3 && (inFlight || failed || f.status === 'provisioning') && (
         <Panel className="space-y-2 p-4 text-[13.5px]">
           <div className="flex items-center gap-3">
-            {f.status === 'failed' ? <span className="font-medium">Deployment failed</span> : <><Loader2 className="size-4 animate-spin" /><span className="font-medium">{job ? PHASES[job.phase] || job.phase : 'Waiting for the worker'}</span></>}
+            {failed ? <span className="font-medium">{deleting ? 'Removal failed' : 'Deployment failed'}</span> : <><Loader2 className="size-4 animate-spin" /><span className="font-medium" role="status">{stage || (job ? PHASES[job.phase] || job.phase : 'Waiting for the worker')}</span></>}
           </div>
           {job && (
             <p className="text-muted-foreground">
@@ -94,13 +141,10 @@ export function ConsoleFirm({ sub }: { sub: string }) {
               {job.updated && <span> · updated {ago(job.updated)}</span>}
             </p>
           )}
-          {f.status !== 'failed' && f.deployment_status !== 'destroying' && <p className="text-muted-foreground">The first boot builds five Docker images, so 20 to 45 minutes is normal. You can leave this page.</p>}
-          {(f.last_error || job?.last_error) && <ErrorNote message={f.last_error || job?.last_error || ''} />}
-          {f.status === 'failed' && <div><Button size="sm" onClick={() => act('retry', {}, 'Another attempt is queued')} disabled={!!busy}>{busy === 'retry' && <Loader2 className="animate-spin" />}Try again</Button></div>}
+          {!failed && !deleting && <p className="text-muted-foreground">The first boot builds five Docker images, so 20 to 45 minutes is normal. You can leave this page.</p>}
+          {code && <ErrorNote message={Object.hasOwn(RECOVERY, code) ? RECOVERY[code] + ' (' + code + ')' : code} />}
+          {failed && !deleting && <div><Button size="sm" onClick={() => act('retry', {}, 'Another attempt is queued')} disabled={!!busy}>{busy === 'retry' && <Loader2 className="animate-spin" />}Try again</Button></div>}
         </Panel>
-      )}
-      {t3 && f.status === 'active' && f.deployment_status === 'destroying' && (
-        <Panel className="flex items-center gap-3 p-4 text-[13.5px]"><Loader2 className="size-4 animate-spin" />Removing the VM and its secret. The firm records stay here.</Panel>
       )}
       {f.status === 'failed' && !t3 && (
         <Panel className="space-y-3 p-4">
@@ -134,10 +178,13 @@ export function ConsoleFirm({ sub }: { sub: string }) {
             <Button
               size="sm"
               variant="ghost"
-              disabled={locked || f.status === 'destroyed' || f.deployment_status === 'destroying'}
-              onClick={() => { if (window.confirm(`Remove ${f.name}? Its VM, disk, service account and secret are destroyed. The firm's records stay here.`)) void act('destroy', {}, 'Removal queued'); }}
+              disabled={locked}
+              onClick={() => {
+                const confirm = window.prompt(`Permanently remove ${f.name} from ${f.gcp_project_id}? This deletes the VM, disk, firm secret, network rules, state and console history. Type ${f.sub} to confirm.`);
+                if (confirm === f.sub) void act('destroy', { firmId: f.id, confirm }, 'Removal queued');
+              }}
             >
-              {busy === 'destroy' && <Loader2 className="animate-spin" />}Remove the VM
+              {busy === 'destroy' && <Loader2 className="animate-spin" />}{deleting && failed ? 'Retry removal' : 'Remove firm'}
             </Button>
           </div>
         </Panel>

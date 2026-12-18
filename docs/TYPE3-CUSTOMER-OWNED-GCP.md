@@ -150,103 +150,9 @@ What it does, and only this:
 2. Creates one service account (`ns-deployer@<project>.iam.gserviceaccount.com`)
    whose description records the authorised region and zone:
    `Nyaya Setu deployment identity (authorised region asia-south1, zone asia-south1-a)`.
-3. Creates six project custom roles: five least-privilege and bound with an IAM
-   condition, and one project-scoped role (`nsCustomerIamBindings`) that can set
-   this project's IAM policy, needed to grant each firm VM `roles/aiplatform.user`.
-4. Grants those roles to the deployment service account.
-5. Grants the Nyaya Setu worker `roles/iam.serviceAccountTokenCreator` on that
-   one account.
-
-It creates no VM, no secret, no bucket, and no key; it does not touch any other
-project.
-
-The **authorised region and zone** matter: the compute role only covers
-instances, disks and operations in that zone. The verifier reads the description
-and refuses any other placement, so the mistake surfaces before a deployment
-instead of half way through one. To change it, re-run the script with the new
-region and zone (it rewrites the description and rebinds the roles).
-
-### The same thing by hand
-
-If the customer would rather not run a script, these are the exact grants.
-
-APIs:
-
-```sh
-gcloud services enable compute.googleapis.com secretmanager.googleapis.com \
-  iam.googleapis.com iamcredentials.googleapis.com \
-  serviceusage.googleapis.com cloudresourcemanager.googleapis.com \
-  --project medha-law-prod
-```
-
-Service account (the description line is required by the verifier):
-
-```sh
-gcloud iam service-accounts create ns-deployer \
-  --project medha-law-prod \
-  --display-name "Nyaya Setu deployment" \
-  --description "Nyaya Setu deployment identity (authorised region asia-south1, zone asia-south1-a)"
-```
-
-Roles and permissions:
-
-| Role ID | Permissions |
-|---|---|
-| `nsCustomerServices` | `serviceusage.services.get`, `serviceusage.services.enable`, `serviceusage.services.list`, `resourcemanager.projects.get` |
-| `nsCustomerSecrets` | `secretmanager.secrets.create`, `.get`, `.delete`, `.getIamPolicy`, `.setIamPolicy` |
-| `nsCustomerServiceAccounts` | `iam.serviceAccounts.create`, `.get`, `.delete`, `.actAs` |
-| `nsCustomerCompute` | `compute.instances.create`, `.get`, `.delete`, `.setMetadata`, `.setServiceAccount`, `.setTags`; `compute.disks.create`, `.get`, `.delete`, `.use`; `compute.firewalls.create`, `.get`, `.update`, `.delete`; `compute.networks.get`, `.use`, `.useExternalIp`; `compute.subnetworks.get`, `.use`, `.useExternalIp` |
-| `nsCustomerComputeLookup` | `compute.projects.get`, `compute.firewalls.list`, `compute.zones.get`, `compute.machineTypes.get`, `compute.images.get`, `compute.zoneOperations.get`, `compute.globalOperations.get` |
-| `nsCustomerIamBindings` | `resourcemanager.projects.getIamPolicy`, `resourcemanager.projects.setIamPolicy` |
-
-Conditions (all four must be pasted exactly; `$P` is the customer project and
-`$Z` the authorised zone):
-
-```text
-nsCustomerSecrets:
-  resource.type == 'secretmanager.googleapis.com/Secret'
-  && resource.name.startsWith('projects/$P/secrets/')
-  && resource.name.endsWith('-base-env')
-
-nsCustomerServiceAccounts:
-  resource.name.startsWith('projects/$P/serviceAccounts/ns-')
-  && resource.name.endsWith('-vm@$P.iam.gserviceaccount.com')
-
-nsCustomerCompute:
-  (resource.type == 'compute.googleapis.com/Instance' && resource.name.startsWith('projects/$P/zones/$Z/instances/ns-'))
-  || (resource.type == 'compute.googleapis.com/Disk' && resource.name.startsWith('projects/$P/zones/$Z/disks/ns-'))
-  || (resource.type == 'compute.googleapis.com/Firewall' && resource.name.startsWith('projects/$P/global/firewalls/') && (resource.name.endsWith('-web') || resource.name.endsWith('-ssh-iap')))
-  || (resource.type == 'compute.googleapis.com/Network' && resource.name == 'projects/$P/global/networks/default')
-
-nsCustomerComputeLookup:
-  (resource.name == 'projects/$P')
-  || ((resource.type == 'compute.googleapis.com/Zone' || resource.type == 'compute.googleapis.com/MachineType') && resource.name.startsWith('projects/$P/zones/$Z'))
-  || (resource.type == 'compute.googleapis.com/Image' && (resource.name == 'projects/ubuntu-os-cloud/global/images/ubuntu-2204-lts' || resource.name == 'projects/ubuntu-os-cloud/global/images/family/ubuntu-2204-lts'))
-  || (resource.type == 'compute.googleapis.com/ZoneOperation' && resource.name.startsWith('projects/$P/zones/$Z/operations/'))
-  || (resource.type == 'compute.googleapis.com/GlobalOperation' && resource.name.startsWith('projects/$P/global/operations/'))
-  || (resource.type == 'compute.googleapis.com/Firewall' && resource.name == 'projects/$P/global/firewalls')
-
-nsCustomerIamBindings:
-  resource.name == 'projects/$P'
-```
-
-`aiplatform.googleapis.com` is not in the enable list because the deployment
-turns it on itself (`google_project_service.aiplatform`) and then grants each
-firm VM's own service account `roles/aiplatform.user`. That grant is what lets
-the voice agent, transcription and any Gemini model work through Application
-Default Credentials on the VM, with no key file anywhere. It needs the sixth
-role above; a project prepared with an older version of the script fails the
-console's verify step with `resourcemanager.projects.setIamPolicy` missing.
-
-Then bind each role to the deployment account with its condition, and finally:
-
-```sh
-gcloud iam service-accounts add-iam-policy-binding \
-  ns-deployer@medha-law-prod.iam.gserviceaccount.com \
-  --project medha-law-prod \
-  --member "serviceAccount:ns-type3-worker@main-i59jif.iam.gserviceaccount.com" \
-  --role roles/iam.serviceAccountTokenCreator
-```
+3. Creates six project roles on a dedicated project. Fresh setup grants project-wide compute, secret, service account and IAM authority. A description-based placement check does not restrict cloud IAM. Obtain explicit approval. The update-only mode preserves existing conditional bindings.
+4. Allows the operator worker to impersonate the deployment account. Never provide a JSON key.
+5. In the operator project, prepare the exact customer-specific source secret before verification. See [recovery and rollout](../CUSTOMER-GCP-RECOVERY.md).
 
 ## 7. Step 2: point the console at the worker
 
@@ -319,100 +225,14 @@ the reason instead of a Terraform timeout.
 
 ## 11. Removing a customer-owned firm
 
-**Remove the VM** queues `type3_destroy`. The worker:
+**Remove firm** requires the exact slug and queues destruction of the dedicated deployment.
+Maintain customer grants until completion. Cleanup checks the target resources and state before
+deleting the linked console record, jobs and events. External backups, audit trails and provider
+retention windows are separate. Shared customer setup is not deleted.
 
-1. re-reads the job and firm, and confirms `customer` ownership and the
-   customer project;
-2. checks the grant still works; if it does not, the job fails with
-   `impersonation_denied` and nothing is deleted;
-3. initialises Terraform with **this firm's** state prefix only;
-4. destroys the firewall, VM, its disk, the VM service account and the secret
-   in the customer project.
+## 12. Deploying the worker
 
-It cannot touch another firm: the prefix comes from the firm id, and the project
-comes from the firm record. It cannot touch the Nyaya Setu project: a
-customer-owned record naming `main-i59jif` is rejected before any run.
-
-After a destroy, the customer can delete the six custom roles and the
-deployment service account. Leave the APIs enabled or disable them; both are
-safe.
-
-## 12. Deploying the worker to the existing GCP VM
-
-The worker is a small Node service. Creating the host is an operator task; these
-are the steps on the VM once it exists.
-
-**Host requirements:** Debian/Ubuntu, Docker with Compose v2, the Terraform
-binary at `/opt/nyayasetu/terraform` (the module is copied there), and a service
-account attached to the VM with the worker's custom roles from
-`scripts/bootstrap-type3.ps1`.
-
-1. Attach the worker identity. On the VM:
-
-   ```sh
-   curl -s -H 'Metadata-Flavor: Google' \
-     http://metadata.google.internal/computeMetadata/v1/instance/service-accounts/default/email
-   ```
-
-   It must print `ns-type3-worker@main-i59jif.iam.gserviceaccount.com`. If it
-   prints another identity, stop: the worker would deploy as the wrong account.
-
-2. Put the code and the module in place:
-
-   ```sh
-   sudo mkdir -p /opt/nyayasetu/terraform /opt/nyayasetu/terraform-worker
-   sudo chown -R "$USER" /opt/nyayasetu
-   git clone --depth 1 --branch dev https://github.com/<org>/<repo>.git /tmp/nsrc
-   cp -r /tmp/nsrc/deploy/nyayasetu/terraform/. /opt/nyayasetu/terraform/
-   cp -r /tmp/nsrc/deploy/nyayasetu/terraform-worker/. /opt/nyayasetu/terraform-worker/
-   ```
-
-3. Create `/opt/nyayasetu/terraform-worker/.env` (mode 600), with the values from
-   the worker README:
-
-   ```sh
-   TYPE3_PB_URL=http://ns-console-pb:8090
-   TYPE3_PB_ADMIN_EMAIL=...
-   TYPE3_PB_ADMIN_PASSWORD=...
-   TYPE3_TF_STATE_BUCKET=main-i59jif-nyayasetu-type3-state
-   TYPE3_WORKER_KEY=<32+ characters, the same as the console>
-   TYPE3_WORKER_SERVICE_ACCOUNT_EMAIL=ns-type3-worker@main-i59jif.iam.gserviceaccount.com
-   TYPE3_LETSENCRYPT_EMAIL=ops@example.com
-   TYPE3_SOURCE_BASE_ENV_SECRET=projects/main-i59jif/secrets/ns-type3-source-base-env/versions/latest
-   ```
-
-   On the console host, set the same `TYPE3_WORKER_KEY` in the console's env.
-
-4. Create the private network, once, on the console host:
-
-   ```sh
-   docker network create ns-console-type3 || true
-   ```
-
-5. Start the worker:
-
-   ```sh
-   cd /opt/nyayasetu/terraform-worker
-   docker network connect ns-console-int ns-console-pb 2>/dev/null || true   # worker resolves PocketBase
-   docker compose -f compose.yml up -d --build
-   docker logs -f ns-console-terraform-worker
-   ```
-
-   Wait for `type3_worker_listening`.
-
-6. Prove the whole path without creating anything:
-
-   - In the console, onboard nothing; instead press **Verify GCP access** on a
-     customer form and confirm all six checks are green, or read the reason for
-     the one that is not.
-   - An unsigned `curl` to `http://<worker>:8798/jobs` must answer 401.
-
-7. First real deployment: pick a customer test project, onboard one firm, and
-   watch the phases. This is the step that proves the customer path; a green
-   verify does not prove Terraform can create a VM.
-
-The worker needs outbound HTTPS for Google APIs and for the source secret. It
-needs inbound only from the console container, on `ns-console-type3`.
+Use the central console environment instructions in [the current release guide](../CUSTOMER-GCP-RECOVERY.md). Use a reviewed release tag in the repository accessible to the VM.
 
 ## 13. Billing and cost
 

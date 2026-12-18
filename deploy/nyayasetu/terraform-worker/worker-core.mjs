@@ -1,3 +1,4 @@
+import { codes as preflightCodes } from './preflight.mjs';
 import { verifyFirmAndJob } from './config.mjs';
 
 const TERMINAL = new Set(['succeeded', 'failed', 'cancelled']);
@@ -26,6 +27,7 @@ export function createWorkerCore({ pocketbase, locks, terraform, config, logger 
     let controller;
     let verifiedContext;
     let heartbeatRunning = false;
+    let currentPhase = 'init';
     try {
       let context = await loadVerified(jobId, requestedOperation);
       if (TERMINAL.has(context.job.status)) return { accepted: false, reason: 'terminal' };
@@ -51,10 +53,10 @@ export function createWorkerCore({ pocketbase, locks, terraform, config, logger 
         finished_at: '',
         last_error: '',
       };
-      await pocketbase.updateJob(jobId, { ...base, status: 'leased', phase: 'queued' });
+      await pocketbase.updateJob(jobId, { ...base, status: 'leased', phase: 'queued', detail: {} });
 
       if (context.verified.operation === 'apply') {
-        await pocketbase.updateFirm(context.firm.id, { deployment_status: 'provisioning', status: 'provisioning' });
+        await pocketbase.updateFirm(context.firm.id, { deployment_status: 'provisioning', status: 'provisioning', last_error: '' });
       } else if (context.verified.operation === 'destroy') {
         await pocketbase.updateFirm(context.firm.id, { deployment_status: 'destroying' });
       }
@@ -81,15 +83,21 @@ export function createWorkerCore({ pocketbase, locks, terraform, config, logger 
       }, Math.max(1_000, Math.floor(config.leaseMs / 3)));
       heartbeatTimer.unref?.();
 
+      if (context.verified.operation === 'destroy') {
+        await pocketbase.assertCleanupReady(context.firm.id, jobId);
+      }
       const result = await terraform.run(
         context.verified.operation,
         context.firm,
         context.verified.firmId,
         context.verified.statePrefix,
         controller.signal,
-        async (phase) => {
-          await pocketbase.updateJob(jobId, { phase });
+        async (phase, stage) => {
+          if (leaseLost) throw new Error('lease_lost');
+          currentPhase = stage || phase;
+          await pocketbase.updateJob(jobId, { phase, detail: stage ? { stage } : {} });
         },
+        jobId,
       );
       if (leaseLost) throw new Error('lease_lost');
 
@@ -105,14 +113,12 @@ export function createWorkerCore({ pocketbase, locks, terraform, config, logger 
           provisioned_at: nowIso(),
         });
       } else if (context.verified.operation === 'destroy') {
-        await pocketbase.updateFirm(context.firm.id, {
-          instance_name: '',
-          external_ip: '',
-          firm_url: '',
-          deployment_status: 'destroyed',
-          status: 'destroyed',
-          destroyed_at: nowIso(),
-        });
+        if (!result?.cleanupVerified) throw new Error('cleanup_verification_failed');
+        await pocketbase.assertCleanupReady(context.firm.id, jobId);
+        if (leaseLost) throw new Error('lease_lost');
+        // Deleting the firm cascades its events and jobs, including this job.
+        await pocketbase.deleteFirm(context.firm.id, controller.signal);
+        return { accepted: true, status: 'succeeded' };
       }
       await pocketbase.updateJob(jobId, {
         status: 'succeeded',
@@ -125,7 +131,9 @@ export function createWorkerCore({ pocketbase, locks, terraform, config, logger 
       return { accepted: true, status: 'succeeded' };
     } catch (error) {
       const code = safeErrorCode(error);
-      logger({ event: 'type3_job_failed', job_id: jobId, error_code: code });
+      logger({ event: 'type3_job_failed', job_id: jobId, error_code: code,
+        phase: currentPhase, operation: verifiedContext?.verified.operation,
+        ownership: verifiedContext?.firm.deployment_ownership === 'customer' ? 'customer' : 'nyayasetu' });
       try {
         if (!lock || !verifiedContext) throw new Error('job_not_owned');
         const job = await pocketbase.getJob(jobId);
@@ -134,7 +142,7 @@ export function createWorkerCore({ pocketbase, locks, terraform, config, logger 
         const retry = attempt < maxAttempts && isRetryable(code);
         await pocketbase.updateJob(jobId, {
           status: retry ? 'queued' : 'failed',
-          phase: 'queued',
+          phase: retry ? 'queued' : job.phase,
           last_error: code,
           finished_at: retry ? '' : nowIso(),
           lease_owner: '',
@@ -219,6 +227,8 @@ function boundedAttempts(value, fallback) {
 export function safeErrorCode(error) {
   const message = typeof error?.message === 'string' ? error.message : '';
   const known = new Set([
+    'state_identity_mismatch', 'resource_conflict', 'cleanup_schema_missing', 'cleanup_verification_failed',
+    'firm_resources_remain', 'unexpected_state_object', 'state_cleanup_failed', 'terraform_lock_present',
     'invalid_job_or_firm',
     'invalid_firm_id',
     'firm_job_mismatch',
@@ -253,7 +263,7 @@ export function safeErrorCode(error) {
     'customer_project_not_found',
   ]);
   if (
-    known.has(message)
+    preflightCodes.has(message) || known.has(message)
     || /^(?:pocketbase_http|gcs_lock_(?:read|content|write|release)|secret_(?:source|version|upload)_http)_[0-9]{3}$/.test(message)
     || /^(?:impersonation|customer_project)_http_[0-9]{3}$/.test(message)
   ) {
@@ -279,6 +289,7 @@ function isAccessFailure(code) {
 
 export function isRetryable(code) {
   const permanent = new Set([
+    'state_identity_mismatch', 'resource_conflict', 'unexpected_state_object', 'cleanup_schema_missing',
     'secret_source_not_configured',
     'secret_source_unavailable',
     'secret_source_invalid_size',
@@ -298,6 +309,7 @@ export function isRetryable(code) {
     'customer_project_inaccessible',
     'customer_project_not_found',
   ]);
+  if (preflightCodes.has(code) && !['customer_source_unavailable','terraform_operation_failed','resource_lookup_failed'].includes(code)) return false;
   if (permanent.has(code)) return false;
   const responseStatus = code.match(/^secret_(?:source|version|upload)_http_(\d{3})$/)?.[1]
     || code.match(/^(?:impersonation|customer_project)_http_(\d{3})$/)?.[1];

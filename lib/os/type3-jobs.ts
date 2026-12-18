@@ -8,6 +8,7 @@ export interface Type3Job {
   kind: 'type3_apply' | 'type3_destroy' | 'type3_status';
   status: 'queued' | 'leased' | 'running' | 'succeeded' | 'failed' | 'cancelled';
   phase: string;
+  stage?: string;
   attempt: number;
   max_attempts: number;
   last_error: string;
@@ -46,8 +47,7 @@ export async function latestType3Job(firmId: string): Promise<Type3Job | null> {
   const pb = await adminPb();
   const page = await pb
     .collection('ns_jobs')
-    .getList<any>(1, 1, { filter: pb.filter('firm = {:firm}', { firm: firmId }), sort: '-created' })
-    .catch(() => null);
+    .getList<any>(1, 1, { filter: pb.filter('firm = {:firm}', { firm: firmId }), sort: '-created,-updated' });
   const job = page?.items?.[0];
   if (!job) return null;
   return {
@@ -55,6 +55,7 @@ export async function latestType3Job(firmId: string): Promise<Type3Job | null> {
     kind: job.kind,
     status: job.status,
     phase: job.phase,
+    stage: typeof job.detail?.stage === 'string' ? job.detail.stage : undefined,
     attempt: Number(job.attempt || 0),
     max_attempts: Number(job.max_attempts || 3),
     last_error: String(job.last_error || ''),

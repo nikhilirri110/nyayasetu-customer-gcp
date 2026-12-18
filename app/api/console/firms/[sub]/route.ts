@@ -10,7 +10,10 @@ export const GET = handle(async (req: Request, ctx: { params: Promise<{ sub: str
   await requireConsoleAdmin(req);
   const { sub } = await ctx.params;
   const pb = await adminPb();
-  const f = await pb.collection('ns_firms').getFirstListItem<any>(pb.filter('sub = {:s}', { s: sub })).catch(() => null);
+  const f = await pb.collection('ns_firms').getFirstListItem<any>(pb.filter('sub = {:s}', { s: sub })).catch((error) => {
+    if (error?.status === 404) return null;
+    throw error;
+  });
   if (!f) throw new HttpError(404, 'No such firm');
   const events = await pb.collection('ns_events').getList<any>(1, 60, { filter: pb.filter('firm = {:f}', { f: f.id }), sort: '-created' });
   const isType3 = f.deployment_type === 'type3';

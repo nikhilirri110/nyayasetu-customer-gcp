@@ -131,3 +131,13 @@ variable "grant_vm_aiplatform_role" {
   default     = true
   description = "Grant the firm VM's service account roles/aiplatform.user so the voice agent, transcription and Gemini models work through ADC. The deployment identity needs resourcemanager.projects.getIamPolicy and setIamPolicy for this binding."
 }
+
+variable "firm_record_id" {
+  type        = string
+  default     = ""
+  description = "Stable PocketBase firm identifier for collision detection"
+  validation {
+    condition     = var.firm_record_id == "" || can(regex("^[a-z0-9]{15}$", var.firm_record_id))
+    error_message = "Invalid firm record ID."
+  }
+}

@@ -160,6 +160,13 @@ resource "google_compute_instance" "firm" {
     access_config {}
   }
 
+  metadata = {
+    enable-guest-attributes = "TRUE"
+  }
+  # Never replace an existing firm's boot disk for a template-only update.
+  lifecycle {
+    ignore_changes = [metadata_startup_script]
+  }
   metadata_startup_script = local.startup_script
 
   service_account {
@@ -167,12 +174,12 @@ resource "google_compute_instance" "firm" {
     scopes = ["https://www.googleapis.com/auth/cloud-platform"]
   }
 
-  labels = {
+  labels = merge(var.firm_record_id == "" ? {} : { ns_firm_id = var.firm_record_id }, {
     application = "nyayasetu"
     firm        = replace(var.firm_slug, "-", "_")
     deployment  = "type3"
     ownership   = var.deployment_ownership
-  }
+  })
 
   depends_on = [
     google_compute_firewall.firm_web,
