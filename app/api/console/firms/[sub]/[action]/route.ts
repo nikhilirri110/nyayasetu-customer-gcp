@@ -14,7 +14,7 @@ import { adminPb, handle, HttpError } from '@/lib/os/server';
 import { instanceApi, nsEvent } from '@/lib/os/console';
 import { LicenseSchema } from '@/lib/os/license';
 import { firmJob, provisionFirm } from '@/lib/os/console-flow';
-import { queueType3Job } from '@/lib/os/type3-jobs';
+import { queueType3Job, latestType3Job } from '@/lib/os/type3-jobs';
 import { requireConsoleAdmin } from '../../../_auth';
 
 const ROLES = ['partner', 'associate', 'paralegal', 'knowledge', 'admin'] as const;
@@ -30,17 +30,22 @@ export const POST = handle(async (req: Request, ctx: { params: Promise<{ sub: st
   const live = () => { if (f.status !== 'active' || !f.console_key) throw new HttpError(409, `${f.name} is ${f.status}`); };
 
   if (f.deployment_type === 'type3') {
+    const current = await latestType3Job(f.id);
+    if (current && ['queued', 'leased', 'running'].includes(current.status)) {
+      throw new HttpError(409, 'Wait for the current deployment job to finish');
+    }
     if (action === 'retry') {
+      if (current?.kind === 'type3_destroy') throw new HttpError(409, 'Retry removal from the firm page');
       if (!['failed', 'provisioning'].includes(f.status)) throw new HttpError(409, `${f.name} is ${f.status}; only a failed deployment can be retried`);
-      await pb.collection('ns_firms').update(f.id, { status: 'provisioning', deployment_status: 'pending', last_error: '' });
+
       const job = await queueType3Job(f.id, f.sub, 'type3_apply', user.email);
       await pb.collection('ns_firms').update(f.id, { terraform_job_id: job.id });
       await nsEvent(f.id, 'type3.retry', `${user.email} queued another attempt (job ${job.id})`, {}, user.email);
       return Response.json({ started: 'apply', job: job.id }, { status: 202 });
     }
     if (action === 'destroy') {
-      if (f.status === 'destroyed') throw new HttpError(409, `${f.name} is already removed`);
-      if (f.deployment_status === 'destroying') throw new HttpError(409, `${f.name} is being removed already`);
+      if (body?.firmId !== f.id || body?.confirm !== f.sub) throw new HttpError(409, 'Confirm the current firm subdomain');
+
       const job = await queueType3Job(f.id, f.sub, 'type3_destroy', user.email);
       await nsEvent(f.id, 'type3.destroy', `${user.email} queued removal of the VM (job ${job.id})`, {}, user.email);
       return Response.json({ started: 'destroy', job: job.id }, { status: 202 });
