@@ -62,7 +62,7 @@ if (isMain) {
   const remaining = [];
   for (const d of DIRS) {
     for (const f of files(join(ROOT, d))) {
-      const rel = relative(ROOT, f);
+      const rel = relative(ROOT, f).replaceAll('\\', '/');
       if (rel === 'scripts/nyayasetu-rename.mjs' || rel === '__tests__/nyayasetu-brand.test.ts' || rel === 'engine/__tests__/causelist-parsers.test.ts') continue;
       const vendorFile = VENDOR_FILES.some((re) => re.test(rel));
       const text = readFileSync(f, 'utf8');
