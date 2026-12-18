@@ -4,11 +4,8 @@
 # Run this once, in the customer's project, signed in as someone who can grant
 # IAM there (Project Owner, or a role with resourcemanager.projects.setIamPolicy
 # plus iam.roles.create). It creates one service account, one impersonation
-# grant for the Nyaya Setu worker, and six custom roles: five condition-restricted
-# to ns-* resources, and one project-scoped role that lets the deployment give a
-# firm's own VM identity roles/aiplatform.user. It creates no VM, no secret, and
-# no key.
-#
+# grant for the worker and six project-wide roles, including project IAM writes.
+# Use only in an approved dedicated project. --update-roles never writes bindings.
 #   ./setup-customer-project.sh --project medha-law-prod
 #   ./setup-customer-project.sh --project medha-law-prod --zone asia-south1-b --dry-run
 #
@@ -21,6 +18,7 @@ ZONE=''
 DEPLOYER_ID='ns-deployer'
 WORKER='ns-type3-worker@main-i59jif.iam.gserviceaccount.com'
 DRY_RUN=0
+UPDATE_ROLES=0
 ASSUME_YES=0
 
 usage() {
@@ -32,11 +30,12 @@ Usage: setup-customer-project.sh --project PROJECT [options]
   --zone ZONE         zone to authorise (default <region>-a)
   --deployer ID       service account ID to create (default ns-deployer)
   --worker EMAIL      Nyaya Setu worker identity to grant impersonation to
+  --update-roles      add missing permissions only, leave bindings and other resources alone
   --dry-run           print every change, make none
   --yes               do not ask for confirmation
   -h, --help          this text
 
-The region and zone become the only placement the deployment is allowed to use.
+Placement is checked by the application. Fresh IAM grants are project-wide.
 The console must be told the same region and zone.
 USAGE
 }
@@ -48,6 +47,7 @@ while [ $# -gt 0 ]; do
     --zone) ZONE="${2:-}"; shift 2 ;;
     --deployer) DEPLOYER_ID="${2:-}"; shift 2 ;;
     --worker) WORKER="${2:-}"; shift 2 ;;
+    --update-roles) UPDATE_ROLES=1; shift ;;
     --dry-run) DRY_RUN=1; shift ;;
     --yes) ASSUME_YES=1; shift ;;
     -h|--help) usage; exit 0 ;;
@@ -69,6 +69,7 @@ run() {
 
 [ -n "$PROJECT" ] || { usage >&2; die '--project is required'; }
 case "$PROJECT" in
+  your-project-id|your-customer-project-id|customer-project-id|project-id) die "use the real customer project ID" ;;
   main-i59jif) die "that is the Nyaya Setu project; customer-owned deployments must use the customer's own project" ;;
 esac
 printf '%s' "$PROJECT" | grep -Eq '^[a-z][a-z0-9-]{4,28}[a-z0-9]$' \
@@ -114,28 +115,8 @@ if [ "$ASSUME_YES" -ne 1 ] && [ "$DRY_RUN" -ne 1 ]; then
   [ "$CONFIRM" = "$PROJECT" ] || die 'aborted'
 fi
 
-step '1. Enable the APIs the deployment uses'
-APIS='compute.googleapis.com secretmanager.googleapis.com iam.googleapis.com iamcredentials.googleapis.com serviceusage.googleapis.com cloudresourcemanager.googleapis.com'
-run services enable $APIS --project="$PROJECT" --quiet
-
-step '2. Create the deployment service account'
-if gcloud iam service-accounts describe "$DEPLOYER_EMAIL" --project="$PROJECT" >/dev/null 2>&1; then
-  say "  $DEPLOYER_EMAIL already exists"
-  run iam service-accounts update "$DEPLOYER_EMAIL" \
-    --project="$PROJECT" \
-    --description="$DESCRIPTION" \
-    --display-name='Nyaya Setu deployment' \
-    --quiet
-else
-  run iam service-accounts create "$DEPLOYER_ID" \
-    --project="$PROJECT" \
-    --display-name='Nyaya Setu deployment' \
-    --description="$DESCRIPTION" \
-    --quiet
-fi
-
 # Custom roles, mirroring scripts/bootstrap-type3.ps1 but scoped to this project
-# and this zone. Storage is absent on purpose: Terraform state stays in the Nyaya
+# with project-wide access. Storage is absent on purpose: Terraform state stays in the Nyaya
 # Setu bucket and is read with the worker's own identity, so the customer's
 # project gets no storage role at all.
 role_permissions() {
@@ -147,7 +128,7 @@ role_permissions() {
     nsCustomerServiceAccounts)
       echo 'iam.serviceAccounts.create,iam.serviceAccounts.get,iam.serviceAccounts.delete,iam.serviceAccounts.actAs' ;;
     nsCustomerCompute)
-      echo 'compute.instances.create,compute.instances.get,compute.instances.delete,compute.instances.setMetadata,compute.instances.setServiceAccount,compute.instances.setTags,compute.disks.create,compute.disks.get,compute.disks.delete,compute.disks.use,compute.firewalls.create,compute.firewalls.get,compute.firewalls.update,compute.firewalls.delete,compute.networks.get,compute.networks.use,compute.networks.useExternalIp,compute.subnetworks.get,compute.subnetworks.use,compute.subnetworks.useExternalIp' ;;
+      echo 'compute.instances.create,compute.instances.get,compute.instances.getGuestAttributes,compute.instances.delete,compute.instances.setLabels,compute.networks.updatePolicy,compute.instances.setMetadata,compute.instances.setServiceAccount,compute.instances.setTags,compute.disks.create,compute.disks.get,compute.disks.delete,compute.disks.use,compute.firewalls.create,compute.firewalls.get,compute.firewalls.update,compute.firewalls.delete,compute.networks.get,compute.networks.use,compute.networks.useExternalIp,compute.subnetworks.get,compute.subnetworks.use,compute.subnetworks.useExternalIp' ;;
     nsCustomerComputeLookup)
       echo 'compute.projects.get,compute.firewalls.list,compute.zones.get,compute.machineTypes.get,compute.images.get,compute.zoneOperations.get,compute.globalOperations.get' ;;
     nsCustomerIamBindings)
@@ -167,29 +148,93 @@ role_title() {
   esac
 }
 
-step '3. Create the custom roles'
-for ROLE in nsCustomerServices nsCustomerSecrets nsCustomerServiceAccounts nsCustomerCompute nsCustomerComputeLookup nsCustomerIamBindings; do
-  if gcloud iam roles describe "$ROLE" --project="$PROJECT" >/dev/null 2>&1; then
-    say "  $ROLE already exists (left as it is; review it if permissions changed)"
+step 'Review role permissions and current bindings'
+ROLES=(nsCustomerServices nsCustomerSecrets nsCustomerServiceAccounts nsCustomerCompute nsCustomerComputeLookup nsCustomerIamBindings)
+declare -A MISSING ABSENT BOUND
+ERRFILE="$(mktemp)"
+trap 'rm -f -- "$ERRFILE"' EXIT
+DRIFT=0
+if [ "$UPDATE_ROLES" = 0 ]; then
+  run services enable iam.googleapis.com cloudresourcemanager.googleapis.com --project="$PROJECT" --quiet
+fi
+POLICY="$(gcloud projects get-iam-policy "$PROJECT" --format=json)" || die 'Cannot inspect customer project bindings'
+for ROLE in "${ROLES[@]}"; do
+  SCOPE="$(python3 -c '
+import json,sys
+matches=[b for b in json.load(sys.stdin).get("bindings",[]) if b["role"]==sys.argv[1] and sys.argv[2] in b.get("members",[])]
+print(" | ".join(b.get("condition",{}).get("expression","project-wide") for b in matches) or "unbound")
+' "projects/$PROJECT/roles/$ROLE" "$DEPLOYER_MEMBER" <<<"$POLICY")"
+  say "$ROLE binding scope: $SCOPE"
+  if [ "$ROLE" = nsCustomerCompute ] && [ "$SCOPE" != project-wide ] && [ "$SCOPE" != unbound ]; then
+    say "Conditional compute grant detected. Verify effective access on the default VPC, subnet, firewalls, disks and ns- VM before retrying."
+  fi
+  if [ "$SCOPE" != unbound ]; then BOUND[$ROLE]=1; fi
+  if INFO="$(gcloud iam roles describe "$ROLE" --project="$PROJECT" --format=json --quiet 2>"$ERRFILE")"; then
+    GAP="$(python3 -c '
+import json,sys
+role=json.load(sys.stdin)
+if role.get("deleted") or role.get("stage")=="DISABLED": sys.exit("Disabled or deleted role")
+print(",".join(sorted(set(sys.argv[1].split(","))-set(role.get("includedPermissions",[])))))
+' "$(role_permissions "$ROLE")" <<<"$INFO")" || die "Cannot inspect $ROLE"
+    if [ -n "$GAP" ]; then
+      MISSING[$ROLE]="$GAP"
+      DRIFT=1
+      say "$ROLE missing permissions: $GAP"
+      say "Proposed: gcloud iam roles update $ROLE --project=$PROJECT --add-permissions=$GAP"
+    fi
+  elif grep -Eq 'NOT_FOUND|does not exist' "$ERRFILE"; then
+    ABSENT[$ROLE]=1
+    say "$ROLE absent"
+    [ "$UPDATE_ROLES" = 0 ] || die "Use normal setup to create missing roles"
   else
-    say "  creating $ROLE"
-    run iam roles create "$ROLE" \
-      --project="$PROJECT" \
-      --title="$(role_title "$ROLE")" \
-      --description='Managed for a Nyaya Setu Type 3 deployment. Least privilege, this project only.' \
-      --permissions="$(role_permissions "$ROLE")" \
-      --stage=GA \
-      --quiet
+    die "Unable to inspect $ROLE (check iam.roles.get and API access)"
   fi
 done
+if [ "$UPDATE_ROLES" = 1 ]; then
+  say "Review scopes. Permission additions affect every principal bound to these roles. Unbound roles grant no access."
+  if [ "$DRY_RUN" = 0 ] && [ "$ASSUME_YES" = 0 ] && [ "$DRIFT" = 1 ]; then
+    read -r -p 'Type UPDATE to apply just the missing permissions: ' ACCEPT
+    [ "$ACCEPT" = UPDATE ] || die 'aborted'
+  fi
+  for ROLE in "${ROLES[@]}"; do
+    [ -n "${MISSING[$ROLE]:-}" ] || continue
+    run iam roles update "$ROLE" --project="$PROJECT" --add-permissions="${MISSING[$ROLE]}" --quiet
+  done
+  say 'Role review complete. Existing IAM bindings were preserved.'
+  exit 0
+fi
+[ "$DRIFT" = 0 ] || die 'Review --update-roles --dry-run before using --update-roles'
+step '1. Enable the APIs the deployment uses'
+APIS='compute.googleapis.com secretmanager.googleapis.com iam.googleapis.com iamcredentials.googleapis.com serviceusage.googleapis.com cloudresourcemanager.googleapis.com'
+run services enable $APIS --project="$PROJECT" --quiet
 
-secret_cond="resource.type == 'secretmanager.googleapis.com/Secret' && resource.name.startsWith('projects/$PROJECT/secrets/') && resource.name.endsWith('-base-env')"
-sa_cond="resource.name.startsWith('projects/$PROJECT/serviceAccounts/ns-') && resource.name.endsWith('-vm@$PROJECT.iam.gserviceaccount.com')"
-compute_cond="(resource.type == 'compute.googleapis.com/Instance' && resource.name.startsWith('projects/$PROJECT/zones/$ZONE/instances/ns-')) || (resource.type == 'compute.googleapis.com/Disk' && resource.name.startsWith('projects/$PROJECT/zones/$ZONE/disks/ns-')) || (resource.type == 'compute.googleapis.com/Firewall' && resource.name.startsWith('projects/$PROJECT/global/firewalls/') && (resource.name.endsWith('-web') || resource.name.endsWith('-ssh-iap'))) || (resource.type == 'compute.googleapis.com/Network' && resource.name == 'projects/$PROJECT/global/networks/default')"
-lookup_cond="(resource.name == 'projects/$PROJECT') || ((resource.type == 'compute.googleapis.com/Zone' || resource.type == 'compute.googleapis.com/MachineType') && resource.name.startsWith('projects/$PROJECT/zones/$ZONE')) || (resource.type == 'compute.googleapis.com/Image' && (resource.name == 'projects/ubuntu-os-cloud/global/images/ubuntu-2204-lts' || resource.name == 'projects/ubuntu-os-cloud/global/images/family/ubuntu-2204-lts')) || (resource.type == 'compute.googleapis.com/ZoneOperation' && resource.name.startsWith('projects/$PROJECT/zones/$ZONE/operations/')) || (resource.type == 'compute.googleapis.com/GlobalOperation' && resource.name.startsWith('projects/$PROJECT/global/operations/')) || (resource.type == 'compute.googleapis.com/Firewall' && resource.name == 'projects/$PROJECT/global/firewalls')"
+step '2. Create the deployment service account'
+if gcloud iam service-accounts describe "$DEPLOYER_EMAIL" --project="$PROJECT" >/dev/null 2>&1; then
+  say "  $DEPLOYER_EMAIL already exists"
+  EXISTING="$(gcloud iam service-accounts describe "$DEPLOYER_EMAIL" --project="$PROJECT" --format='value(description)')"
+  [ "$EXISTING" = "$DESCRIPTION" ] || die "Review existing deployer description and placement."
+else
+  run iam service-accounts create "$DEPLOYER_ID" \
+    --project="$PROJECT" \
+    --display-name='Nyaya Setu deployment' \
+    --description="$DESCRIPTION" \
+    --quiet
+fi
+
+
+step '3. Create missing custom roles'
+for ROLE in "${ROLES[@]}"; do
+  [ "${ABSENT[$ROLE]:-0}" = 1 ] || continue
+  run iam roles create "$ROLE" --project="$PROJECT" --title="$(role_title "$ROLE")" \
+    --description='Nyaya Setu dedicated project deployment' --permissions="$(role_permissions "$ROLE")" --stage=GA --quiet
+done
 
 binding() { # role condition title
   local role="$1" cond="$2" title="$3"
+  if [ "${BOUND[$role]:-0}" = 1 ]; then
+    say "Preserving existing $role binding"
+    return
+  fi
   if [ -n "$cond" ]; then
     run projects add-iam-policy-binding "$PROJECT" \
       --member="$DEPLOYER_MEMBER" \
@@ -200,7 +245,7 @@ binding() { # role condition title
     run projects add-iam-policy-binding "$PROJECT" \
       --member="$DEPLOYER_MEMBER" \
       --role="projects/$PROJECT/roles/$role" \
-      --quiet
+      --condition=None --quiet
   fi
 }
 
@@ -212,7 +257,7 @@ binding nsCustomerServiceAccounts '' 'Nyaya Setu firm VM service accounts only'
 binding nsCustomerCompute '' 'Nyaya Setu firm compute in the authorised zone only'
 binding nsCustomerComputeLookup '' 'Nyaya Setu compute lookups in the authorised zone only'
 # Needed to give each firm's own VM identity roles/aiplatform.user. The
-# condition limits it to this project's policy, but this is still project IAM
+# dedicated project boundary is important because this grants project IAM
 # authority: a compromised deployment identity could grant itself broader
 # roles. Read the trust note in docs/TYPE3-CUSTOMER-OWNED-GCP.md before you
 # accept it, and remove this one binding if you would rather grant the VM role
@@ -220,11 +265,22 @@ binding nsCustomerComputeLookup '' 'Nyaya Setu compute lookups in the authorised
 binding nsCustomerIamBindings '' 'Nyaya Setu firm VM Vertex AI role in this project'
 
 step '5. Let the Nyaya Setu worker impersonate this one account'
+GRANTED=0
+if [ -n "${EXISTING:-}" ]; then
+  GRANTED="$(gcloud iam service-accounts get-iam-policy "$DEPLOYER_EMAIL" --project="$PROJECT" --format=json |
+    python3 -c 'import json,sys
+print(int(any(b.get("role")=="roles/iam.serviceAccountTokenCreator" and sys.argv[1] in b.get("members",[]) for b in json.load(sys.stdin).get("bindings",[]))))' "$WORKER_MEMBER")"
+fi
+if [ "$GRANTED" = 1 ]; then
+  say 'Preserving the existing impersonation binding and its conditions.'
+else
 run iam service-accounts add-iam-policy-binding "$DEPLOYER_EMAIL" \
   --project="$PROJECT" \
   --member="$WORKER_MEMBER" \
   --role='roles/iam.serviceAccountTokenCreator' \
-  --quiet
+  --condition=None --quiet
+
+fi
 
 step 'Done'
 say ''
