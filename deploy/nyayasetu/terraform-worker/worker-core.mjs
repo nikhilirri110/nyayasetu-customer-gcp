@@ -246,6 +246,8 @@ export function safeErrorCode(error) {
     'terraform_outputs_missing',
     'lease_lost',
     'terraform_operation_failed',
+    'aws_deployment_failed', 'aws_configuration_missing', 'aws_google_wif_not_configured',
+    'aws_broker_identity_unavailable', 'aws_assume_role_failed', 'aws_account_mismatch', 'aws_api_failed',
     'application_health_timeout',
     'voice_health_timeout',
     'voice_credentials_unavailable',

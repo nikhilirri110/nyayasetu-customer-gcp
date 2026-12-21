@@ -45,6 +45,7 @@ services:
     environment:
       TYPE3_WORKER_URL: http://terraform-worker:8798
       TYPE3_WORKER_KEY: ${TYPE3_WORKER_KEY:-}
+      TYPE3_AWS_BROKER_ROLE_ARN: ${TYPE3_AWS_BROKER_ROLE_ARN:-}
       NS_ROLE: console
       APP_URL: https://${CONSOLE_DOMAIN}
       OS_PB_URL: http://pocketbase:8090

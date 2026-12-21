@@ -97,7 +97,7 @@ cmd_provision() {
   [ -n "$v" ] && grep -qx "$v" "$NS_HOME/versions" || die "version '$v' is not built"
   [ "$(free_kb)" -ge $((8 * 1024 * 1024)) ] || die "less than 8 GB free on this server"
   log "provisioning $sub ($v)"
-  if [ -f "$NS_HOME/.gcp-adc" ] && [ -s "$(firm_env "$sub")" ]; then
+  if { [ -f "$NS_HOME/.gcp-adc" ] || [ -f "$NS_HOME/.aws-wif" ]; } && [ -s "$(firm_env "$sub")" ]; then
     # Startup retries must retain the existing database password and encryption keys.
     env_set "$(firm_env "$sub")" NS_VERSION "$v"
     env_set "$(firm_env "$sub")" DOMAIN "$sub.$NS_DOMAIN_ROOT"

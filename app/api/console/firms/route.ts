@@ -10,6 +10,7 @@ import { LicenseSchema } from '@/lib/os/license';
 import { provisionFirm } from '@/lib/os/console-flow';
 import { GcpMachineTypeSchema, TYPE3_PROJECT_ID, TYPE3_REGION, TYPE3_ZONE } from '@/lib/os/type3-deployment';
 import { CustomerTarget, verifyCustomer } from '@/lib/os/type3-customer';
+import { AwsTarget, verifyAws } from '@/lib/os/type3-aws';
 import { queueType3Job } from '@/lib/os/type3-jobs';
 import { requireConsoleAdmin } from '../_auth';
 
@@ -20,6 +21,8 @@ const Body = z.object({
   license: LicenseSchema,
   deployment: z.enum(['shared', 'type3']).default('shared'),
   customer: CustomerTarget.optional(),
+  cloud: z.enum(['gcp', 'aws']).default('gcp'),
+  aws: AwsTarget.optional(),
   machine_type: GcpMachineTypeSchema.optional(),
   boot_disk_gb: z.number().int().min(50).max(2000).optional(),
 });
@@ -41,6 +44,8 @@ export const POST = handle(async (req: Request) => {
   const pb = await adminPb();
 
   if (b.customer && b.deployment !== 'type3') throw new HttpError(400, 'Customer cloud requires Type 3');
+  if (b.cloud === 'aws' && (b.deployment !== 'type3' || !b.aws || b.customer)) throw new HttpError(400, 'AWS requires a customer-owned Type 3 target');
+  if (b.cloud !== 'aws' && b.aws) throw new HttpError(400, 'AWS target requires AWS cloud');
   if (b.deployment === 'type3') {
     // The provisioner on the shared server knows nothing about Type 3, so the
     // only thing to check here is the console's own records.
@@ -49,21 +54,31 @@ export const POST = handle(async (req: Request) => {
     if (why) throw new HttpError(400, why);
     const machine_type = b.machine_type || 'e2-standard-4';
     const boot_disk_gb = b.boot_disk_gb || 50;
-    if (b.customer) {
+    if (b.cloud === 'aws' && b.aws) {
+      const report = await verifyAws(b.aws);
+      if (report.ok !== true) throw new HttpError(400, 'Customer AWS access verification failed');
+    } else if (b.customer) {
       const report = await verifyCustomer(b.customer);
       if (report.ok !== true) throw new HttpError(400, 'Customer GCP access verification failed');
     }
     const rec = await pb.collection('ns_firms').create({
       sub: b.sub,
       name: b.name,
-      server: 'gcp-type3',
+      server: b.cloud === 'aws' ? 'aws-type3' : 'gcp-type3',
       status: 'provisioning',
       auto_upgrade: false,
       license: b.license,
       admin_name: b.admin.name,
       admin_email: b.admin.email,
       deployment_type: 'type3',
-      cloud_provider: 'gcp',
+      cloud_provider: b.cloud,
+      ...(b.cloud === 'aws' && b.aws ? {
+        deployment_ownership: 'customer', customer_access_status: 'verified',
+        customer_access_checked_at: new Date().toISOString(),
+        aws_account_id: b.aws.accountId, aws_role_arn: b.aws.roleArn,
+        aws_external_id: b.aws.externalId, aws_region: b.aws.region,
+        aws_vpc_id: b.aws.vpcId, aws_subnet_id: b.aws.subnetId, aws_machine_type: b.aws.machineType,
+      } : {}),
       ...(b.customer ? { deployment_ownership: 'customer', customer_service_account_email: b.customer.serviceAccountEmail, customer_access_status: 'verified', customer_access_checked_at: new Date().toISOString() } : {}),
       gcp_project_id: b.customer?.projectId || TYPE3_PROJECT_ID,
       gcp_region: b.customer?.region || TYPE3_REGION,

@@ -2,7 +2,7 @@ FROM hashicorp/terraform:1.9.8 AS terraform
 
 FROM node:22-bookworm-slim
 
-RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates \
+RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates awscli \
     && update-ca-certificates \
     && rm -rf /var/lib/apt/lists/*
 ENV NODE_ENV=production \
@@ -21,6 +21,7 @@ COPY deploy/nyayasetu/terraform/main.tf \
      deploy/nyayasetu/terraform/.terraform.lock.hcl \
      /opt/nyayasetu/terraform/
 COPY deploy/nyayasetu/terraform/scripts/startup.sh.tftpl /opt/nyayasetu/terraform/scripts/startup.sh.tftpl
+COPY deploy/nyayasetu/terraform-aws/ /opt/nyayasetu/terraform-aws/
 
 RUN mkdir -p /opt/nyayasetu/terraform/scripts /tmp/type3-worker \
     && chown -R 10001:10001 /srv/terraform-worker /opt/nyayasetu/terraform /tmp/type3-worker

@@ -51,10 +51,12 @@ export function verifyFirmAndJob(job, firm) {
     || job.firm_slug !== firm.sub
     || job.terraform_state_prefix !== expectedPrefix
     || firm.deployment_type !== 'type3'
-    || firm.cloud_provider !== 'gcp'
+    || !['gcp', 'aws'].includes(firm.cloud_provider)
     || firm.terraform_state_prefix !== expectedPrefix
     || firmOwnership(job) !== firmOwnership(firm)
-    || (firmOwnership(firm) === 'customer' ? !validCustomerTarget({ projectId: firm.gcp_project_id, serviceAccountEmail: firm.customer_service_account_email, region: firm.gcp_region, zone: firm.gcp_zone }) : (firm.gcp_project_id !== TYPE3_PROJECT_ID || firm.gcp_region !== TYPE3_REGION || firm.gcp_zone !== TYPE3_ZONE))
+    || (firm.cloud_provider === 'aws'
+      ? !validAwsFirm(firm)
+      : (firmOwnership(firm) === 'customer' ? !validCustomerTarget({ projectId: firm.gcp_project_id, serviceAccountEmail: firm.customer_service_account_email, region: firm.gcp_region, zone: firm.gcp_zone }) : (firm.gcp_project_id !== TYPE3_PROJECT_ID || firm.gcp_region !== TYPE3_REGION || firm.gcp_zone !== TYPE3_ZONE)))
     || typeof firm.sub !== 'string'
     || !SUBDOMAIN.test(firm.sub)
     || firm.sub.includes('--')
@@ -64,8 +66,7 @@ export function verifyFirmAndJob(job, firm) {
     || !firm.admin_name.trim()
     || typeof firm.admin_email !== 'string'
     || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(firm.admin_email)
-    || typeof firm.gcp_machine_type !== 'string'
-    || !MACHINE_TYPE.test(firm.gcp_machine_type)
+    || (firm.cloud_provider === 'gcp' && (typeof firm.gcp_machine_type !== 'string' || !MACHINE_TYPE.test(firm.gcp_machine_type)))
     || !Number.isInteger(firm.boot_disk_gb)
     || firm.boot_disk_gb < 50
     || firm.boot_disk_gb > 2000
@@ -75,6 +76,25 @@ export function verifyFirmAndJob(job, firm) {
   const operation = operationForJobKind(job.kind);
   if (!operation) throw new Error('unsupported_job_kind');
   return { firmId: firm.id, firmSlug: firm.sub, statePrefix: expectedPrefix, operation };
+}
+
+export function validAwsTarget(t) {
+  return !!t && /^\d{12}$/.test(t.accountId || '')
+    && /^arn:aws:iam::\d{12}:role\/[A-Za-z0-9+=,.@_/-]{1,512}$/.test(t.roleArn || '')
+    && t.roleArn.split(':')[4] === t.accountId
+    && /^[A-Za-z0-9+=,.@:/_-]{16,1224}$/.test(t.externalId || '')
+    && /^[a-z]{2}-[a-z]+-\d$/.test(t.region || '')
+    && /^vpc-[a-f0-9]{8,17}$/.test(t.vpcId || '')
+    && /^subnet-[a-f0-9]{8,17}$/.test(t.subnetId || '')
+    && ['m6i.xlarge','m6i.2xlarge','r6i.xlarge'].includes(t.machineType);
+}
+
+export function awsTarget(f) {
+  return { accountId: f.aws_account_id, roleArn: f.aws_role_arn, externalId: f.aws_external_id,
+    region: f.aws_region, vpcId: f.aws_vpc_id, subnetId: f.aws_subnet_id, machineType: f.aws_machine_type };
+}
+function validAwsFirm(f) {
+  return f.deployment_ownership === 'customer' && validAwsTarget(awsTarget(f));
 }
 
 export function workerConfig(env = process.env) {
@@ -140,6 +160,8 @@ export function workerConfig(env = process.env) {
     listenPort,
     letsencryptEmail: env.TYPE3_LETSENCRYPT_EMAIL || '',
     sourceBaseEnvSecret,
+    awsBrokerRoleArn: env.TYPE3_AWS_BROKER_ROLE_ARN || '',
+    awsSourceProject: env.TYPE3_AWS_SOURCE_PROJECT || '',
     gitRef,
   };
 }

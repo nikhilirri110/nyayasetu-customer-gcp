@@ -1,0 +1,19 @@
+services:
+  engine:
+    environment:
+      GOOGLE_APPLICATION_CREDENTIALS: /secrets/google-wif.json
+    volumes:
+      - ${NS_HOME}/secrets/google-wif.json:/secrets/google-wif.json:ro
+      - /dev/null:/secrets/gcp.json:ro
+  voice:
+    environment:
+      GOOGLE_APPLICATION_CREDENTIALS: /secrets/google-wif.json
+    volumes:
+      - ${NS_HOME}/secrets/google-wif.json:/secrets/google-wif.json:ro
+      - /dev/null:/secrets/gcp.json:ro
+  app:
+    environment:
+      GOOGLE_APPLICATION_CREDENTIALS: /secrets/google-wif.json
+    volumes:
+      - ${NS_HOME}/secrets/google-wif.json:/secrets/google-wif.json:ro
+      - /dev/null:/secrets/gcp.json:ro

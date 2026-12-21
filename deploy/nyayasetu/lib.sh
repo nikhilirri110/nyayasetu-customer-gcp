@@ -42,7 +42,9 @@ compose_firm() {
   # A Type 3 VM authenticates with its attached service account (ADC) and has
   # no key file. The startup script leaves this marker, so the overlay applies
   # to every command that touches the firm, on the first boot and later.
-  if [ -f "$NS_HOME/.gcp-adc" ]; then
+  if [ -f "$NS_HOME/.aws-wif" ]; then
+    files+=(-f "$NS_DIR/firm.aws-wif.compose.yml")
+  elif [ -f "$NS_HOME/.gcp-adc" ]; then
     [ -f "$NS_DIR/firm.type3.compose.yml" ] || die "$NS_DIR/firm.type3.compose.yml is missing from the source checkout"
     files+=(-f "$NS_DIR/firm.type3.compose.yml")
   fi

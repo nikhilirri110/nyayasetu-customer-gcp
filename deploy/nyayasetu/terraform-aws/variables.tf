@@ -1,0 +1,22 @@
+variable "account_id" { type = string }
+variable "region" { type = string }
+variable "vpc_id" { type = string }
+variable "subnet_id" { type = string }
+variable "machine_type" { type = string }
+variable "boot_disk_gb" { type = number }
+variable "firm_id" { type = string }
+variable "firm_slug" { type = string }
+variable "firm_name" { type = string }
+variable "admin_email" { type = string }
+variable "admin_name" { type = string }
+variable "git_repo" { type = string }
+variable "git_ref" { type = string }
+variable "letsencrypt_email" { type = string }
+variable "license_seats" { type = number }
+variable "license_expires_on" { type = string }
+variable "monthly_ai_budget_inr" { type = number }
+variable "google_wif_b64" { type = string }
+variable "create_firm_vm" {
+  type    = bool
+  default = false
+}

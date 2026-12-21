@@ -21,7 +21,7 @@ import type { UserRecord } from '@/lib/os/types';
 
 const Body = z.object({ date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional() }).strict();
 const AGAIN_MS = 2 * 60_000;
-export const FIRM_AGAIN_MS = 10 * 60_000;
+const FIRM_AGAIN_MS = 10 * 60_000;
 let last: { at: number; date: string; runs: CauselistRun[] } | null = null;
 const lastByFirm = new Map<string, { at: number; runs: CauselistRun[] }>();
 

@@ -2,7 +2,9 @@ import { verifyCustomerSource } from './preflight.mjs';
 import { createServer } from 'node:http';
 import { pathToFileURL } from 'node:url';
 import { isPocketBaseId, isType3Operation, workerConfig } from './config.mjs';
-import { validCustomerTarget } from './config.mjs';
+import { validCustomerTarget, validAwsTarget } from './config.mjs';
+import { verifyAwsAccess } from './aws-access.mjs';
+import { createAwsExecutor } from './aws-executor.mjs';
 import { createProjectAccessVerifier } from './gcp-verify.mjs';
 import { verifyRequest } from './auth.mjs';
 
@@ -39,6 +41,10 @@ export function createWorkerApi({ worker, signingKey, verifier = createProjectAc
     if (request.method === 'POST' && url.pathname === '/verify' && !url.search) {
       try {
         const target = JSON.parse(body);
+        if (target?.cloud === 'aws') {
+          if (!validAwsTarget(target.target)) return send(400, { error: 'invalid_customer_target' });
+          return send(200, await verifier.verifyAws(target.target));
+        }
         if (!target || !validCustomerTarget(target)) return send(400, { error: 'invalid_customer_target' });
         return send(200, await verifier.verify(target));
       } catch { return send(502, { error: 'verification_failed' }); }
@@ -117,15 +123,20 @@ async function start() {
     secretManager,
     verifyAccess: (target) => createProjectAccessVerifier().assertUsable(target),
   });
+  const aws = createAwsExecutor({ config, secretManager, ensureWorkRoot });
+  const dispatch = { run: (...args) => args[1].cloud_provider === 'aws' ? aws.run(...args) : terraform.run(...args) };
   const worker = createWorkerCore({
     pocketbase,
     locks,
-    terraform,
+    terraform: dispatch,
     config,
     logger: (event) => console.error(JSON.stringify(event)),
   });
   const access = createProjectAccessVerifier();
   const verifier = {
+    async verifyAws(target) {
+      return verifyAwsAccess(target, config, secretManager);
+    },
     async verify(target) {
       return verifyCustomerSource(await access.verify(target), secretManager, target.projectId);
     },

@@ -1,0 +1,249 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+exec > >(tee -a /var/log/nyayasetu-startup.log) 2>&1
+report_stage() { echo "stage=$1"; }
+trap 'echo "Startup failed at line $LINENO"' ERR
+decode_value() { printf '%s' "$1" | base64 --decode; }
+FIRM_SLUG="$(decode_value '${firm_slug_b64}')"
+FIRM_NAME="$(decode_value '${firm_name_b64}')"
+ADMIN_EMAIL="$(decode_value '${admin_email_b64}')"
+ADMIN_NAME="$(decode_value '${admin_name_b64}')"
+GIT_REPO="$(decode_value '${git_repo_b64}')"
+GIT_REF="$(decode_value '${git_ref_b64}')"
+LE_EMAIL="$(decode_value '${letsencrypt_email_b64}')"
+LICENSE_EXPIRES_ON="$(decode_value '${license_expires_on_b64}')"
+PUBLIC_IP='${public_ip}'
+AWS_REGION='${region}'
+SECRET_ID='${secret_id}'
+NS_HOME=/opt/nyayasetu
+export DEBIAN_FRONTEND=noninteractive AWS_DEFAULT_REGION="$AWS_REGION"
+umask 077
+# Wait for the Elastic IP association before downloading packages.
+for attempt in $(seq 1 60); do
+  token="$(curl -fsS --max-time 2 -X PUT -H 'X-aws-ec2-metadata-token-ttl-seconds: 60' http://169.254.169.254/latest/api/token || true)"
+  current="$(curl -fsS --max-time 2 -H "X-aws-ec2-metadata-token: $token" http://169.254.169.254/latest/meta-data/public-ipv4 || true)"
+  [ "$current" = "$PUBLIC_IP" ] && break
+  sleep 5
+done
+test "$current" = "$PUBLIC_IP"
+apt-get update
+apt-get install -y ca-certificates curl git gnupg jq awscli
+mkdir -p "$NS_HOME/secrets"
+chmod 700 "$NS_HOME" "$NS_HOME/secrets"
+for attempt in $(seq 1 30); do
+  if aws secretsmanager get-secret-value --secret-id "$SECRET_ID" --query SecretString --output text > "$NS_HOME/base.env.tmp" && [ -s "$NS_HOME/base.env.tmp" ]; then break; fi
+  sleep 5
+done
+test -s "$NS_HOME/base.env.tmp"
+chmod 600 "$NS_HOME/base.env.tmp"
+mv "$NS_HOME/base.env.tmp" "$NS_HOME/base.env"
+printf '%s' '${google_wif_b64}' | base64 --decode > "$NS_HOME/secrets/google-wif.json"
+chmod 600 "$NS_HOME/secrets/google-wif.json"
+touch "$NS_HOME/.aws-wif"
+umask 022
+
+report_stage docker
+# Install Docker.
+install -m 0755 -d /etc/apt/keyrings
+curl -fsSL https://download.docker.com/linux/ubuntu/gpg \
+  | gpg --batch --yes --dearmor -o /etc/apt/keyrings/docker.gpg
+
+chmod a+r /etc/apt/keyrings/docker.gpg
+
+echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.gpg] https://download.docker.com/linux/ubuntu $(. /etc/os-release && echo "$VERSION_CODENAME") stable" \
+  > /etc/apt/sources.list.d/docker.list
+
+apt-get update
+apt-get install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
+
+systemctl enable --now docker
+
+mkdir -p "$NS_HOME/src" "$NS_HOME/firms" "$NS_HOME/backups" "$NS_HOME/traefik"
+
+report_stage checkout
+# Clone or update the Nyaya Setu repository.
+if [ -d "$NS_HOME/src/.git" ]; then
+  git -C "$NS_HOME/src" fetch --depth 1 origin "$GIT_REF"
+  git -C "$NS_HOME/src" checkout -f FETCH_HEAD
+else
+  git clone --depth 1 --branch "$GIT_REF" "$GIT_REPO" "$NS_HOME/src"
+fi
+
+# Keep the source version explicit and consistent across all five images.
+VERSION="$(git -C "$NS_HOME/src" rev-parse --short=12 HEAD)"
+printf '%s\n' "$VERSION" > "$NS_HOME/src/.ns-version"
+
+
+export NS_HOME
+export NS_TRAEFIK=councilgpt-traefik-1
+export NS_DOMAIN_ROOT="$(printf '%s' "$PUBLIC_IP" | tr '.' '-').sslip.io"
+# Google project and location are supplied by the application configuration.
+
+# Standalone reverse proxy for this dedicated firm VM.
+mkdir -p "$NS_HOME/traefik/letsencrypt"
+touch "$NS_HOME/traefik/letsencrypt/acme.json"
+chmod 600 "$NS_HOME/traefik/letsencrypt/acme.json"
+FIRM_DOMAIN="$FIRM_SLUG.$NS_DOMAIN_ROOT"
+cat > "$NS_HOME/traefik/dynamic.yml" <<ROUTES
+http:
+  routers:
+    firm-app:
+      rule: "Host(\`$FIRM_DOMAIN\`)"
+      entryPoints: [websecure]
+      service: firm-app
+      middlewares: [firm-headers]
+      tls:
+        certResolver: le
+    firm-voice:
+      rule: "Host(\`$FIRM_DOMAIN\`) && PathPrefix(\`/voice/\`)"
+      entryPoints: [websecure]
+      service: firm-voice
+      tls:
+        certResolver: le
+  services:
+    firm-app:
+      loadBalancer:
+        servers:
+          - url: http://app:3000
+    firm-voice:
+      loadBalancer:
+        servers:
+          - url: http://voice:8790
+  middlewares:
+    firm-headers:
+      headers:
+        stsSeconds: 31536000
+        contentTypeNosniff: true
+        referrerPolicy: strict-origin-when-cross-origin
+ROUTES
+chmod 644 "$NS_HOME/traefik/dynamic.yml"
+
+docker rm -f councilgpt-traefik-1 >/dev/null 2>&1 || true
+
+docker run -d --name councilgpt-traefik-1 --restart unless-stopped \
+  -p 80:80 -p 443:443 \
+  -v "$NS_HOME/traefik/letsencrypt:/letsencrypt" \
+  -v "$NS_HOME/traefik/dynamic.yml:/etc/traefik/dynamic.yml:ro" \
+  traefik:v3.6 \
+  --providers.file.filename=/etc/traefik/dynamic.yml \
+  --providers.file.watch=true \
+  --entrypoints.web.address=:80 \
+  --entrypoints.websecure.address=:443 \
+  --certificatesresolvers.le.acme.httpchallenge=true \
+  --certificatesresolvers.le.acme.httpchallenge.entrypoint=web \
+  --certificatesresolvers.le.acme.email="$LE_EMAIL" \
+  --certificatesresolvers.le.acme.storage=/letsencrypt/acme.json
+
+# Build the real Nyaya Setu images and provision the firm.
+cd "$NS_HOME/src/deploy/nyayasetu"
+
+chmod +x ./ns
+report_stage build
+./ns build
+report_stage provision
+if ! ./ns provision "$FIRM_SLUG" "$VERSION" >/dev/null 2>&1; then
+  echo "Firm provisioning failed"
+  report_stage failed
+  exit 1
+fi
+
+report_stage admin
+# Create the first admin invitation and apply the license.
+CONSOLE_KEY="$(sed -n 's/^NS_CONSOLE_KEY=//p' "$NS_HOME/firms/$FIRM_SLUG/.env" | tail -1)"
+
+LICENSE_JSON="$(jq -cn \
+  --arg expires_on "$LICENSE_EXPIRES_ON" \
+  --argjson seats ${license_seats} \
+  --argjson budget_inr ${monthly_ai_budget_inr} \
+  '{seats: $seats, expires_on: $expires_on, budget_inr: $budget_inr, inr_per_usd: 84, features: {voice: true, causelists: true}}')"
+
+if ! docker exec -i "ns-$FIRM_SLUG-app" node --input-type=module - "$FIRM_SLUG" "$CONSOLE_KEY" "$FIRM_NAME" "$ADMIN_NAME" "$ADMIN_EMAIL" "$LICENSE_JSON" >/dev/null 2>&1 <<'NODE'
+const [sub, key, name, adminName, email, licenseText] = process.argv.slice(2);
+const license = JSON.parse(licenseText);
+
+const headers = {
+  Authorization: `Bearer $${key}`,
+  'Content-Type': 'application/json'
+};
+
+const call = async (path, method, body) => {
+  const response = await fetch(`http://127.0.0.1:3000/api/ns$${path}`, {
+    method,
+    headers,
+    body: JSON.stringify(body)
+  });
+
+  const data = await response.json().catch(() => ({}));
+
+  if (!response.ok) {
+    throw new Error(
+      `$${path}: HTTP $${response.status}: $${data.error || 'request failed'}`
+    );
+  }
+
+  return data;
+};
+
+const result = await call('/firm', 'POST', {
+  name,
+  admin: { name: adminName, email },
+  license
+});
+
+await call('/license', 'PUT', license);
+
+console.log(JSON.stringify({
+  firm: result.firm,
+  created: result.created,
+  invite: result.links?.[0]
+    ? {
+        email: result.links[0].email,
+        emailed: result.links[0].emailed,
+        link: result.links[0].link
+      }
+    : null
+}));
+NODE
+then
+  echo "Firm admin initialization failed"
+  report_stage failed
+  exit 1
+fi
+
+report_stage voice_check
+# Voice gateway readiness. The worker checks this again from outside and owns
+# the deployment status; this pass leaves the reason in
+# /var/log/nyayasetu-startup.log and records the verdict below, so an
+# unhealthy voice gateway is never reported as a clean deployment.
+VOICE_HEALTH="unknown"
+VOICE_BODY=""
+for _ in $(seq 1 60); do
+  VOICE_BODY="$(curl -fsS --max-time 10 "https://$FIRM_SLUG.$NS_DOMAIN_ROOT/voice/healthz" 2>/dev/null || true)"
+  if printf '%s' "$VOICE_BODY" | jq -e '.ok == true and .credentials == "ok"' >/dev/null 2>&1; then
+    VOICE_HEALTH="healthy"
+    break
+  fi
+  sleep 5
+done
+if [ "$VOICE_HEALTH" = "healthy" ]; then
+  echo "Voice gateway healthy: Application Default Credentials accepted."
+else
+  echo "[WARN] Voice gateway health check did not pass: $${VOICE_BODY:-no response from /voice/healthz}"
+fi
+
+# Record deployment details without printing secret values.
+cat > "$NS_HOME/deployment-result.tmp" <<RESULT
+firm_slug=$FIRM_SLUG
+version=$VERSION
+public_ip=$PUBLIC_IP
+domain=$FIRM_SLUG.$NS_DOMAIN_ROOT
+url=https://$FIRM_SLUG.$NS_DOMAIN_ROOT
+voice=$VOICE_HEALTH
+RESULT
+
+chmod 600 "$NS_HOME/deployment-result.tmp"
+mv "$NS_HOME/deployment-result.tmp" "$NS_HOME/deployment-result.txt"
+
+report_stage finished
+echo "NYAYASETU_DEPLOYMENT_FINISHED"
+cat "$NS_HOME/deployment-result.txt"

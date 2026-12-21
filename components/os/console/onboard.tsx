@@ -29,6 +29,19 @@ export function ConsoleOnboard() {
   const [subTouched, setSubTouched] = React.useState(false);
   const [where, setWhere] = React.useState<'shared' | 'type3'>('shared');
   const [ownership, setOwnership] = React.useState('nyayasetu');
+  const [cloud, setCloud] = React.useState<'gcp' | 'aws'>('gcp');
+  const [aws, setAws] = React.useState({ accountId: '', roleArn: '', externalId: '', region: 'ap-south-1', vpcId: '', subnetId: '', machineType: 'm6i.xlarge' });
+  const [brokerArn, setBrokerArn] = React.useState('');
+  React.useEffect(() => { setAws(a => ({ ...a, externalId: a.externalId || crypto.randomUUID() })); }, []);
+  React.useEffect(() => {
+    if (where === 'type3' && cloud === 'aws') {
+      void consoleApi<{ brokerRoleArn: string }>('/type3/verify-aws').then(r => setBrokerArn(r.brokerRoleArn)).catch(() => setBrokerArn(''));
+    }
+  }, [where, cloud]);
+  const changeAws = (key: keyof typeof aws, value: string) => {
+    setAws(a => ({ ...a, [key]: value.trim() }));
+    setVerification('');
+  };
   const [projectId, setProjectId] = React.useState('');
   const [region, setRegion] = React.useState('asia-south1');
   const [zone, setZone] = React.useState('asia-south1-a');
@@ -57,7 +70,9 @@ export function ConsoleOnboard() {
         json: {
           name, sub, admin, deployment: where,
           ...(where === 'type3' ? { machine_type: machine, boot_disk_gb: disk } : {}),
-          ...(where === 'type3' && ownership === 'customer' ? { customer } : {}),
+          ...(where === 'type3' ? { cloud } : {}),
+          ...(where === 'type3' && cloud === 'gcp' && ownership === 'customer' ? { customer } : {}),
+          ...(where === 'type3' && cloud === 'aws' ? { aws } : {}),
           license: { seats, expires_on: expires, budget_inr: budget, inr_per_usd: 84, features: { voice, causelists } },
         },
       });
@@ -98,8 +113,26 @@ export function ConsoleOnboard() {
           ))}
         </div>
         {where === 'type3' && <div className="space-y-3">
-          <Field label="Infrastructure ownership"><select className={selectCls} value={ownership} onChange={e => { setOwnership(e.target.value); setVerification(''); }}><option value="nyayasetu">Nyaya Setu managed GCP</option><option value="customer">Customer-owned GCP</option></select></Field>
-          {ownership === 'customer' && <>
+          <Field label="Cloud provider"><select className={selectCls} value={cloud} onChange={e => { setCloud(e.target.value as 'gcp' | 'aws'); setVerification(''); }}><option value="gcp">GCP</option><option value="aws">AWS</option></select></Field>
+          {cloud === 'gcp' && <Field label="Infrastructure ownership"><select className={selectCls} value={ownership} onChange={e => { setOwnership(e.target.value); setVerification(''); }}><option value="nyayasetu">Nyaya Setu managed GCP</option><option value="customer">Customer-owned GCP</option></select></Field>}
+          {cloud === 'aws' && <>
+            <p className="text-sm text-muted-foreground">Customer-owned AWS account. Set up the deployment role using the AWS setup guide before verification.</p>
+            <a className="text-sm underline" href="/nyayasetu-aws-customer.yaml" download>Download customer CloudFormation template</a>
+            <Field label="Nyaya Setu broker role ARN"><Input readOnly value={brokerArn || 'Broker not configured'} /></Field>
+            {([
+              ['accountId', 'Customer AWS account ID'], ['roleArn', 'Deployment role ARN'],
+              ['region', 'AWS region'], ['vpcId', 'VPC ID'], ['subnetId', 'Public subnet ID'],
+            ] as const).map(([key, label]) => <Field key={key} label={label}><Input required value={aws[key]} onChange={e => changeAws(key, e.target.value)} /></Field>)}
+            <Field label="External ID" hint="Use this value in the customer deployment role trust policy."><Input readOnly value={aws.externalId} /></Field>
+            <Field label="EC2 instance type"><select className={selectCls} value={aws.machineType} onChange={e => changeAws('machineType', e.target.value)}><option>m6i.xlarge</option><option>m6i.2xlarge</option><option>r6i.xlarge</option></select></Field>
+            <Button type="button" disabled={busy || !aws.accountId || !aws.roleArn || !aws.vpcId || !aws.subnetId} onClick={async () => {
+              setBusy(true); setVerification('');
+              try { const report = await consoleApi('/type3/verify-aws', { json: aws }); setVerification(report.ok ? 'Access verified' : 'Verification failed: ' + (report.checks || []).filter((c: any) => !c.ok).map((c: any) => c.detail).join(', ')); }
+              catch (e: any) { setVerification(e.message || 'Verification failed'); } finally { setBusy(false); }
+            }}>Verify AWS access</Button>
+            <p className="text-sm" role="status">{verification}</p>
+          </>}
+          {cloud === 'gcp' && ownership === 'customer' && <>
             <Field label="Customer project ID"><Input required value={projectId} onChange={e => { setProjectId(e.target.value.trim()); setVerification(''); }} /></Field>
             <Field label="Deployment service account"><Input readOnly value={customer.serviceAccountEmail} /></Field>
             <Field label="Region"><Input required value={region} onChange={e => { setRegion(e.target.value); setVerification(''); }} /></Field>
@@ -108,7 +141,7 @@ export function ConsoleOnboard() {
             <p className="text-sm" role="status">{verification}</p>
           </>}
         </div>}
-        {where === 'type3' && (
+        {where === 'type3' && cloud === 'gcp' && (
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label="Machine size" hint="4 vCPU is the test size; 8 suits a busy firm.">
               <select className={selectCls} value={machine} onChange={(e) => setMachine(e.target.value)} aria-label="Machine size">
@@ -122,6 +155,7 @@ export function ConsoleOnboard() {
             </Field>
           </div>
         )}
+        {where === 'type3' && cloud === 'aws' && <Field label="Disk (GB)"><Input type="number" min={50} max={2000} step={10} value={disk} onChange={e => setDisk(Number(e.target.value))} /></Field>}
       </Panel>
       <Panel className="space-y-4 p-5">
         <SectionTitle>First admin</SectionTitle>
@@ -143,7 +177,7 @@ export function ConsoleOnboard() {
       </Panel>
       <div className="flex justify-end gap-2">
         <Button type="button" variant="ghost" onClick={() => router.push('/console')}>Cancel</Button>
-        <Button type="submit" disabled={busy || !!subError || !!diskError || !sub || (where === 'type3' && ownership === 'customer' && verification !== 'Access verified')}>{busy && <Loader2 className="animate-spin" />}{where === 'type3' ? 'Build its VM' : 'Start the instance'}</Button>
+        <Button type="submit" disabled={busy || !!subError || !!diskError || !sub || (where === 'type3' && (cloud === 'aws' || ownership === 'customer') && verification !== 'Access verified')}>{busy && <Loader2 className="animate-spin" />}{where === 'type3' ? 'Build its VM' : 'Start the instance'}</Button>
       </div>
     </form>
   );
