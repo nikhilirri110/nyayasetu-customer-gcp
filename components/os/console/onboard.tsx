@@ -46,6 +46,29 @@ export function ConsoleOnboard() {
   const [region, setRegion] = React.useState('asia-south1');
   const [zone, setZone] = React.useState('asia-south1-a');
   const [verification, setVerification] = React.useState('');
+  const [envFile, setEnvFile] = React.useState<File | null>(null);
+  const [uploadedFor, setUploadedFor] = React.useState('');
+  const [uploadMessage, setUploadMessage] = React.useState('');
+  const customerId = cloud === 'aws' ? aws.accountId : projectId;
+  const customerKey = cloud + ':' + customerId;
+  const customerDeployment = where === 'type3' && (cloud === 'aws' || ownership === 'customer');
+  const uploadEnv = async () => {
+    if (!envFile) return;
+    if (envFile.size > 65536 || !envFile.size) { setUploadMessage('Choose a file up to 64 KB.'); return; }
+    const destination = customerKey;
+    setBusy(true); setUploadMessage('');
+    try {
+      const bytes = new Uint8Array(await envFile.arrayBuffer());
+      let binary = '';
+      for (const byte of bytes) binary += String.fromCharCode(byte);
+      await consoleApi('/type3/customer-env', { json: { cloud, id: customerId, data: btoa(binary) } });
+      bytes.fill(0);
+      setUploadedFor(destination);
+      setUploadMessage('Environment saved securely.');
+      setVerification('');
+    } catch (e: any) { setUploadMessage(e.message || 'Upload failed'); }
+    finally { setBusy(false); }
+  };
   const customer = { projectId, serviceAccountEmail: `ns-deployer@${projectId}.iam.gserviceaccount.com`, region, zone };
   const [machine, setMachine] = React.useState('e2-standard-4');
   const [disk, setDisk] = React.useState(50);
@@ -155,6 +178,17 @@ export function ConsoleOnboard() {
             </Field>
           </div>
         )}
+        {customerDeployment && <div className="space-y-3 rounded-lg border p-3">
+          <Field label="Customer environment file (optional)" hint="Upload a .env file up to 64 KB before verifying access. Leave empty to use the preconfigured customer secret.">
+            <Input type="file" accept=".env,.txt,text/plain" onChange={e => {
+              setEnvFile(e.target.files?.[0] || null); setUploadedFor(''); setUploadMessage('');
+            }} />
+          </Field>
+          {envFile && <Button type="button" disabled={busy || !customerId || uploadedFor === customerKey} onClick={uploadEnv}>
+            {busy && <Loader2 className="animate-spin" />}Upload environment
+          </Button>}
+          {uploadMessage && <p className="text-sm" role="status">{uploadMessage}</p>}
+        </div>}
         {where === 'type3' && cloud === 'aws' && <Field label="Disk (GB)"><Input type="number" min={50} max={2000} step={10} value={disk} onChange={e => setDisk(Number(e.target.value))} /></Field>}
       </Panel>
       <Panel className="space-y-4 p-5">
@@ -177,7 +211,7 @@ export function ConsoleOnboard() {
       </Panel>
       <div className="flex justify-end gap-2">
         <Button type="button" variant="ghost" onClick={() => router.push('/console')}>Cancel</Button>
-        <Button type="submit" disabled={busy || !!subError || !!diskError || !sub || (where === 'type3' && (cloud === 'aws' || ownership === 'customer') && verification !== 'Access verified')}>{busy && <Loader2 className="animate-spin" />}{where === 'type3' ? 'Build its VM' : 'Start the instance'}</Button>
+        <Button type="submit" disabled={busy || !!subError || !!diskError || !sub || (customerDeployment && !!envFile && uploadedFor !== customerKey) || (where === 'type3' && (cloud === 'aws' || ownership === 'customer') && verification !== 'Access verified')}>{busy && <Loader2 className="animate-spin" />}{where === 'type3' ? 'Build its VM' : 'Start the instance'}</Button>
       </div>
     </form>
   );

@@ -53,4 +53,15 @@ export class GcpSecretManager {
     });
     if (!response.ok) throw new Error(`secret_upload_http_${response.status}`);
   }
+
+  async createWithVersion(projectId, secretId, payload) {
+    const name = `projects/${encodeURIComponent(projectId)}`;
+    const response = await this.request(`https://secretmanager.googleapis.com/v1/${name}/secrets?secretId=${encodeURIComponent(secretId)}`, {
+      method: 'POST', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ replication: { automatic: {} } }),
+    });
+    if (response.status === 409) throw new Error('customer_secret_exists');
+    if (!response.ok) throw new Error('customer_secret_create_failed');
+    await this.addVersion(projectId, secretId, payload);
+  }
 }

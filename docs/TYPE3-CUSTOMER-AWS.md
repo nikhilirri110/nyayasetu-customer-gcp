@@ -19,6 +19,10 @@ The console supports GCP as before and can select AWS for a customer-owned dedic
 
 ## Operational notes
 
+The onboarding form optionally accepts a customer `.env` file up to 64 KB. Upload it before verifying access. It creates the customer source secret in the operator's GCP Secret Manager. Existing secrets are never overwritten. Leave the file empty to use a preconfigured secret. AWS federation configuration remains a separate `ns-aws-ACCOUNT_ID-wif` secret.
+
+To enable uploads, the worker identity needs permission to create secrets and add versions in the source project, plus access to read the resulting customer secrets. Review the project-level scope of `secretmanager.secrets.create` before granting it. GCP customer uploads use the existing operator project. If a creation succeeds and adding the first version fails, an administrator must add the version or remove the empty secret before retrying.
+
 The worker stores Terraform state and leases in the existing central GCS bucket. AWS secrets are uploaded directly to Secrets Manager and are excluded from Terraform variables. The VM retrieves its own secret with its instance role. Google federation configuration contains no private key. EC2 metadata requires IMDSv2 with hop limit 2 for container access.
 
 Removal uses Terraform and the customer role. Secrets Manager retains deleted secrets for seven days. Review AWS resources and billing after a test deployment. Existing GCP deployment paths remain available. The AWS path requires live validation in a disposable customer account before production use.

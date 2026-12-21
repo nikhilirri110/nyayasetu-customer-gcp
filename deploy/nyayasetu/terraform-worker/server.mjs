@@ -5,6 +5,7 @@ import { isPocketBaseId, isType3Operation, workerConfig } from './config.mjs';
 import { validCustomerTarget, validAwsTarget } from './config.mjs';
 import { verifyAwsAccess } from './aws-access.mjs';
 import { createAwsExecutor } from './aws-executor.mjs';
+import { uploadCustomerEnv } from './customer-env.mjs';
 import { createProjectAccessVerifier } from './gcp-verify.mjs';
 import { verifyRequest } from './auth.mjs';
 
@@ -28,7 +29,7 @@ export function createWorkerApi({ worker, signingKey, verifier = createProjectAc
 
     let body;
     try {
-      body = await readBody(request);
+      body = await readBody(request, request.method === 'POST' && url.pathname === '/customer-env' && !url.search ? 90000 : MAX_BODY_BYTES);
     } catch (error) {
       return send(error.message === 'body_too_large' ? 413 : 400, { error: 'invalid_request' });
     }
@@ -36,6 +37,15 @@ export function createWorkerApi({ worker, signingKey, verifier = createProjectAc
     const signature = request.headers['x-type3-signature'];
     if (!verifyRequest(signingKey, timestamp, request.method, request.url, body, signature)) {
       return send(401, { error: 'unauthorized' });
+    }
+
+    if (request.method === 'POST' && url.pathname === '/customer-env' && !url.search) {
+      try { return send(200, await verifier.uploadEnv(JSON.parse(body))); }
+      catch (error) {
+        const code = ['customer_secret_exists','invalid_env_file','invalid_customer_target'].includes(error?.message)
+          ? error.message : 'customer_secret_upload_failed';
+        return send(code === 'customer_secret_exists' ? 409 : 400, { error: code });
+      }
     }
 
     if (request.method === 'POST' && url.pathname === '/verify' && !url.search) {
@@ -84,12 +94,12 @@ export function createWorkerApi({ worker, signingKey, verifier = createProjectAc
   };
 }
 
-async function readBody(request) {
+async function readBody(request, limit = MAX_BODY_BYTES) {
   const chunks = [];
   let bytes = 0;
   for await (const chunk of request) {
     bytes += chunk.length;
-    if (bytes > MAX_BODY_BYTES) throw new Error('body_too_large');
+    if (bytes > limit) throw new Error('body_too_large');
     chunks.push(chunk);
   }
   return Buffer.concat(chunks).toString('utf8');
@@ -134,6 +144,7 @@ async function start() {
   });
   const access = createProjectAccessVerifier();
   const verifier = {
+    async uploadEnv(payload) { return uploadCustomerEnv(payload, config, secretManager); },
     async verifyAws(target) {
       return verifyAwsAccess(target, config, secretManager);
     },
