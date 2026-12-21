@@ -5,7 +5,7 @@ import { validateAwsState } from '../deploy/nyayasetu/terraform-worker/aws-execu
 
 const target = { accountId: '123456789012', roleArn: 'arn:aws:iam::123456789012:role/CustomerDeploy',
   externalId: '12345678-1234-1234-1234-123456789012', region: 'ap-south-1',
-  vpcId: 'vpc-12345678', subnetId: 'subnet-12345678', machineType: 'm6i.xlarge' };
+  vpcId: 'vpc-12345678', subnetId: 'subnet-12345678', machineType: 'm7i-flex.large' };
 const id = 'a12345678901234';
 const firm = { id, sub: 'demolaw', name: 'Demo Law', admin_name: 'Admin', admin_email: 'admin@example.com',
   deployment_type: 'type3', cloud_provider: 'aws', deployment_ownership: 'customer',

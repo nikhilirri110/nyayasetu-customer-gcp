@@ -30,7 +30,7 @@ export function ConsoleOnboard() {
   const [where, setWhere] = React.useState<'shared' | 'type3'>('shared');
   const [ownership, setOwnership] = React.useState('nyayasetu');
   const [cloud, setCloud] = React.useState<'gcp' | 'aws'>('gcp');
-  const [aws, setAws] = React.useState({ accountId: '', roleArn: '', externalId: '', region: 'ap-south-1', vpcId: '', subnetId: '', machineType: 'm6i.xlarge' });
+  const [aws, setAws] = React.useState({ accountId: '', roleArn: '', externalId: '', region: 'ap-south-1', vpcId: '', subnetId: '', machineType: 'm7i-flex.large' });
   const [brokerArn, setBrokerArn] = React.useState('');
   React.useEffect(() => { setAws(a => ({ ...a, externalId: a.externalId || crypto.randomUUID() })); }, []);
   React.useEffect(() => {
@@ -124,7 +124,7 @@ export function ConsoleOnboard() {
               ['region', 'AWS region'], ['vpcId', 'VPC ID'], ['subnetId', 'Public subnet ID'],
             ] as const).map(([key, label]) => <Field key={key} label={label}><Input required value={aws[key]} onChange={e => changeAws(key, e.target.value)} /></Field>)}
             <Field label="External ID" hint="Use this value in the customer deployment role trust policy."><Input readOnly value={aws.externalId} /></Field>
-            <Field label="EC2 instance type"><select className={selectCls} value={aws.machineType} onChange={e => changeAws('machineType', e.target.value)}><option>m6i.xlarge</option><option>m6i.2xlarge</option><option>r6i.xlarge</option></select></Field>
+            <Field label="EC2 instance type"><select className={selectCls} value={aws.machineType} onChange={e => changeAws('machineType', e.target.value)}><option>m7i-flex.large</option><option>m6i.xlarge</option><option>m6i.2xlarge</option><option>r6i.xlarge</option></select></Field>
             <Button type="button" disabled={busy || !aws.accountId || !aws.roleArn || !aws.vpcId || !aws.subnetId} onClick={async () => {
               setBusy(true); setVerification('');
               try { const report = await consoleApi('/type3/verify-aws', { json: aws }); setVerification(report.ok ? 'Access verified' : 'Verification failed: ' + (report.checks || []).filter((c: any) => !c.ok).map((c: any) => c.detail).join(', ')); }

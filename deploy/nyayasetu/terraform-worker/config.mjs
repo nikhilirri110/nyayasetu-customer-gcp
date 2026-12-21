@@ -86,7 +86,7 @@ export function validAwsTarget(t) {
     && /^[a-z]{2}-[a-z]+-\d$/.test(t.region || '')
     && /^vpc-[a-f0-9]{8,17}$/.test(t.vpcId || '')
     && /^subnet-[a-f0-9]{8,17}$/.test(t.subnetId || '')
-    && ['m6i.xlarge','m6i.2xlarge','r6i.xlarge'].includes(t.machineType);
+    && ['m7i-flex.large','m6i.xlarge','m6i.2xlarge','r6i.xlarge'].includes(t.machineType);
 }
 
 export function awsTarget(f) {

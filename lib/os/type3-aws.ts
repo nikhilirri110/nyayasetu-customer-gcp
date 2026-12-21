@@ -9,7 +9,7 @@ export const AwsTarget = z.object({
   region: z.string().regex(/^[a-z]{2}-[a-z]+-\d$/),
   vpcId: z.string().regex(/^vpc-[a-f0-9]{8,17}$/),
   subnetId: z.string().regex(/^subnet-[a-f0-9]{8,17}$/),
-  machineType: z.enum(['m6i.xlarge', 'm6i.2xlarge', 'r6i.xlarge']),
+  machineType: z.enum(['m7i-flex.large', 'm6i.xlarge', 'm6i.2xlarge', 'r6i.xlarge']),
 }).strict().refine(t => t.roleArn.split(':')[4] === t.accountId, 'Role must belong to the customer account');
 
 export async function verifyAws(target: z.infer<typeof AwsTarget>) {
