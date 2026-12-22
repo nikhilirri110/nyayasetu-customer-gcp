@@ -12,6 +12,7 @@ import { PageHeader, Panel, SectionTitle } from '@/components/os/ui';
 import { ErrorNote } from '@/components/os/admin/shared';
 import { Field, Toggle, selectCls } from '@/components/os/platform/fields';
 import { consoleApi, DOMAIN_ROOT } from './api';
+import { GcpApiReadiness, GcpPermissionReadiness, type GcpApiStatus, type GcpPermissionGroup } from './gcp-api-readiness';
 
 const SUB_RE = /^[a-z][a-z0-9-]{1,30}[a-z0-9]$/;
 const suggest = (name: string) => name.toLowerCase().replace(/[^a-z0-9]/g, '').replace(/^[0-9]+/, '').slice(0, 24);
@@ -46,6 +47,7 @@ export function ConsoleOnboard() {
   const [region, setRegion] = React.useState('asia-south1');
   const [zone, setZone] = React.useState('asia-south1-a');
   const [verification, setVerification] = React.useState('');
+  const [gcpResult, setGcpResult] = React.useState<{ key: string; ok: boolean; message: string; statuses?: GcpApiStatus[]; permissions?: GcpPermissionGroup[] } | null>(null);
   const [envFile, setEnvFile] = React.useState<File | null>(null);
   const [uploadedFor, setUploadedFor] = React.useState('');
   const [uploadMessage, setUploadMessage] = React.useState('');
@@ -70,6 +72,13 @@ export function ConsoleOnboard() {
     finally { setBusy(false); }
   };
   const customer = { projectId, serviceAccountEmail: `ns-deployer@${projectId}.iam.gserviceaccount.com`, region, zone };
+  const gcpKey = JSON.stringify(customer);
+  const currentGcpResult = gcpResult?.key === gcpKey ? gcpResult : null;
+  const gcpReady = !!currentGcpResult?.ok && !!currentGcpResult.statuses &&
+    currentGcpResult.statuses.filter(s => s.required).length === 6 &&
+    currentGcpResult.statuses.filter(s => s.required).every(s => s.status === 'enabled') &&
+    !!currentGcpResult.permissions && currentGcpResult.permissions.length === 6 &&
+    currentGcpResult.permissions.every(g => g.permissions.length > 0 && g.permissions.every(p => p.status === 'granted'));
   const [machine, setMachine] = React.useState('e2-standard-4');
   const [disk, setDisk] = React.useState(50);
   const [admin, setAdmin] = React.useState({ name: '', email: '' });
@@ -160,8 +169,20 @@ export function ConsoleOnboard() {
             <Field label="Deployment service account"><Input readOnly value={customer.serviceAccountEmail} /></Field>
             <Field label="Region"><Input required value={region} onChange={e => { setRegion(e.target.value); setVerification(''); }} /></Field>
             <Field label="Zone"><Input required value={zone} onChange={e => { setZone(e.target.value); setVerification(''); }} /></Field>
-            <Button type="button" disabled={busy || !projectId} onClick={async () => { setBusy(true); setVerification(''); try { const report = await consoleApi('/type3/verify', { json: customer }); setVerification(report.ok ? 'Access verified' : 'Verification failed: ' + (report.checks || []).filter((c: any) => !c.ok).map((c: any) => c.detail).join('; ')); } catch (e: any) { setVerification(e.message || 'Verification failed'); } finally { setBusy(false); } }}>Verify GCP access</Button>
-            <p className="text-sm" role="status">{verification}</p>
+            <GcpApiReadiness projectId={projectId} statuses={currentGcpResult?.statuses} />
+            <GcpPermissionReadiness groups={currentGcpResult?.permissions} />
+            <Button type="button" disabled={busy || !projectId} onClick={async () => {
+              const key = gcpKey;
+              setBusy(true); setGcpResult(null);
+              try {
+                const report = await consoleApi('/type3/verify', { json: customer });
+                const message = report.ok ? 'Access verified' : 'Verification failed: ' + (report.checks || []).filter((c: any) => !c.ok).map((c: any) => c.detail).join('; ');
+                setGcpResult({ key, ok: report.ok === true, message, statuses: report.api_status, permissions: report.permission_status });
+              } catch (e: any) {
+                setGcpResult({ key, ok: false, message: e.message || 'Verification failed' });
+              } finally { setBusy(false); }
+            }}>Verify GCP access</Button>
+            <p className="text-sm" role="status">{currentGcpResult?.message}</p>
           </>}
         </div>}
         {where === 'type3' && cloud === 'gcp' && (
@@ -211,7 +232,7 @@ export function ConsoleOnboard() {
       </Panel>
       <div className="flex justify-end gap-2">
         <Button type="button" variant="ghost" onClick={() => router.push('/console')}>Cancel</Button>
-        <Button type="submit" disabled={busy || !!subError || !!diskError || !sub || (customerDeployment && !!envFile && uploadedFor !== customerKey) || (where === 'type3' && (cloud === 'aws' || ownership === 'customer') && verification !== 'Access verified')}>{busy && <Loader2 className="animate-spin" />}{where === 'type3' ? 'Build its VM' : 'Start the instance'}</Button>
+        <Button type="submit" disabled={busy || !!subError || !!diskError || !sub || (customerDeployment && !!envFile && uploadedFor !== customerKey) || (where === 'type3' && (cloud === 'aws' ? verification !== 'Access verified' : ownership === 'customer' && !gcpReady))}>{busy && <Loader2 className="animate-spin" />}{where === 'type3' ? 'Build its VM' : 'Start the instance'}</Button>
       </div>
     </form>
   );

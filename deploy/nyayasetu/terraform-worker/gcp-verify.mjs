@@ -4,6 +4,7 @@
 // deployment service account. Nothing is created, nothing is written, and no
 // token or credential appears in the result: only named checks and identifiers.
 import { applicationDefaultToken, impersonatedToken, isServiceAccountEmail } from './gcp-auth.mjs';
+import { PERMISSION_GROUPS } from './gcp-permissions.mjs';
 
 const CRM = 'https://cloudresourcemanager.googleapis.com/v1';
 const IAM = 'https://iam.googleapis.com/v1';
@@ -26,20 +27,8 @@ export const REQUIRED_APIS = [
  */
 export const RECOMMENDED_APIS = ['aiplatform.googleapis.com'];
 
-/**
- * The permissions every deployment uses, checked on the project. This is the
- * smoke test, not the role definition: the customer setup grants the full
- * least-privilege custom roles documented in docs/TYPE3-CUSTOMER-OWNED-GCP.md.
- */
-export const REQUIRED_PERMISSIONS = [
-  'resourcemanager.projects.get',
-  'resourcemanager.projects.getIamPolicy',
-  'resourcemanager.projects.setIamPolicy',
-  'serviceusage.services.enable',
-  'serviceusage.services.list',
-  // Resource-conditioned permissions cannot be proven at project scope.
-  // Terraform must still validate them on the actual resources.
-];
+/** Project-level baseline used by the customer setup script. */
+export const REQUIRED_PERMISSIONS = PERMISSION_GROUPS.flatMap(group => group.permissions);
 
 const PROJECT_ID = /^[a-z][a-z0-9-]{4,28}[a-z0-9]$/;
 const REGION = /^[a-z]{2,}(?:-[a-z]+)+[0-9]$/;
@@ -72,6 +61,8 @@ export function createProjectAccessVerifier({
       const checks = [];
       const missingPermissions = [];
       const disabledApis = [];
+      const apiStates = new Map();
+      const permissionStates = new Map();
 
       let token;
       try {
@@ -87,7 +78,7 @@ export function createProjectAccessVerifier({
             ? 'The worker has no Google credentials of its own. Attach its service account to the host.'
             : 'Google did not hand out a token for this service account. Check the grant and try again.';
         checks.push(check('impersonation', 'Service account impersonation', false, detail));
-        return finish(checks, missingPermissions, disabledApis);
+        return finish(checks, missingPermissions, disabledApis, apiStates, permissionStates);
       }
 
       // The project exists, is ACTIVE, and this identity can see it.
@@ -145,7 +136,8 @@ export function createProjectAccessVerifier({
           'The placement could not be checked because the service account could not be read.'));
       }
 
-      // The permissions a deployment actually uses.
+      // Test the customer's project-level baseline using the impersonated identity.
+      // Resource-specific grants and conditions require checks on the actual resources.
       try {
         const response = await get(token, `${CRM}/projects/${encodeURIComponent(projectId)}:testIamPermissions`, {
           method: 'POST',
@@ -153,20 +145,22 @@ export function createProjectAccessVerifier({
           body: JSON.stringify({ permissions: REQUIRED_PERMISSIONS }),
         });
         if (response.ok) {
-          const data = await response.json().catch(() => ({}));
-          const held = new Set(Array.isArray(data.permissions) ? data.permissions : []);
+          const data = await response.json();
+          if (data.permissions !== undefined && !Array.isArray(data.permissions)) throw new Error('invalid_permissions_response');
+          const held = new Set(data.permissions || []);
+          for (const permission of REQUIRED_PERMISSIONS) {
+            permissionStates.set(permission, held.has(permission) ? 'granted' : 'not_confirmed');
+          }
           missingPermissions.push(...REQUIRED_PERMISSIONS.filter((p) => !held.has(p)));
           checks.push(check('permissions', 'Deployment permissions', missingPermissions.length === 0,
             missingPermissions.length === 0
-              ? 'The service account holds every permission a deployment needs.'
-              : `Missing: ${missingPermissions.slice(0, 6).join(', ')}${missingPermissions.length > 6 ? ' and more' : ''}.`));
+              ? 'The deployment account passes the project-level permission baseline.'
+              : `Project-level permissions not confirmed: ${missingPermissions.slice(0, 6).join(', ')}${missingPermissions.length > 6 ? ' and more' : ''}.`));
         } else {
-          missingPermissions.push(...REQUIRED_PERMISSIONS);
           checks.push(check('permissions', 'Deployment permissions', false,
             `Google answered ${response.status} when asked which permissions the service account holds.`));
         }
       } catch {
-        missingPermissions.push(...REQUIRED_PERMISSIONS);
         checks.push(check('permissions', 'Deployment permissions', false, 'Google did not answer the permission check.'));
       }
 
@@ -187,6 +181,10 @@ export function createProjectAccessVerifier({
           pageToken = String(data.nextPageToken || '');
           if (!pageToken) break;
         }
+        if (pageToken) throw new Error('incomplete_service_list');
+        for (const api of [...REQUIRED_APIS, ...RECOMMENDED_APIS]) {
+          apiStates.set(api, enabled.has(api) ? 'enabled' : 'disabled');
+        }
         disabledApis.push(...REQUIRED_APIS.filter((api) => !enabled.has(api)));
         const recommendedOff = RECOMMENDED_APIS.filter((api) => !enabled.has(api));
         checks.push(check('apis', 'Required Google Cloud APIs', disabledApis.length === 0,
@@ -194,12 +192,11 @@ export function createProjectAccessVerifier({
             ? `The required APIs are on.${recommendedOff.length ? ` Optional and off: ${recommendedOff.join(', ')}.` : ''}`
             : `Turn on ${disabledApis.join(', ')} in the customer project.`));
       } catch {
-        disabledApis.push(...REQUIRED_APIS);
         checks.push(check('apis', 'Required Google Cloud APIs', false,
           'The enabled API list could not be read. The service account needs serviceusage.services.list.'));
       }
 
-      return finish(checks, missingPermissions, disabledApis);
+      return finish(checks, missingPermissions, disabledApis, apiStates, permissionStates);
     },
 
     /** A cheap liveness test before Terraform runs, used on every customer deployment. */
@@ -222,12 +219,23 @@ export function createProjectAccessVerifier({
   };
 }
 
-function finish(checks, missingPermissions, disabledApis) {
+function finish(checks, missingPermissions, disabledApis, apiStates = new Map(), permissionStates = new Map()) {
   const ok = checks.every((c) => c.ok) && missingPermissions.length === 0 && disabledApis.length === 0;
   return {
     ok,
     checks,
     missing_permissions: missingPermissions.slice(0, 60),
     disabled_apis: disabledApis.slice(0, 30),
+    api_status: [...REQUIRED_APIS, ...RECOMMENDED_APIS].map((api) => ({
+      api,
+      required: REQUIRED_APIS.includes(api),
+      status: apiStates.get(api) || 'unknown',
+    })),
+    permission_status: PERMISSION_GROUPS.map(({ id, label, permissions }) => ({
+      id, label,
+      permissions: permissions.map(permission => ({
+        permission, status: permissionStates.get(permission) || 'unknown',
+      })),
+    })),
   };
 }
