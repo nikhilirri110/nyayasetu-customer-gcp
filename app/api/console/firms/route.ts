@@ -44,6 +44,7 @@ export const POST = handle(async (req: Request) => {
   const pb = await adminPb();
 
   if (b.customer && b.deployment !== 'type3') throw new HttpError(400, 'Customer cloud requires Type 3');
+  if (b.customer?.runtimeServiceAccountEmail && b.customer.firmSlug !== b.sub) throw new HttpError(400, 'Runtime secret must match the firm address');
   if (b.cloud === 'aws' && (b.deployment !== 'type3' || !b.aws || b.customer)) throw new HttpError(400, 'AWS requires a customer-owned Type 3 target');
   if (b.cloud !== 'aws' && b.aws) throw new HttpError(400, 'AWS target requires AWS cloud');
   if (b.deployment === 'type3') {
@@ -79,7 +80,7 @@ export const POST = handle(async (req: Request) => {
         aws_external_id: b.aws.externalId, aws_region: b.aws.region,
         aws_vpc_id: b.aws.vpcId, aws_subnet_id: b.aws.subnetId, aws_machine_type: b.aws.machineType,
       } : {}),
-      ...(b.customer ? { deployment_ownership: 'customer', customer_service_account_email: b.customer.serviceAccountEmail, customer_access_status: 'verified', customer_access_checked_at: new Date().toISOString() } : {}),
+      ...(b.customer ? { deployment_ownership: 'customer', customer_service_account_email: b.customer.serviceAccountEmail, customer_runtime_service_account_email: b.customer.runtimeServiceAccountEmail || '', customer_access_status: 'verified', customer_access_checked_at: new Date().toISOString() } : {}),
       gcp_project_id: b.customer?.projectId || TYPE3_PROJECT_ID,
       gcp_region: b.customer?.region || TYPE3_REGION,
       gcp_zone: b.customer?.zone || TYPE3_ZONE,

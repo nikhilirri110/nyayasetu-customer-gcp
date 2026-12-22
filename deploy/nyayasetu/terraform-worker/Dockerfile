@@ -15,6 +15,7 @@ WORKDIR /srv/terraform-worker
 COPY deploy/nyayasetu/terraform-worker/*.mjs ./
 COPY deploy/nyayasetu/type3-firm.mjs ./type3-firm.mjs
 COPY deploy/nyayasetu/terraform/main.tf \
+     deploy/nyayasetu/terraform/customer-managed.tf.tmpl \
      deploy/nyayasetu/terraform/variables.tf \
      deploy/nyayasetu/terraform/outputs.tf \
      deploy/nyayasetu/terraform/versions.tf \

@@ -17,7 +17,7 @@ export function GcpPermissionReadiness({ groups }: { groups?: GcpPermissionGroup
     <section className="space-y-2 rounded-lg border p-3" aria-label="Deployment service account permissions">
       <h3 className="text-sm font-medium">Deployment service account permissions</h3>
       <p className="text-xs text-muted-foreground">
-        Verify GCP access checks the project-level permission baseline for ns-deployer. Resource-specific or conditional grants may require separate verification.
+        Verify GCP access checks ns-deployer on the project, the VM service account and the client secret. Conditional grants may require separate verification.
       </p>
       {!groups && <p className="text-sm text-muted-foreground">Not checked</p>}
       {groups?.map(group => {
@@ -49,7 +49,7 @@ const APIS = [
   { api: 'iamcredentials.googleapis.com', label: 'IAM Service Account Credentials', required: true },
   { api: 'serviceusage.googleapis.com', label: 'Service Usage', required: true },
   { api: 'cloudresourcemanager.googleapis.com', label: 'Cloud Resource Manager', required: true },
-  { api: 'aiplatform.googleapis.com', label: 'Vertex AI', required: false },
+  { api: 'aiplatform.googleapis.com', label: 'Vertex AI', required: true },
 ];
 
 export function GcpApiReadiness({ projectId, statuses }: { projectId: string; statuses?: GcpApiStatus[] }) {

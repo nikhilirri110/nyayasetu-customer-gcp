@@ -34,11 +34,21 @@ export function firmOwnership(firm) {
   if (!['nyayasetu', 'customer'].includes(value)) throw new Error('invalid_ownership');
   return value;
 }
-export function validCustomerTarget({ projectId, serviceAccountEmail, region, zone }) {
+export function validRuntimeIdentity(email, projectId) {
+  return typeof email === 'string' && email.length <= 254 &&
+    /^[a-z][a-z0-9-]{4,29}@[a-z][a-z0-9-]{4,28}[a-z0-9]\.iam\.gserviceaccount\.com$/.test(email) &&
+    email.endsWith('@' + projectId + '.iam.gserviceaccount.com') &&
+    email !== 'ns-deployer@' + projectId + '.iam.gserviceaccount.com';
+}
+
+export function validCustomerTarget({ projectId, serviceAccountEmail, region, zone, runtimeServiceAccountEmail, firmSlug }) {
   return typeof projectId === 'string' && /^[a-z][a-z0-9-]{4,28}[a-z0-9]$/.test(projectId)
     && projectId !== TYPE3_PROJECT_ID && serviceAccountEmail === `ns-deployer@${projectId}.iam.gserviceaccount.com`
     && typeof region === 'string' && /^[a-z]{2,}(?:-[a-z]+)+[0-9]$/.test(region)
-    && typeof zone === 'string' && zone.startsWith(region + '-') && /^[a-z]$/.test(zone.slice(region.length + 1));
+    && typeof zone === 'string' && zone.startsWith(region + '-') && /^[a-z]$/.test(zone.slice(region.length + 1))
+    && (runtimeServiceAccountEmail
+      ? validRuntimeIdentity(runtimeServiceAccountEmail, projectId) && typeof firmSlug === 'string' && SUBDOMAIN.test(firmSlug) && !firmSlug.includes('--')
+      : !firmSlug);
 }
 export function verifyFirmAndJob(job, firm) {
   if (!job || !firm || !isPocketBaseId(job.id) || !isPocketBaseId(firm.id)) {
@@ -56,7 +66,7 @@ export function verifyFirmAndJob(job, firm) {
     || firmOwnership(job) !== firmOwnership(firm)
     || (firm.cloud_provider === 'aws'
       ? !validAwsFirm(firm)
-      : (firmOwnership(firm) === 'customer' ? !validCustomerTarget({ projectId: firm.gcp_project_id, serviceAccountEmail: firm.customer_service_account_email, region: firm.gcp_region, zone: firm.gcp_zone }) : (firm.gcp_project_id !== TYPE3_PROJECT_ID || firm.gcp_region !== TYPE3_REGION || firm.gcp_zone !== TYPE3_ZONE)))
+      : (firmOwnership(firm) === 'customer' ? !validCustomerTarget({ projectId: firm.gcp_project_id, serviceAccountEmail: firm.customer_service_account_email, region: firm.gcp_region, zone: firm.gcp_zone, runtimeServiceAccountEmail: firm.customer_runtime_service_account_email || undefined, firmSlug: firm.customer_runtime_service_account_email ? firm.sub : undefined }) : (firm.gcp_project_id !== TYPE3_PROJECT_ID || firm.gcp_region !== TYPE3_REGION || firm.gcp_zone !== TYPE3_ZONE)))
     || typeof firm.sub !== 'string'
     || !SUBDOMAIN.test(firm.sub)
     || firm.sub.includes('--')

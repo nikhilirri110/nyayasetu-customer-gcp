@@ -44,6 +44,7 @@ export function ConsoleOnboard() {
     setVerification('');
   };
   const [projectId, setProjectId] = React.useState('');
+  const [runtimeEmail, setRuntimeEmail] = React.useState('');
   const [region, setRegion] = React.useState('asia-south1');
   const [zone, setZone] = React.useState('asia-south1-a');
   const [verification, setVerification] = React.useState('');
@@ -68,16 +69,18 @@ export function ConsoleOnboard() {
       setUploadedFor(destination);
       setUploadMessage('Environment saved securely.');
       setVerification('');
+      setGcpResult(null);
     } catch (e: any) { setUploadMessage(e.message || 'Upload failed'); }
     finally { setBusy(false); }
   };
-  const customer = { projectId, serviceAccountEmail: `ns-deployer@${projectId}.iam.gserviceaccount.com`, region, zone };
+  const customer = { projectId, serviceAccountEmail: `ns-deployer@${projectId}.iam.gserviceaccount.com`, region, zone,
+    runtimeServiceAccountEmail: runtimeEmail, firmSlug: sub };
   const gcpKey = JSON.stringify(customer);
   const currentGcpResult = gcpResult?.key === gcpKey ? gcpResult : null;
   const gcpReady = !!currentGcpResult?.ok && !!currentGcpResult.statuses &&
-    currentGcpResult.statuses.filter(s => s.required).length === 6 &&
+    currentGcpResult.statuses.filter(s => s.required).length === 7 &&
     currentGcpResult.statuses.filter(s => s.required).every(s => s.status === 'enabled') &&
-    !!currentGcpResult.permissions && currentGcpResult.permissions.length === 6 &&
+    !!currentGcpResult.permissions && currentGcpResult.permissions.length === 5 &&
     currentGcpResult.permissions.every(g => g.permissions.length > 0 && g.permissions.every(p => p.status === 'granted'));
   const [machine, setMachine] = React.useState('e2-standard-4');
   const [disk, setDisk] = React.useState(50);
@@ -167,11 +170,17 @@ export function ConsoleOnboard() {
           {cloud === 'gcp' && ownership === 'customer' && <>
             <Field label="Customer project ID"><Input required value={projectId} onChange={e => { setProjectId(e.target.value.trim()); setVerification(''); }} /></Field>
             <Field label="Deployment service account"><Input readOnly value={customer.serviceAccountEmail} /></Field>
+            <Field label="Client-managed VM service account" hint="Enter a separate service account created by the client in this project.">
+              <Input required type="email" value={runtimeEmail} onChange={e => { setRuntimeEmail(e.target.value.trim()); setGcpResult(null); }} placeholder="ns-runtime@PROJECT_ID.iam.gserviceaccount.com" />
+            </Field>
+            <p className="text-xs text-muted-foreground">
+              The client must enable all listed APIs, pre-create the secret <code>{sub || 'FIRM_ADDRESS'}-base-env</code>, grant the VM account Secret Accessor on it and Vertex AI User on the project, and grant ns-deployer Service Account User on the VM account. Terraform will leave these IAM policies unchanged.
+            </p>
             <Field label="Region"><Input required value={region} onChange={e => { setRegion(e.target.value); setVerification(''); }} /></Field>
             <Field label="Zone"><Input required value={zone} onChange={e => { setZone(e.target.value); setVerification(''); }} /></Field>
             <GcpApiReadiness projectId={projectId} statuses={currentGcpResult?.statuses} />
             <GcpPermissionReadiness groups={currentGcpResult?.permissions} />
-            <Button type="button" disabled={busy || !projectId} onClick={async () => {
+            <Button type="button" disabled={busy || !projectId || !runtimeEmail || !sub || !SUB_RE.test(sub) || sub.includes('--')} onClick={async () => {
               const key = gcpKey;
               setBusy(true); setGcpResult(null);
               try {

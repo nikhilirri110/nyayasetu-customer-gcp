@@ -1,5 +1,51 @@
 # Type 3 in the customer's own GCP project
 
+## Client-managed runtime identity
+
+New customer-owned GCP onboarding in the console uses a client-managed VM
+service account. The client retains control of IAM. Terraform creates the VM,
+disk and firewall rules, and uses the existing secret and runtime account.
+It does not create service accounts, change IAM policies or enable APIs in this
+mode. Existing records without a runtime account retain the original behavior
+described below. Do not switch an existing record by editing its metadata.
+
+Before verification, the client administrator should:
+
+1. Enable Compute Engine, Secret Manager, IAM, IAM Credentials, Service Usage,
+   Cloud Resource Manager and Vertex AI APIs. Approve the network, firewall
+   and public IP configuration used by the Terraform module.
+2. Create `ns-deployer@PROJECT_ID.iam.gserviceaccount.com`. Set its description
+   to `Nyaya Setu deployment identity (authorised region REGION, zone ZONE)`
+   using the approved placement. Grant the worker
+   `ns-type3-worker@main-i59jif.iam.gserviceaccount.com` Service Account Token
+   Creator on **ns-deployer only**.
+3. Grant ns-deployer the Compute and lookup permissions needed by the module
+   and Service Usage get/list and project get. It needs service account get on
+   itself and the runtime account. Grant Service Account User on the runtime
+   account to ns-deployer so it can attach the account to the VM. No project IAM
+   write permission is needed.
+4. Create a separate runtime service account and grant it Vertex AI User
+   (`roles/aiplatform.user`) on the project.
+5. Create the secret named `FIRM_ADDRESS-base-env`, where FIRM_ADDRESS is the
+   console's firm address. Grant the runtime account Secret Manager Secret
+   Accessor on this secret. Grant ns-deployer secret metadata get, version get
+   and version add on this secret. The worker uploads the configured environment
+   if no enabled latest version exists. The client can also populate it first.
+6. Enter the project, approved region and zone, and runtime account email in
+   the console. Verify GCP access before building.
+
+Verification tests the deployment identity on the project, runtime account and
+secret. It checks that the runtime account exists and is enabled. It cannot
+prove the runtime account's Vertex AI or secret access without additional
+access, so the client must verify those grants. Runtime access is exercised
+during application startup.
+
+Destroy removes Terraform-owned compute resources and leaves the client-owned
+secret and runtime account in place. Apply client retention and deletion
+policies to those resources separately.
+
+## Legacy deployment model
+
 Type 3 already gives one firm a dedicated VM. This document covers the second
 option on the same form: the VM can live in the **customer's** Google Cloud
 project instead of the Nyaya Setu project. Google bills the customer. They keep
