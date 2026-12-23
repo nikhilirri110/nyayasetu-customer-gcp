@@ -275,12 +275,15 @@ export async function waitForApplicationHealth(firmUrl, signal, options = {}) {
       ? AbortSignal.any([signal, AbortSignal.timeout(requestTimeoutMs)])
       : AbortSignal.timeout(requestTimeoutMs);
     if (!appReady) {
+      let stage;
       try {
         const response = await fetchImpl(`${firmUrl}/api/version`, { signal: requestSignal });
-        appReady = response.status === 200;
+        appReady = response.status === 200 && !options.awsStage;
+        if (options.awsStage && response.status === 200) stage = (await response.json()).awsStage;
       } catch {
         if (signal?.aborted) throw new Error('lease_lost');
       }
+      if (stage && options.awsStage) appReady = await options.awsStage(stage);
     }
     if (appReady) {
       try {

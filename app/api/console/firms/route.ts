@@ -10,6 +10,7 @@ import { LicenseSchema } from '@/lib/os/license';
 import { provisionFirm } from '@/lib/os/console-flow';
 import { GcpMachineTypeSchema, TYPE3_PROJECT_ID, TYPE3_REGION, TYPE3_ZONE } from '@/lib/os/type3-deployment';
 import { CustomerTarget, verifyCustomer } from '@/lib/os/type3-customer';
+import { matchesDeployment } from '@/lib/os/aws-approval';
 import { AwsTarget, verifyAws } from '@/lib/os/type3-aws';
 import { queueType3Job } from '@/lib/os/type3-jobs';
 import { requireConsoleAdmin } from '../_auth';
@@ -56,6 +57,12 @@ export const POST = handle(async (req: Request) => {
     const machine_type = b.machine_type || 'e2-standard-4';
     const boot_disk_gb = b.boot_disk_gb || 50;
     if (b.cloud === 'aws' && b.aws) {
+      if (b.aws.roleArn.includes(':role/NyayaSetuDirect-')) {
+        if (!/^[a-f0-9]{24}$/.test(b.aws.externalId)) throw new HttpError(400, 'Invalid approval');
+        const approval = await pb.collection('ns_aws_approvals').getFirstListItem('approval = "' + b.aws.externalId + '"');
+        if (!matchesDeployment({ connected: approval.connected, details: approval.details, approval: approval.approval }, b.aws, b.sub, b.name, boot_disk_gb))
+          throw new HttpError(409, 'Deployment details differ from the AWS authorization request.');
+      }
       const report = await verifyAws(b.aws);
       if (report.ok !== true) throw new HttpError(400, 'Customer AWS access verification failed');
     } else if (b.customer) {
@@ -74,6 +81,7 @@ export const POST = handle(async (req: Request) => {
       deployment_type: 'type3',
       cloud_provider: b.cloud,
       ...(b.cloud === 'aws' && b.aws ? {
+        ...(b.aws.roleArn.includes(':role/NyayaSetuDirect-') ? { id: b.aws.externalId.slice(0, 15) } : {}),
         deployment_ownership: 'customer', customer_access_status: 'verified',
         customer_access_checked_at: new Date().toISOString(),
         aws_account_id: b.aws.accountId, aws_role_arn: b.aws.roleArn,

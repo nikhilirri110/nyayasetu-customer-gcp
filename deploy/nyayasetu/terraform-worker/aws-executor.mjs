@@ -3,7 +3,8 @@ import { promisify } from 'node:util';
 import { cp, mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { awsTarget, validAwsTarget, type3StatePrefix } from './config.mjs';
-import { awsCommand, customerCredentials, awsGoogleConfig, awsSourceName } from './aws-access.mjs';
+import { directAudience, awsCommand, customerCredentials, awsGoogleConfig, applicationEnvironment } from './aws-access.mjs';
+import { managedIdentity, reconcileIdentity } from './managed-ai.mjs';
 import { purgeState } from './lifecycle.mjs';
 import { waitForApplicationHealth } from './terraform.mjs';
 
@@ -67,7 +68,11 @@ export function createAwsExecutor({ config, secretManager, checkHealth = waitFor
     if (!validAwsTarget(target) || firm.deployment_ownership !== 'customer' || firm.id !== firmId
       || prefix !== type3StatePrefix(firmId) || !['apply','destroy','status'].includes(operation))
       throw new Error('firm_job_mismatch');
-    const wif = await awsGoogleConfig(config, target.accountId, secretManager);
+    const direct = directAudience(target);
+    if (direct && (target.externalId.slice(0, 15) !== firmId || !config.managedPool))
+      throw new Error('firm_job_mismatch');
+    const identity = direct ? managedIdentity(config, target.accountId, firmId) : null;
+    const wif = identity?.credentials ?? await awsGoogleConfig(config, target.accountId, secretManager);
     const env = await customerCredentials(target, config, signal);
     const workspace = await mkdtemp(path.join(config.workRoot, firmId + '-aws-'));
     const common = { cwd: workspace, env, signal, timeout: 30 * 60000, maxBuffer: 4 * 1024 * 1024 };
@@ -77,7 +82,7 @@ export function createAwsExecutor({ config, secretManager, checkHealth = waitFor
         await cp(path.join(ROOT, file), path.join(workspace, file));
       await mkdir(path.join(workspace, 'scripts'));
       await cp(path.join(ROOT, 'scripts/startup.sh.tftpl'), path.join(workspace, 'scripts/startup.sh.tftpl'));
-      await writeFile(path.join(workspace, 'backend.tf'), 'terraform { backend "gcs" {} }\n', { mode: 0o600 });
+      await writeFile(path.join(workspace, 'backend.tf'), 'terraform {\n  backend "gcs" {}\n}\n', { mode: 0o600 });
       const variables = {
         account_id: target.accountId, region: target.region, vpc_id: target.vpcId, subnet_id: target.subnetId,
         machine_type: target.machineType, boot_disk_gb: firm.boot_disk_gb, firm_id: firmId,
@@ -85,13 +90,16 @@ export function createAwsExecutor({ config, secretManager, checkHealth = waitFor
         git_repo: 'https://github.com/nikhilirri110/nyayasetu-customer-gcp.git', git_ref: config.gitRef,
         letsencrypt_email: config.letsencryptEmail, license_seats: firm.license?.seats ?? 5,
         license_expires_on: firm.license?.expires_on || '', monthly_ai_budget_inr: firm.license?.budget_inr ?? 0,
+        managed_ai: !!identity,
+        approval_id: directAudience(target) ? target.externalId : '',
         google_wif_b64: Buffer.from(JSON.stringify(wif)).toString('base64'),
       };
       await writeFile(path.join(workspace, 'worker.auto.tfvars.json'), JSON.stringify(variables), { mode: 0o600 });
       await tf(['init','-input=false','-no-color','-reconfigure','-lockfile=readonly',
         '-backend-config=bucket=' + config.stateBucket, '-backend-config=prefix=' + prefix]);
       let exists = true;
-      try { const { stdout } = await tf(['state','pull']); validateAwsState(stdout, firmId, target.accountId); }
+      try { const { stdout } = await tf(['state','pull']); if (stdout.trim()) validateAwsState(stdout, firmId, target.accountId);
+        else exists = false; }
       catch (e) {
         if (/No state file was found/i.test(e.stderr || '')) exists = false;
         else throw e.message === 'state_identity_mismatch' ? e : new Error('state_identity_mismatch');
@@ -104,6 +112,7 @@ export function createAwsExecutor({ config, secretManager, checkHealth = waitFor
         await onPhase('destroy','verify_cleanup');
         await verifyAwsAbsent(env, firmId, signal);
         await onPhase('destroy','purge_state');
+        if (identity) await reconcileIdentity(identity, true, signal);
         await purgeState(config.stateBucket, firmId, signal);
         return { cleanupVerified: true, outputs: null };
       }
@@ -115,13 +124,14 @@ export function createAwsExecutor({ config, secretManager, checkHealth = waitFor
         const metadata = JSON.parse((await awsCommand(['secretsmanager','describe-secret','--secret-id',secretId], env, signal)).stdout);
         if (!Object.values(metadata.VersionIdsToStages || {}).some(stages => stages.includes('AWSCURRENT'))) {
           await onPhase('secret_upload');
-          const payload = await secretManager.readSource(awsSourceName(config.awsSourceProject, target.accountId, 'base-env'));
+          const payload = await applicationEnvironment(config, target.accountId, secretManager, !!identity);
           const file = path.join(workspace, 'secret.tmp');
           try {
             await writeFile(file, payload, { mode: 0o600, flag: 'wx' });
             await awsCommand(['secretsmanager','put-secret-value','--secret-id',secretId,'--secret-string','file://' + file], env, signal);
           } finally { payload.fill(0); await rm(file, { force: true }); }
         }
+        if (identity) await reconcileIdentity(identity, false, signal);
         await onPhase('vm_starting');
         await tf(['apply','-auto-approve','-input=false','-no-color','-lock-timeout=5m','-var=create_firm_vm=true']);
       }
@@ -129,12 +139,23 @@ export function createAwsExecutor({ config, secretManager, checkHealth = waitFor
       const instance = values.instance_name?.value, ip = values.external_ip?.value, url = values.firm_url?.value;
       if (!/^i-[a-f0-9]+$/.test(instance || '') || !/^\d+\.\d+\.\d+\.\d+$/.test(ip || '')
         || url !== 'https://' + firm.sub + '.' + ip.replaceAll('.','-') + '.sslip.io') throw new Error('terraform_outputs_invalid');
-      if (operation === 'apply') { await onPhase('readiness'); await checkHealth(url, signal); }
+      if (operation === 'apply') {
+        await onPhase('readiness');
+        let previous;
+        await checkHealth(url, signal, identity ? { awsStage: async stage => {
+          if (stage === 'failed') throw new Error('aws_startup_failed');
+          if (stage !== previous && ['provision','admin','ai_check','voice_check','finished'].includes(stage)) {
+            await onPhase('readiness', stage);
+            previous = stage;
+          }
+          return stage === 'finished';
+        } } : {});
+      }
       return { outputs: { instance_name: instance, external_ip: ip, firm_url: url } };
     } catch (e) {
       // Provider output may contain credentials or configuration. Keep it out of logs and jobs.
       if (['state_identity_mismatch','firm_resources_remain','lease_lost','terraform_outputs_invalid',
-        'application_health_timeout','voice_health_timeout','voice_credentials_unavailable'].includes(e.message)) throw e;
+        'aws_startup_failed','application_health_timeout','voice_health_timeout','voice_credentials_unavailable'].includes(e.message)) throw e;
       throw new Error('aws_deployment_failed');
     } finally { await rm(workspace, { recursive: true, force: true }); }
   } };

@@ -1,8 +1,14 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 exec > >(tee -a /var/log/nyayasetu-startup.log) 2>&1
-report_stage() { echo "stage=$1"; }
-trap 'echo "Startup failed at line $LINENO"' ERR
+install -d -m 755 /opt/nyayasetu/startup-status
+report_stage() {
+  echo "stage=$1"
+  printf '%s\n' "$1" > /opt/nyayasetu/startup-status/stage.tmp
+  chmod 644 /opt/nyayasetu/startup-status/stage.tmp
+  mv /opt/nyayasetu/startup-status/stage.tmp /opt/nyayasetu/startup-status/stage
+}
+trap 'report_stage failed; echo "Startup failed at line $LINENO"' ERR
 decode_value() { printf '%s' "$1" | base64 --decode; }
 FIRM_SLUG="$(decode_value '${firm_slug_b64}')"
 FIRM_NAME="$(decode_value '${firm_name_b64}')"
@@ -208,6 +214,24 @@ then
   echo "Firm admin initialization failed"
   report_stage failed
   exit 1
+fi
+
+# Test the same Gemini implementation used by the engine.
+if [ "${managed_ai}" = "true" ]; then
+  report_stage ai_check
+  ready=false
+  for attempt in 1 2 3 4; do
+    if docker exec -i "ns-$FIRM_SLUG-engine-1" node --import tsx --input-type=module <<'PROBE'
+import { callGemini } from './src/gemini.ts';
+try {
+  await callGemini({ purpose: 'startup', model: process.env.MODEL_CHAT, system: 'Connection test.',
+    prompt: 'Reply with OK.', signal: AbortSignal.timeout(20000) }, 'startup');
+} catch { console.error('Vertex AI probe failed'); process.exitCode = 1; }
+PROBE
+    then ready=true; break; fi
+    sleep 15
+  done
+  if [ "$ready" != true ]; then report_stage failed; exit 1; fi
 fi
 
 report_stage voice_check

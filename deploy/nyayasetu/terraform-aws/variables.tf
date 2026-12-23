@@ -20,3 +20,11 @@ variable "create_firm_vm" {
   type    = bool
   default = false
 }
+variable "managed_ai" {
+  type    = bool
+  default = false
+}
+variable "approval_id" {
+  type    = string
+  default = ""
+}

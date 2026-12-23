@@ -57,7 +57,7 @@ const STAGES: Record<string, string> = {
   image_engine: 'Building image 2 of 5 ? Engine', image_voice: 'Building image 3 of 5 ? Voice',
   image_pocketbase: 'Building image 4 of 5 ? PocketBase', image_provisioner: 'Building image 5 of 5 ? Provisioner',
   provision: 'Starting firm containers', admin: 'Setting up the administrator and license',
-  voice_check: 'Checking voice credentials', finished: 'Checking public application and voice endpoints',
+  ai_check: 'Testing Gemini on the new VM', voice_check: 'Checking voice credentials', finished: 'Checking public application and voice endpoints',
   failed: 'Startup reported an error. Check the firm VM startup log.',
   verify_cleanup: 'Checking for remaining cloud resources', purge_state: 'Removing Terraform state versions',
 };

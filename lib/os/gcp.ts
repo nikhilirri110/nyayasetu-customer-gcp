@@ -1,17 +1,8 @@
-// (server-only) Google Cloud access token, without a client library.
-//
-// Two sources, one behaviour:
-//   - a service-account key file when GOOGLE_APPLICATION_CREDENTIALS points at
-//     one (Type 1 and Type 2: sign a JWT with the key and exchange it, RFC 7523);
-//   - otherwise Application Default Credentials from the metadata server of the
-//     attached VM service account (Type 3: no key file exists on the VM).
-//
-// The voice service resolves credentials the same way: a key file when one is
-// configured, ADC when it is not. Callers never decide which source to use.
+import { GoogleAuth } from 'google-auth-library';
 import { createSign } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 
-interface Key { client_email: string; private_key: string; project_id?: string; token_uri?: string }
+interface Key { type?: string; client_email: string; private_key: string; project_id?: string; token_uri?: string }
 
 const METADATA_TOKEN = 'http://metadata.google.internal/computeMetadata/v1/instance/service-accounts/default/token';
 
@@ -50,6 +41,7 @@ const b64 = (v: string | Buffer) => Buffer.from(v).toString('base64url');
 export async function gcpToken(): Promise<string> {
   if (cached && Date.now() < cached.until) return cached.token;
   const k = gcpKey();
+  if (k?.type === 'external_account') return federatedToken();
   if (k) return keyToken(k);
   if (process.env.GOOGLE_APPLICATION_CREDENTIALS) {
     throw new Error('The Google credentials file (GOOGLE_APPLICATION_CREDENTIALS) could not be read');
@@ -89,4 +81,12 @@ async function metadataToken(): Promise<string> {
   }
   cached = { token: j.access_token, until: Date.now() + (Number(j.expires_in || 3600) - 300) * 1000 };
   return cached.token;
+}
+
+// SDK handles IMDSv2, federation, impersonation and token refresh.
+const federation = new GoogleAuth({ scopes: ['https://www.googleapis.com/auth/cloud-platform'] });
+async function federatedToken() {
+  const token = await federation.getAccessToken();
+  if (!token) throw new Error('Google federation did not return an access token');
+  return token;
 }

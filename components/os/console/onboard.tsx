@@ -20,7 +20,7 @@ const inThreeMonths = () => { const d = new Date(); d.setMonth(d.getMonth() + 3)
 
 const PLACES = [
   { value: 'shared', title: 'Shared server', body: 'Ready in a few minutes. Runs beside the other firms on the India server.' },
-  { value: 'type3', title: 'Its own VM', body: 'A dedicated GCP VM with its own database, secret and disk. Takes 20 to 45 minutes.' },
+  { value: 'type3', title: 'Its own VM', body: 'A dedicated GCP or AWS VM with its own database, secret and disk. Takes 20 to 45 minutes.' },
 ] as const;
 
 export function ConsoleOnboard() {
@@ -31,16 +31,56 @@ export function ConsoleOnboard() {
   const [where, setWhere] = React.useState<'shared' | 'type3'>('shared');
   const [ownership, setOwnership] = React.useState('nyayasetu');
   const [cloud, setCloud] = React.useState<'gcp' | 'aws'>('gcp');
-  const [aws, setAws] = React.useState({ accountId: '', roleArn: '', externalId: '', region: 'ap-south-1', vpcId: '', subnetId: '', machineType: 'm7i-flex.large' });
+  const [aws, setAws] = React.useState({ accountId: '', roleArn: '', externalId: '', region: 'us-east-2', vpcId: '', subnetId: '', machineType: 'm7i-flex.large' });
   const [brokerArn, setBrokerArn] = React.useState('');
-  React.useEffect(() => { setAws(a => ({ ...a, externalId: a.externalId || crypto.randomUUID() })); }, []);
+  const [approvalEmail, setApprovalEmail] = React.useState('');
+  const [request, setRequest] = React.useState<{ id: string; key: string } | null>(null);
+  const [managed, setManaged] = React.useState(false);
+  type Network = { vpcId: string; subnetId: string; zone: string };
+  const [networks, setNetworks] = React.useState<Network[]>([]);
+  const accountReady = /^\d{12}$/.test(aws.accountId) && /^[a-z]{2}-[a-z]+-\d$/.test(aws.region);
+  const discover = async () => {
+    setBusy(true);
+    setVerification('Checking access and finding public subnets...');
+    const { accountId, region, machineType, roleArn, externalId } = aws;
+    try {
+      const report = await consoleApi<{ networks: Network[] }>('/type3/verify-aws', {
+        json: { discover: true, connection: { accountId, region, machineType, roleArn, externalId } },
+      });
+      setNetworks(report.networks);
+      const first = report.networks[0];
+      if (!first) { setVerification('No public subnet with free addresses supports this instance type. Check the region or size.'); return; }
+      setAws(a => ({ ...a, vpcId: first.vpcId, subnetId: first.subnetId }));
+      setVerification('Review the selected network, then verify access.');
+    } catch {
+      setVerification('Could not connect. Check stack completion, role ARN, external ID and broker access.');
+    } finally { setBusy(false); }
+  };
   React.useEffect(() => {
     if (where === 'type3' && cloud === 'aws') {
-      void consoleApi<{ brokerRoleArn: string }>('/type3/verify-aws').then(r => setBrokerArn(r.brokerRoleArn)).catch(() => setBrokerArn(''));
+      void consoleApi<{ brokerRoleArn: string; managed: boolean }>('/type3/verify-aws').then(r => {
+        setBrokerArn(r.brokerRoleArn);
+        setManaged(r.managed);
+      }).catch(() => setBrokerArn(''));
     }
   }, [where, cloud]);
   const changeAws = (key: keyof typeof aws, value: string) => {
-    setAws(a => ({ ...a, [key]: value.trim() }));
+    const v = value.trim();
+    setRequest(null);
+    setNetworks([]);
+    if (key === 'accountId') {
+      let externalId = '';
+      if (/^\d{12}$/.test(v)) {
+        const storage = 'ns:aws:external:' + v;
+        externalId = localStorage.getItem(storage) || crypto.randomUUID();
+        localStorage.setItem(storage, externalId);
+      }
+      setAws(a => ({ ...a, accountId: v, roleArn: '',
+        externalId, vpcId: '', subnetId: '' }));
+    } else {
+      if (key === 'externalId' && accountReady) localStorage.setItem('ns:aws:external:' + aws.accountId, v);
+      setAws(a => ({ ...a, [key]: v, ...(key === 'vpcId' || key === 'subnetId' ? {} : { vpcId: '', subnetId: '' }) }));
+    }
     setVerification('');
   };
   const [projectId, setProjectId] = React.useState('');
@@ -54,7 +94,7 @@ export function ConsoleOnboard() {
   const [uploadMessage, setUploadMessage] = React.useState('');
   const customerId = cloud === 'aws' ? aws.accountId : projectId;
   const customerKey = cloud + ':' + customerId;
-  const customerDeployment = where === 'type3' && (cloud === 'aws' || ownership === 'customer');
+  const customerDeployment = where === 'type3' && (cloud === 'aws' ? !managed : ownership === 'customer');
   const uploadEnv = async () => {
     if (!envFile) return;
     if (envFile.size > 65536 || !envFile.size) { setUploadMessage('Choose a file up to 64 KB.'); return; }
@@ -96,6 +136,58 @@ export function ConsoleOnboard() {
   React.useEffect(() => { if (!subTouched) setSub(suggest(name)); }, [name, subTouched]);
   const subError = sub && (!SUB_RE.test(sub) || sub.includes('--')) ? 'Use 3 to 32 lowercase letters, digits or single dashes, starting with a letter' : '';
   const diskError = where === 'type3' && (!Number.isInteger(disk) || disk < 50) ? 'A VM needs at least 50 GB' : '';
+
+  const approvalKey = JSON.stringify([aws.accountId, aws.region, aws.machineType, disk, name, sub]);
+  const sendRequest = async () => {
+    setBusy(true);
+    setVerification('');
+    try {
+      const result = await consoleApi('/type3/aws-approval', { json: {
+        accountId: aws.accountId, region: aws.region, machineType: aws.machineType,
+        name, sub, disk, email: approvalEmail.trim(),
+      } });
+      sessionStorage.setItem('ns:approval:' + approvalKey, result.approval);
+      setRequest({ id: result.approval, key: approvalKey });
+      setNetworks([]);
+      setAws(a => ({ ...a, externalId: '', roleArn: '', vpcId: '', subnetId: '' }));
+      setVerification('Email sent. Waiting for AWS approval...');
+    } catch (e: any) { setVerification(e.message || 'Could not send email'); }
+    finally { setBusy(false); }
+  };
+  React.useEffect(() => {
+    if (!managed || where !== 'type3' || cloud !== 'aws') return;
+    const id = sessionStorage.getItem('ns:approval:' + approvalKey);
+    setRequest(id ? { id, key: approvalKey } : null);
+    setVerification('');
+    setNetworks([]);
+    setAws(a => a.roleArn.includes(':role/NyayaSetuDirect-') ?
+      { ...a, roleArn: '', externalId: '', vpcId: '', subnetId: '' } : a);
+  }, [managed, where, cloud, approvalKey]);
+  React.useEffect(() => {
+    if (cloud !== 'aws' || where !== 'type3' || !request || request.key !== approvalKey) return;
+    const controller = new AbortController();
+    let timer: ReturnType<typeof setTimeout>;
+    const check = async () => {
+      try {
+        const result = await consoleApi('/type3/aws-approval', {
+          json: { check: true, approval: request.id }, signal: controller.signal,
+        });
+        if (controller.signal.aborted) return;
+        setNetworks(result.networks);
+        setAws(result.target);
+        setVerification(result.report.ok ? 'Access verified' :
+          result.report.checks.filter((c: any) => !c.ok).map((c: any) => c.detail).join(' '));
+        setRequest(null);
+      } catch (e: any) {
+        if (controller.signal.aborted) return;
+        if (e.status !== 502) { setVerification(e.message); setRequest(null); return; }
+        setVerification('Waiting for AWS access. If the stack is complete, check the worker and role trust.');
+        timer = setTimeout(check, 20000);
+      }
+    };
+    void check();
+    return () => { controller.abort(); clearTimeout(timer); };
+  }, [request, approvalKey, cloud, where]);
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -151,16 +243,40 @@ export function ConsoleOnboard() {
           <Field label="Cloud provider"><select className={selectCls} value={cloud} onChange={e => { setCloud(e.target.value as 'gcp' | 'aws'); setVerification(''); }}><option value="gcp">GCP</option><option value="aws">AWS</option></select></Field>
           {cloud === 'gcp' && <Field label="Infrastructure ownership"><select className={selectCls} value={ownership} onChange={e => { setOwnership(e.target.value); setVerification(''); }}><option value="nyayasetu">Nyaya Setu managed GCP</option><option value="customer">Customer-owned GCP</option></select></Field>}
           {cloud === 'aws' && <>
-            <p className="text-sm text-muted-foreground">Customer-owned AWS account. Set up the deployment role using the AWS setup guide before verification.</p>
-            <a className="text-sm underline" href="/nyayasetu-aws-customer.yaml" download>Download customer CloudFormation template</a>
-            <Field label="Nyaya Setu broker role ARN"><Input readOnly value={brokerArn || 'Broker not configured'} /></Field>
-            {([
-              ['accountId', 'Customer AWS account ID'], ['roleArn', 'Deployment role ARN'],
-              ['region', 'AWS region'], ['vpcId', 'VPC ID'], ['subnetId', 'Public subnet ID'],
-            ] as const).map(([key, label]) => <Field key={key} label={label}><Input required value={aws[key]} onChange={e => changeAws(key, e.target.value)} /></Field>)}
-            <Field label="External ID" hint="Use this value in the customer deployment role trust policy."><Input readOnly value={aws.externalId} /></Field>
+            <fieldset disabled={busy} className="space-y-3">
+              <Field label="Customer AWS account ID"><Input required value={aws.accountId} onChange={e => changeAws('accountId', e.target.value)} /></Field>
+              <Field label="AWS region"><Input required value={aws.region} onChange={e => changeAws('region', e.target.value)} /></Field>
+              {managed && <p className="text-sm">Nyaya Setu manages Google AI. No customer Google keys or environment upload required.</p>}
+              {managed && <div className="space-y-3 rounded-lg border p-3">
+                <Field label="AWS administrator email" hint="The administrator reviews the permissions in AWS. The link expires in 24 hours.">
+                  <Input value={approvalEmail} onChange={e => setApprovalEmail(e.target.value)} placeholder="cloud-admin@example.com" />
+                </Field>
+                <Button type="button" disabled={!accountReady || !approvalEmail || !name || !sub || !!subError || !!diskError || !!request}
+                  onClick={sendRequest}>Send AWS authorization request</Button>
+                {request && <Button type="button" variant="outline" onClick={() => {
+                  sessionStorage.removeItem('ns:approval:' + approvalKey);
+                  setRequest(null); setVerification('Stopped checking. The email remains valid until expiry.');
+                }}>Stop checking</Button>}
+              </div>}
+              <details open={!managed} className="space-y-2">
+                <summary>Existing broker stack or manual setup</summary>
+                <a href="/nyayasetu-aws-customer.yaml" className="underline" download>Download customer CloudFormation template</a>
+                <Field label="Nyaya Setu broker role ARN"><Input readOnly value={brokerArn || 'Broker not configured'} /></Field>
+                <Field label="Deployment role ARN"><Input value={aws.roleArn} onChange={e => changeAws('roleArn', e.target.value)} /></Field>
+                <Field label="External ID"><Input value={aws.externalId} onChange={e => changeAws('externalId', e.target.value)} /></Field>
+              </details>
             <Field label="EC2 instance type"><select className={selectCls} value={aws.machineType} onChange={e => changeAws('machineType', e.target.value)}><option>m7i-flex.large</option><option>m6i.xlarge</option><option>m6i.2xlarge</option><option>r6i.xlarge</option></select></Field>
-            <Button type="button" disabled={busy || !aws.accountId || !aws.roleArn || !aws.vpcId || !aws.subnetId} onClick={async () => {
+              <Button type="button" disabled={!!request || !accountReady || !aws.externalId || !aws.roleArn} onClick={discover}>Find available networks</Button>
+              {networks.length > 0 && <Field label="Public subnet"><select className={selectCls} value={aws.subnetId} onChange={e => {
+                const network = networks.find(n => n.subnetId === e.target.value);
+                if (network) { setAws(a => ({ ...a, vpcId: network.vpcId, subnetId: network.subnetId })); setVerification(''); }
+              }}>{networks.map(n => <option key={n.subnetId} value={n.subnetId}>{n.zone} / {n.vpcId} / {n.subnetId}</option>)}</select></Field>}
+              <details><summary>Enter network manually</summary>
+                <Field label="VPC ID"><Input value={aws.vpcId} onChange={e => changeAws('vpcId', e.target.value)} /></Field>
+                <Field label="Public subnet ID"><Input value={aws.subnetId} onChange={e => changeAws('subnetId', e.target.value)} /></Field>
+              </details>
+            </fieldset>
+            <Button type="button" disabled={busy || !!request || !aws.accountId || !aws.roleArn || !aws.vpcId || !aws.subnetId} onClick={async () => {
               setBusy(true); setVerification('');
               try { const report = await consoleApi('/type3/verify-aws', { json: aws }); setVerification(report.ok ? 'Access verified' : 'Verification failed: ' + (report.checks || []).filter((c: any) => !c.ok).map((c: any) => c.detail).join(', ')); }
               catch (e: any) { setVerification(e.message || 'Verification failed'); } finally { setBusy(false); }
@@ -241,7 +357,7 @@ export function ConsoleOnboard() {
       </Panel>
       <div className="flex justify-end gap-2">
         <Button type="button" variant="ghost" onClick={() => router.push('/console')}>Cancel</Button>
-        <Button type="submit" disabled={busy || !!subError || !!diskError || !sub || (customerDeployment && !!envFile && uploadedFor !== customerKey) || (where === 'type3' && (cloud === 'aws' ? verification !== 'Access verified' : ownership === 'customer' && !gcpReady))}>{busy && <Loader2 className="animate-spin" />}{where === 'type3' ? 'Build its VM' : 'Start the instance'}</Button>
+        <Button type="submit" disabled={busy || !!subError || !!diskError || !sub || (customerDeployment && !!envFile && uploadedFor !== customerKey) || (where === 'type3' && (cloud === 'aws' ? verification !== 'Access verified' : ownership === 'customer' && !gcpReady))}>{busy && <Loader2 className="animate-spin" />}{where === 'type3' ? (cloud === 'aws' ? 'Deploy firm' : 'Build its VM') : 'Start the instance'}</Button>
       </div>
     </form>
   );
