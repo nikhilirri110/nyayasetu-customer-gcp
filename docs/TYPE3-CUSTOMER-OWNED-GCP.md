@@ -189,16 +189,45 @@ Console, **Onboard a firm**:
 4. Project ID, deployment service account, region, zone. The list offers
    Mumbai, Delhi, Singapore, Iowa and Belgium; the zone list follows the region,
    so a mismatched pair cannot be entered.
-5. **Verify GCP access**. Each check is shown with its own result:
+5. Enter the customer GCP administrator's email and select **Email setup document**.
+   The console generates a personalized Word guide with the project, region/zone,
+   proposed VM, reviewed script revision, dry run and explicit IAM/billing review.
+   **Download setup document** works without email and is the manual fallback.
+   Email acceptance does not grant access or start provisioning.
+6. **Verify GCP access** after the customer completes their setup. Each check is shown with its own result:
    impersonation, project, service account, region and zone, permissions, APIs.
-6. Machine size and disk.
-7. First admin, license, submit.
+7. Machine size and disk (choose these before sending the setup document).
+8. First admin, license, submit.
 
 The submit button stays disabled until the check passes. Editing any customer
 field clears the result, so a stale pass cannot be reused.
 
 On submit the server runs the same check again and only then creates the firm.
 The form's word is never trusted.
+
+### Setup document email configuration
+
+The console uses the existing PocketBase SMTP mailer and bounce/complaint
+suppression list. Set the existing `SMTP_HOST`, `SMTP_PORT`, `SMTP_USERNAME`,
+`SMTP_PASSWORD`, `SMTP_TLS` and `SMTP_SENDER_ADDRESS` in the console environment
+as appropriate for your provider. Rebuild and deploy **both** the console app and
+PocketBase images together: the mail hook now supports the bounded generated
+Word attachment. No AWS credentials, new database collection or new dependency
+is needed. The existing first-admin invitation remains separate.
+
+The document defaults to the reviewed GCP setup revision
+`454ba735472868e733dce7ede7b7bcd912981ead` of the public
+`nikhilirri110/nyayasetu-customer-gcp` repository. When releasing a changed setup
+script, set `TYPE3_GCP_SETUP_REPO` (HTTPS GitHub clone URL ending in .git) and
+`TYPE3_GCP_SETUP_REF` (full immutable commit SHA) in the console environment to
+the reviewed version customers should use. If the worker uses a non-default
+identity, set `TYPE3_WORKER_SERVICE_ACCOUNT_EMAIL` to the **same** value as the
+Terraform worker. The guide never contains tokens or secrets.
+
+Test with an operator-controlled mailbox first: validate the Word attachment,
+dry-run instructions, SMTP failures and download fallback. Sending does not
+guarantee inbox delivery; a successful response means the SMTP mailer accepted
+the message.
 
 ## 9. Step 4: watch it
 

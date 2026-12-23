@@ -33,6 +33,9 @@ export function ConsoleOnboard() {
   const [region, setRegion] = React.useState('asia-south1');
   const [zone, setZone] = React.useState('asia-south1-a');
   const [verification, setVerification] = React.useState('');
+  const [cloudAdminEmail, setCloudAdminEmail] = React.useState('');
+  const [guideBusy, setGuideBusy] = React.useState<'send' | 'download' | null>(null);
+  const [guideStatus, setGuideStatus] = React.useState<{ key: string; message: string; ok: boolean } | null>(null);
   const customer = { projectId, serviceAccountEmail: `ns-deployer@${projectId}.iam.gserviceaccount.com`, region, zone };
   const [machine, setMachine] = React.useState('e2-standard-4');
   const [disk, setDisk] = React.useState(50);
@@ -49,8 +52,42 @@ export function ConsoleOnboard() {
   const subError = sub && (!SUB_RE.test(sub) || sub.includes('--')) ? 'Use 3 to 32 lowercase letters, digits or single dashes, starting with a letter' : '';
   const diskError = where === 'type3' && (!Number.isInteger(disk) || disk < 50) ? 'A VM needs at least 50 GB' : '';
 
+  const customerOwned = where === 'type3' && ownership === 'customer';
+  const guideDetails = { name, sub, customer, machine_type: machine, boot_disk_gb: disk };
+  const guideKey = JSON.stringify({ ...guideDetails, email: cloudAdminEmail.trim() });
+  const guideReady = customerOwned && name.trim().length >= 2 && !!sub && !subError && !diskError &&
+    Number.isInteger(disk) && disk <= 2000 && /^[a-z][a-z0-9-]{4,28}[a-z0-9]$/.test(projectId) &&
+    /^[a-z]{2,}(?:-[a-z]+)+[0-9]$/.test(region) && zone.startsWith(region + '-') && /^[a-z]$/.test(zone.slice(region.length + 1));
+  const emailReady = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cloudAdminEmail.trim());
+  const locked = busy || !!guideBusy;
+
+  const requestGuide = async (action: 'send' | 'download') => {
+    if (locked || !guideReady || (action === 'send' && !emailReady)) return;
+    setGuideBusy(action); setGuideStatus(null);
+    try {
+      const json = { ...guideDetails, action, ...(action === 'send' ? { email: cloudAdminEmail.trim() } : {}) };
+      const result = await consoleApi('/type3/gcp-onboarding', { json });
+      if (action === 'send') {
+        if (result.sent !== true) throw new Error('Email delivery was not confirmed. Download the guide or retry.');
+        setGuideStatus({ key: guideKey, ok: true, message: 'Setup guide sent. Ask the customer to complete setup, then verify GCP access.' });
+      } else {
+        const bytes = Uint8Array.from(atob(result.content), c => c.charCodeAt(0));
+        const url = URL.createObjectURL(new Blob([bytes], { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' }));
+        const link = document.createElement('a');
+        link.href = url; link.download = result.filename;
+        document.body.appendChild(link);
+        link.click(); link.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        setGuideStatus({ key: guideKey, ok: true, message: 'Setup guide downloaded.' });
+      }
+    } catch (err: any) {
+      setGuideStatus({ key: guideKey, ok: false, message: err?.message || 'Could not prepare the setup guide' });
+    } finally { setGuideBusy(null); }
+  };
+
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (locked || (customerOwned && verification !== 'Access verified')) return;
     setBusy(true); setError('');
     try {
       await consoleApi('/firms', {
@@ -72,10 +109,10 @@ export function ConsoleOnboard() {
       {error && <ErrorNote message={error} />}
       <Panel className="space-y-4 p-5">
         <SectionTitle>Firm</SectionTitle>
-        <Field label="Firm name"><Input required minLength={2} value={name} onChange={(e) => setName(e.target.value)} placeholder="Medha's Law" autoFocus /></Field>
+        <Field label="Firm name"><Input required disabled={locked} minLength={2} value={name} onChange={(e) => setName(e.target.value)} placeholder="Medha's Law" autoFocus /></Field>
         <Field label="Address" hint={subError || (where === 'type3' ? 'Names the firm and its VM. The VM reports its own address when it is up.' : `https://${sub || 'firm'}.${DOMAIN_ROOT}`)}>
           <div className="flex items-center rounded-lg border bg-card focus-within:ring-2 focus-within:ring-ring/30">
-            <input required value={sub} onChange={(e) => { setSubTouched(true); setSub(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, '')); }} aria-label="Subdomain" className="h-9 min-w-0 flex-1 bg-transparent px-3 text-sm outline-none" />
+            <input required disabled={locked} value={sub} onChange={(e) => { setSubTouched(true); setSub(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, '')); }} aria-label="Subdomain" className="h-9 min-w-0 flex-1 bg-transparent px-3 text-sm outline-none" />
             <span className="shrink-0 pr-3 text-sm text-muted-foreground">{where === 'type3' ? 'own VM' : `.${DOMAIN_ROOT}`}</span>
           </div>
         </Field>
@@ -87,6 +124,7 @@ export function ConsoleOnboard() {
             <button
               key={p.value}
               type="button"
+              disabled={locked}
               role="radio"
               aria-checked={where === p.value}
               onClick={() => setWhere(p.value)}
@@ -98,30 +136,46 @@ export function ConsoleOnboard() {
           ))}
         </div>
         {where === 'type3' && <div className="space-y-3">
-          <Field label="Infrastructure ownership"><select className={selectCls} value={ownership} onChange={e => { setOwnership(e.target.value); setVerification(''); }}><option value="nyayasetu">Nyaya Setu managed GCP</option><option value="customer">Customer-owned GCP</option></select></Field>
+          <Field label="Infrastructure ownership"><select disabled={locked} className={selectCls} value={ownership} onChange={e => { setOwnership(e.target.value); setVerification(''); }}><option value="nyayasetu">Nyaya Setu managed GCP</option><option value="customer">Customer-owned GCP</option></select></Field>
           {ownership === 'customer' && <>
-            <Field label="Customer project ID"><Input required value={projectId} onChange={e => { setProjectId(e.target.value.trim()); setVerification(''); }} /></Field>
+            <Field label="Customer project ID"><Input required disabled={locked} value={projectId} onChange={e => { setProjectId(e.target.value.trim()); setVerification(''); }} /></Field>
             <Field label="Deployment service account"><Input readOnly value={customer.serviceAccountEmail} /></Field>
-            <Field label="Region"><Input required value={region} onChange={e => { setRegion(e.target.value); setVerification(''); }} /></Field>
-            <Field label="Zone"><Input required value={zone} onChange={e => { setZone(e.target.value); setVerification(''); }} /></Field>
-            <Button type="button" disabled={busy || !projectId} onClick={async () => { setBusy(true); setVerification(''); try { const report = await consoleApi('/type3/verify', { json: customer }); setVerification(report.ok ? 'Access verified' : 'Verification failed: ' + (report.checks || []).filter((c: any) => !c.ok).map((c: any) => c.detail).join('; ')); } catch (e: any) { setVerification(e.message || 'Verification failed'); } finally { setBusy(false); } }}>Verify GCP access</Button>
-            <p className="text-sm" role="status">{verification}</p>
+            <Field label="Region"><Input required disabled={locked} value={region} onChange={e => { setRegion(e.target.value); setVerification(''); }} /></Field>
+            <Field label="Zone"><Input required disabled={locked} value={zone} onChange={e => { setZone(e.target.value); setVerification(''); }} /></Field>
           </>}
         </div>}
         {where === 'type3' && (
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label="Machine size" hint="4 vCPU is the test size; 8 suits a busy firm.">
-              <select className={selectCls} value={machine} onChange={(e) => setMachine(e.target.value)} aria-label="Machine size">
+              <select disabled={locked} className={selectCls} value={machine} onChange={(e) => setMachine(e.target.value)} aria-label="Machine size">
                 <option value="e2-standard-4">e2-standard-4 · 4 vCPU, 16 GB</option>
                 <option value="e2-standard-8">e2-standard-8 · 8 vCPU, 32 GB</option>
                 <option value="e2-highmem-4">e2-highmem-4 · 4 vCPU, 32 GB</option>
               </select>
             </Field>
             <Field label="Disk (GB)" hint={diskError || '50 GB is the minimum; Docker images take about 20 GB.'}>
-              <Input type="number" min={50} max={2000} step={10} value={disk} onChange={(e) => setDisk(Number(e.target.value))} />
+              <Input disabled={locked} type="number" min={50} max={2000} step={10} value={disk} onChange={(e) => setDisk(Number(e.target.value))} />
             </Field>
           </div>
         )}
+        {customerOwned && <>
+            <div className="space-y-3 rounded-lg border p-3">
+              <Field label="GCP administrator email" hint="Send the setup document to the person authorized to review and grant access to the customer project. This is separate from the first firm admin.">
+                <Input disabled={locked} type="text" inputMode="email" autoComplete="email" value={cloudAdminEmail} onChange={e => setCloudAdminEmail(e.target.value)} placeholder="cloud-admin@example.com" />
+              </Field>
+              <div className="flex flex-wrap gap-2">
+                <Button type="button" disabled={locked || !guideReady || !emailReady} onClick={() => void requestGuide('send')}>
+                  {guideBusy === 'send' && <Loader2 className="animate-spin" />}Email setup document
+                </Button>
+                <Button type="button" variant="outline" disabled={locked || !guideReady} onClick={() => void requestGuide('download')}>
+                  {guideBusy === 'download' && <Loader2 className="animate-spin" />}Download setup document
+                </Button>
+              </div>
+              {guideStatus?.key === guideKey && <p className="text-sm" role={guideStatus.ok ? 'status' : 'alert'}>{guideStatus.message}</p>}
+            </div>
+            <Button type="button" disabled={locked || !projectId} onClick={async () => { setBusy(true); setVerification(''); try { const report = await consoleApi('/type3/verify', { json: customer }); setVerification(report.ok ? 'Access verified' : 'Verification failed: ' + (report.checks || []).filter((c: any) => !c.ok).map((c: any) => c.detail).join('; ')); } catch (e: any) { setVerification(e.message || 'Verification failed'); } finally { setBusy(false); } }}>Verify GCP access</Button>
+            <p className="text-sm" role="status">{verification}</p>
+        </>}
       </Panel>
       <Panel className="space-y-4 p-5">
         <SectionTitle>First admin</SectionTitle>
@@ -143,7 +197,7 @@ export function ConsoleOnboard() {
       </Panel>
       <div className="flex justify-end gap-2">
         <Button type="button" variant="ghost" onClick={() => router.push('/console')}>Cancel</Button>
-        <Button type="submit" disabled={busy || !!subError || !!diskError || !sub || (where === 'type3' && ownership === 'customer' && verification !== 'Access verified')}>{busy && <Loader2 className="animate-spin" />}{where === 'type3' ? 'Build its VM' : 'Start the instance'}</Button>
+        <Button type="submit" disabled={locked || !!subError || !!diskError || !sub || (where === 'type3' && ownership === 'customer' && verification !== 'Access verified')}>{busy && <Loader2 className="animate-spin" />}{where === 'type3' ? 'Build its VM' : 'Start the instance'}</Button>
       </div>
     </form>
   );

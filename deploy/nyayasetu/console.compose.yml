@@ -45,6 +45,11 @@ services:
     environment:
       TYPE3_WORKER_URL: http://terraform-worker:8798
       TYPE3_WORKER_KEY: ${TYPE3_WORKER_KEY:-}
+      # Customer GCP guide: keep this worker identity and reviewed setup revision
+      # aligned with the actual Terraform worker and release.
+      TYPE3_WORKER_SERVICE_ACCOUNT_EMAIL: ${TYPE3_WORKER_SERVICE_ACCOUNT_EMAIL:-}
+      TYPE3_GCP_SETUP_REPO: ${TYPE3_GCP_SETUP_REPO:-}
+      TYPE3_GCP_SETUP_REF: ${TYPE3_GCP_SETUP_REF:-}
       NS_ROLE: console
       APP_URL: https://${CONSOLE_DOMAIN}
       OS_PB_URL: http://pocketbase:8090
