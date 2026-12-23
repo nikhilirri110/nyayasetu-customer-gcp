@@ -48,8 +48,8 @@ Resources:
             Condition:
               StringEquals:
                 accounts.google.com:sub: !Ref GoogleSubject
-                  accounts.google.com:aud: !Ref GoogleSubject
-                  accounts.google.com:oaud: !Sub 'https://sts.amazonaws.com/nyayasetu/${CustomerAccount}/${DeploymentRegion}/${ApprovalId}'
+                accounts.google.com:aud: !Ref GoogleSubject
+                accounts.google.com:oaud: !Sub 'https://sts.amazonaws.com/nyayasetu/${CustomerAccount}/${DeploymentRegion}/${ApprovalId}'
       Policies:
         - PolicyName: NyayaSetuDeployment
           PolicyDocument:

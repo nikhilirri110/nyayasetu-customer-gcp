@@ -111,8 +111,8 @@ export function createAwsExecutor({ config, secretManager, checkHealth = waitFor
         if ((await tf(['state','list'])).stdout.trim()) throw new Error('firm_resources_remain');
         await onPhase('destroy','verify_cleanup');
         await verifyAwsAbsent(env, firmId, signal);
-        await onPhase('destroy','purge_state');
         if (identity) await reconcileIdentity(identity, true, signal);
+        await onPhase('destroy','purge_state');
         await purgeState(config.stateBucket, firmId, signal);
         return { cleanupVerified: true, outputs: null };
       }
@@ -155,6 +155,7 @@ export function createAwsExecutor({ config, secretManager, checkHealth = waitFor
     } catch (e) {
       // Provider output may contain credentials or configuration. Keep it out of logs and jobs.
       if (['state_identity_mismatch','firm_resources_remain','lease_lost','terraform_outputs_invalid',
+        'managed_identity_mismatch','managed_identity_unavailable','managed_identity_disabled','managed_identity_timeout',
         'aws_startup_failed','application_health_timeout','voice_health_timeout','voice_credentials_unavailable'].includes(e.message)) throw e;
       throw new Error('aws_deployment_failed');
     } finally { await rm(workspace, { recursive: true, force: true }); }

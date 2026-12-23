@@ -1,5 +1,7 @@
 # Customer-owned AWS Type 3
 
+For a **new direct Google-to-AWS authorization** follow [AWS direct approval](AWS-DIRECT-APPROVAL.md). The broker steps below are the legacy path for existing stacks.
+
 The console supports GCP as before and can select AWS for a customer-owned dedicated VM. The central console, worker, job database and Terraform state remain on the existing GCP deployment. Gemini and voice use Google APIs through per-customer Workload Identity Federation.
 
 ## Operator setup

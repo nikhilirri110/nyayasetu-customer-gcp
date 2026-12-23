@@ -1,7 +1,7 @@
 import { randomBytes } from 'node:crypto';
 import { createTransport } from 'nodemailer';
 import { adminPb, handle, HttpError } from '@/lib/os/server';
-import { activeInvite, connectionFor, Invitation, tokenHash } from '@/lib/os/aws-approval';
+import { activeInvite, connectionFor, Invitation, launchUrl, tokenHash } from '@/lib/os/aws-approval';
 import { verifyAws } from '@/lib/os/type3-aws';
 import { requireConsoleAdmin } from '../../_auth';
 
@@ -31,6 +31,10 @@ export const POST = handle(async (req: Request) => {
     throw new HttpError(503, 'Configure console email, HTTPS URL, worker Google subject and managed AI pool first.');
   const approval = randomBytes(12).toString('hex');
   const token = randomBytes(32).toString('hex');
+  if (env.TYPE3_AWS_TEMPLATE_URL) {
+    try { launchUrl(data, approval, env.TYPE3_AWS_GOOGLE_SUBJECT!, env.TYPE3_AWS_TEMPLATE_URL); }
+    catch { throw new HttpError(503, 'Configure a valid regional S3 template URL or clear it to use template upload.'); }
+  }
   const expires = new Date(Date.now() + 86400000).toISOString();
   const record = await records.create({ approval, details: data, token_hash: tokenHash(token), expires });
   const link = env.APP_URL + '/api/aws/authorize?token=' + token;
