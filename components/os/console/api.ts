@@ -27,6 +27,8 @@ export interface NsFirm {
   version: string; previous_version: string; auto_upgrade: boolean; license: License; admin_name: string; admin_email: string;
   usage: any; usage_at: string; last_backup: string; last_error: string; created: string;
   deployment_type?: 'type2' | 'type3'; deployment_status?: string;
+  cloud_provider?: 'aws' | 'gcp'; aws_machine_type?: string; aws_region?: string;
+  aws_account_id?: string; aws_vpc_id?: string; aws_subnet_id?: string;
   gcp_project_id?: string; gcp_region?: string; gcp_zone?: string; gcp_machine_type?: string; boot_disk_gb?: number;
   instance_name?: string; external_ip?: string; firm_url?: string; terraform_state_prefix?: string;
 }

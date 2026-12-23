@@ -1,3 +1,4 @@
+import { EC2_TYPES } from './ec2';
 import { z } from 'zod';
 import { createHmac } from 'node:crypto';
 import { HttpError } from './server';
@@ -7,7 +8,7 @@ const connection = z.object({
   roleArn: z.string().regex(/^arn:aws:iam::\d{12}:role\/[A-Za-z0-9+=,.@_/-]{1,512}$/),
   externalId: z.string().regex(/^[A-Za-z0-9+=,.@:/_-]{16,1224}$/),
   region: z.string().regex(/^[a-z]{2}-[a-z]+-\d$/),
-  machineType: z.enum(['m7i-flex.large', 'm6i.xlarge', 'm6i.2xlarge', 'r6i.xlarge']),
+  machineType: z.enum(EC2_TYPES),
 }).strict();
 const sameAccount = (t: z.infer<typeof connection>) => t.roleArn.split(':')[4] === t.accountId;
 export const AwsConnection = connection.refine(sameAccount, 'Role must belong to the customer account');

@@ -227,6 +227,7 @@ function boundedAttempts(value, fallback) {
 export function safeErrorCode(error) {
   const message = typeof error?.message === 'string' ? error.message : '';
   const known = new Set([
+    'aws_ai_failed', 'aws_provider_checksum', 'aws_state_invalid', 'aws_state_read_failed', 'aws_init_failed',
     'state_identity_mismatch', 'resource_conflict', 'cleanup_schema_missing', 'cleanup_verification_failed',
     'firm_resources_remain', 'unexpected_state_object', 'state_cleanup_failed', 'terraform_lock_present',
     'invalid_job_or_firm',
@@ -291,6 +292,7 @@ function isAccessFailure(code) {
 
 export function isRetryable(code) {
   const permanent = new Set([
+    'aws_ai_failed', 'aws_provider_checksum', 'aws_state_invalid', 'aws_startup_failed',
     'state_identity_mismatch', 'resource_conflict', 'unexpected_state_object', 'cleanup_schema_missing',
     'secret_source_not_configured',
     'secret_source_unavailable',

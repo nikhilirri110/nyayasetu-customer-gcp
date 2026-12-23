@@ -226,12 +226,21 @@ import { callGemini } from './src/gemini.ts';
 try {
   await callGemini({ purpose: 'startup', model: process.env.MODEL_CHAT, system: 'Connection test.',
     prompt: 'Reply with OK.', signal: AbortSignal.timeout(20000) }, 'startup');
-} catch { console.error('Vertex AI probe failed'); process.exitCode = 1; }
+} catch (error) {
+  // Diagnostics are retained in cloud-init. Never print raw provider responses.
+  const http = Number(error?.response?.status ?? error?.status);
+  const reason = /InvalidClientTokenId/.test(error?.message || '') ? 'aws_session_rejected'
+    : /invalid_grant/.test(error?.message || '') ? 'federation_rejected'
+    : error?.name === 'TimeoutError' || error?.name === 'AbortError' ? 'timeout'
+    : 'request_failed';
+  console.error('Vertex AI probe failed', reason, Number.isInteger(http) && http >= 400 && http < 600 ? http : '');
+  process.exitCode = 1;
+}
 PROBE
     then ready=true; break; fi
     sleep 15
   done
-  if [ "$ready" != true ]; then report_stage failed; exit 1; fi
+  if [ "$ready" != true ]; then report_stage ai_failed; exit 1; fi
 fi
 
 report_stage voice_check
@@ -252,7 +261,7 @@ done
 if [ "$VOICE_HEALTH" = "healthy" ]; then
   echo "Voice gateway healthy: Application Default Credentials accepted."
 else
-  echo "[WARN] Voice gateway health check did not pass: $${VOICE_BODY:-no response from /voice/healthz}"
+  echo "[WARN] Voice gateway credentials or public HTTPS check failed"
 fi
 
 # Record deployment details without printing secret values.

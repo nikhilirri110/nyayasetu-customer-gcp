@@ -2,6 +2,7 @@
 // Nyaya Setu console: onboard a firm. One form: who the firm is, where it runs,
 // who its first admin is, and its license. Submitting starts its instance, on
 // the shared server or on a VM of its own.
+import { EC2_TYPES, ec2Label } from '@/lib/os/ec2';
 import * as React from 'react';
 import { useRouter } from 'next/navigation';
 import { Check, Loader2 } from 'lucide-react';
@@ -135,7 +136,8 @@ export function ConsoleOnboard() {
 
   React.useEffect(() => { if (!subTouched) setSub(suggest(name)); }, [name, subTouched]);
   const subError = sub && (!SUB_RE.test(sub) || sub.includes('--')) ? 'Use 3 to 32 lowercase letters, digits or single dashes, starting with a letter' : '';
-  const diskError = where === 'type3' && (!Number.isInteger(disk) || disk < 50) ? 'A VM needs at least 50 GB' : '';
+  const diskError = where === 'type3' && (!Number.isInteger(disk) || disk < 50 || disk > 2000 || disk % 10 !== 0)
+    ? 'Choose 50–2,000 ' + (cloud === 'aws' ? 'GiB' : 'GB') + ' in increments of 10.' : '';
 
   const approvalKey = JSON.stringify([aws.accountId, aws.region, aws.machineType, disk, name, sub]);
   const sendRequest = async () => {
@@ -196,7 +198,7 @@ export function ConsoleOnboard() {
       await consoleApi('/firms', {
         json: {
           name, sub, admin, deployment: where,
-          ...(where === 'type3' ? { machine_type: machine, boot_disk_gb: disk } : {}),
+          ...(where === 'type3' ? { boot_disk_gb: disk, ...(cloud === 'gcp' ? { machine_type: machine } : {}) } : {}),
           ...(where === 'type3' ? { cloud } : {}),
           ...(where === 'type3' && cloud === 'gcp' && ownership === 'customer' ? { customer } : {}),
           ...(where === 'type3' && cloud === 'aws' ? { aws } : {}),
@@ -246,6 +248,14 @@ export function ConsoleOnboard() {
             <fieldset disabled={busy} className="space-y-3">
               <Field label="Customer AWS account ID"><Input required value={aws.accountId} onChange={e => changeAws('accountId', e.target.value)} /></Field>
               <Field label="AWS region"><Input required value={aws.region} onChange={e => changeAws('region', e.target.value)} /></Field>
+              <Field label="EC2 instance type">
+                <select aria-label="EC2 instance type" className={selectCls} value={aws.machineType} onChange={e => changeAws('machineType', e.target.value)}>
+                  {EC2_TYPES.map(type => <option key={type} value={type}>{ec2Label(type)}</option>)}
+                </select>
+              </Field>
+              <Field label="EBS root volume (GiB)" hint={diskError || 'gp3 · 50–2,000 GiB'}>
+                <Input required type="number" min={50} max={2000} step={10} value={disk} onChange={e => setDisk(Number(e.target.value))} />
+              </Field>
               {managed && <p className="text-sm">Nyaya Setu manages Google AI. No customer Google keys or environment upload required.</p>}
               {managed && <div className="space-y-3 rounded-lg border p-3">
                 <Field label="AWS administrator email" hint="The administrator reviews the permissions in AWS. The link expires in 24 hours.">
@@ -265,7 +275,6 @@ export function ConsoleOnboard() {
                 <Field label="Deployment role ARN"><Input value={aws.roleArn} onChange={e => changeAws('roleArn', e.target.value)} /></Field>
                 <Field label="External ID"><Input value={aws.externalId} onChange={e => changeAws('externalId', e.target.value)} /></Field>
               </details>
-            <Field label="EC2 instance type"><select className={selectCls} value={aws.machineType} onChange={e => changeAws('machineType', e.target.value)}><option>m7i-flex.large</option><option>m6i.xlarge</option><option>m6i.2xlarge</option><option>r6i.xlarge</option></select></Field>
               <Button type="button" disabled={!!request || !accountReady || !aws.externalId || !aws.roleArn} onClick={discover}>Find available networks</Button>
               {networks.length > 0 && <Field label="Public subnet"><select className={selectCls} value={aws.subnetId} onChange={e => {
                 const network = networks.find(n => n.subnetId === e.target.value);
@@ -335,7 +344,6 @@ export function ConsoleOnboard() {
           </Button>}
           {uploadMessage && <p className="text-sm" role="status">{uploadMessage}</p>}
         </div>}
-        {where === 'type3' && cloud === 'aws' && <Field label="Disk (GB)"><Input type="number" min={50} max={2000} step={10} value={disk} onChange={e => setDisk(Number(e.target.value))} /></Field>}
       </Panel>
       <Panel className="space-y-4 p-5">
         <SectionTitle>First admin</SectionTitle>

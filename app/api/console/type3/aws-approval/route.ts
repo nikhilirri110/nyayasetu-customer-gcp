@@ -26,7 +26,11 @@ export const POST = handle(async (req: Request) => {
   if (!parsed.success) throw new HttpError(400, 'Check firm, AWS account, region, machine, disk and authorization email.');
   const data = parsed.data;
   const env = process.env;
-  if (!env.SMTP_HOST || !env.SMTP_SENDER_ADDRESS || !/^https:\/\/[a-zA-Z0-9.-]+$/.test(env.APP_URL || '') ||
+  const port = Number(env.SMTP_PORT || 587);
+  if (!env.SMTP_HOST?.trim() || !env.SMTP_SENDER_ADDRESS?.trim() ||
+      !!env.SMTP_USERNAME !== !!env.SMTP_PASSWORD || !Number.isInteger(port) || port < 1 || port > 65535)
+    throw new HttpError(503, 'Check console SMTP host, port, sender and username/password pair before sending AWS invitations.');
+  if (!/^https:\/\/[a-zA-Z0-9.-]+$/.test(env.APP_URL || '') ||
       !/^\d{15,25}$/.test(env.TYPE3_AWS_GOOGLE_SUBJECT || '') || !env.TYPE3_AWS_AI_POOL)
     throw new HttpError(503, 'Configure console email, HTTPS URL, worker Google subject and managed AI pool first.');
   const approval = randomBytes(12).toString('hex');
@@ -38,7 +42,6 @@ export const POST = handle(async (req: Request) => {
   const expires = new Date(Date.now() + 86400000).toISOString();
   const record = await records.create({ approval, details: data, token_hash: tokenHash(token), expires });
   const link = env.APP_URL + '/api/aws/authorize?token=' + token;
-  const port = Number(env.SMTP_PORT || 587);
   const transport = createTransport({
     host: env.SMTP_HOST, port, secure: port === 465 || env.SMTP_TLS === 'true', requireTLS: true,
     connectionTimeout: 10000, greetingTimeout: 10000, socketTimeout: 20000,

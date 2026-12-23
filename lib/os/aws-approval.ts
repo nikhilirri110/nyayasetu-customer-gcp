@@ -1,10 +1,11 @@
+import { EC2_TYPES } from './ec2';
 import { createHash } from 'node:crypto';
 import { z } from 'zod';
 
 export const Invitation = z.object({
   accountId: z.string().regex(/^\d{12}$/),
   region: z.string().regex(/^[a-z]{2}-[a-z]+-\d$/),
-  machineType: z.enum(['m7i-flex.large','m6i.xlarge','m6i.2xlarge','r6i.xlarge']),
+  machineType: z.enum(EC2_TYPES),
   disk: z.number().int().min(50).max(2000),
   email: z.string().email().max(254),
   sub: z.string().regex(/^[a-z][a-z0-9-]{1,30}[a-z0-9]$/),

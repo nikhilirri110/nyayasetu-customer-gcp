@@ -11,6 +11,33 @@ import { waitForApplicationHealth } from './terraform.mjs';
 const execute = promisify(execFile);
 const ROOT = '/opt/nyayasetu/terraform-aws';
 
+// Terraform output can contain secrets. Only expose fixed diagnostic codes.
+export function awsTerraformFailure(error, fallback) {
+  if (error?.name === 'AbortError') return new Error('lease_lost');
+  const diagnostic = String(error?.stderr || '');
+  if (/does not match any of the checksums|doesn't match any of the checksums|inconsistent dependency lock file/i.test(diagnostic))
+    return new Error('aws_provider_checksum');
+  return new Error(fallback);
+}
+
+export async function checkAwsState(tf, firmId, accountId) {
+  let raw;
+  try {
+    raw = (await tf(['state', 'pull'])).stdout;
+  } catch (error) {
+    if (/^No state file was found[.]?$/i.test(String(error?.stderr || '').trim())) return false;
+    throw awsTerraformFailure(error, 'aws_state_read_failed');
+  }
+  if (!raw.trim()) return false;
+  try {
+    validateAwsState(raw, firmId, accountId);
+  } catch (error) {
+    if (error.message === 'state_identity_mismatch') throw error;
+    throw new Error('aws_state_invalid');
+  }
+  return true;
+}
+
 export function validateAwsState(raw, firmId, accountId) {
   const state = JSON.parse(raw);
   if (state.version !== 4 || !Array.isArray(state.resources)) throw new Error('state_identity_mismatch');
@@ -95,15 +122,13 @@ export function createAwsExecutor({ config, secretManager, checkHealth = waitFor
         google_wif_b64: Buffer.from(JSON.stringify(wif)).toString('base64'),
       };
       await writeFile(path.join(workspace, 'worker.auto.tfvars.json'), JSON.stringify(variables), { mode: 0o600 });
-      await tf(['init','-input=false','-no-color','-reconfigure','-lockfile=readonly',
-        '-backend-config=bucket=' + config.stateBucket, '-backend-config=prefix=' + prefix]);
-      let exists = true;
-      try { const { stdout } = await tf(['state','pull']); if (stdout.trim()) validateAwsState(stdout, firmId, target.accountId);
-        else exists = false; }
-      catch (e) {
-        if (/No state file was found/i.test(e.stderr || '')) exists = false;
-        else throw e.message === 'state_identity_mismatch' ? e : new Error('state_identity_mismatch');
+      try {
+        await tf(['init','-input=false','-no-color','-reconfigure','-lockfile=readonly',
+          '-backend-config=bucket=' + config.stateBucket, '-backend-config=prefix=' + prefix]);
+      } catch (error) {
+        throw awsTerraformFailure(error, 'aws_init_failed');
       }
+      const exists = await checkAwsState(tf, firmId, target.accountId);
       if (operation === 'destroy') {
         if (!exists) throw new Error('state_identity_mismatch');
         await onPhase('destroy');
@@ -143,6 +168,7 @@ export function createAwsExecutor({ config, secretManager, checkHealth = waitFor
         await onPhase('readiness');
         let previous;
         await checkHealth(url, signal, identity ? { awsStage: async stage => {
+          if (stage === 'ai_failed') throw new Error('aws_ai_failed');
           if (stage === 'failed') throw new Error('aws_startup_failed');
           if (stage !== previous && ['provision','admin','ai_check','voice_check','finished'].includes(stage)) {
             await onPhase('readiness', stage);
@@ -154,7 +180,8 @@ export function createAwsExecutor({ config, secretManager, checkHealth = waitFor
       return { outputs: { instance_name: instance, external_ip: ip, firm_url: url } };
     } catch (e) {
       // Provider output may contain credentials or configuration. Keep it out of logs and jobs.
-      if (['state_identity_mismatch','firm_resources_remain','lease_lost','terraform_outputs_invalid',
+      if (['aws_ai_failed', 'aws_provider_checksum', 'aws_state_invalid', 'aws_state_read_failed', 'aws_init_failed',
+          'state_identity_mismatch','firm_resources_remain','lease_lost','terraform_outputs_invalid',
         'managed_identity_mismatch','managed_identity_unavailable','managed_identity_disabled','managed_identity_timeout',
         'aws_startup_failed','application_health_timeout','voice_health_timeout','voice_credentials_unavailable'].includes(e.message)) throw e;
       throw new Error('aws_deployment_failed');

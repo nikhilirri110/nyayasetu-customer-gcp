@@ -77,3 +77,12 @@ describe('Type 3 readiness', () => {
     expect(isRetryable('voice_credentials_unavailable')).toBe(true);
   });
 });
+
+it('waits for the gateway when credentials are valid but voice is not ready', async () => {
+  let calls = 0;
+  await waitForApplicationHealth('https://firm.example', undefined, options(async url =>
+    url.endsWith('/api/version') ? response(200) :
+      response(200, { ok: true, credentials: 'ok', ready: ++calls > 1 })
+  ));
+  expect(calls).toBe(2);
+});

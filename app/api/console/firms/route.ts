@@ -1,8 +1,9 @@
 // GET  /api/console/firms: every firm instance, plus server headroom.
 // POST /api/console/firms: onboard a firm: record it, then provision in the background.
 // A firm runs either on the shared server (shared, the default) or on its own
-// GCP VM (type3). Type 3 only records the firm and queues a job; the Terraform
+// GCP or AWS VM (type3). Type 3 only records the firm and queues a job; the Terraform
 // worker owns everything after that.
+import { deploymentSpecs } from '@/lib/os/ec2';
 import { z } from 'zod';
 import { adminPb, handle, HttpError } from '@/lib/os/server';
 import { checkSub, jobJson, nsEvent, runJob, takenSubs, withServer, type ServerStatus } from '@/lib/os/console';
@@ -69,7 +70,7 @@ export const POST = handle(async (req: Request) => {
       const report = await verifyCustomer(b.customer);
       if (report.ok !== true) throw new HttpError(400, 'Customer GCP access verification failed');
     }
-    const rec = await pb.collection('ns_firms').create({
+    const record = {
       sub: b.sub,
       name: b.name,
       server: b.cloud === 'aws' ? 'aws-type3' : 'gcp-type3',
@@ -89,18 +90,22 @@ export const POST = handle(async (req: Request) => {
         aws_vpc_id: b.aws.vpcId, aws_subnet_id: b.aws.subnetId, aws_machine_type: b.aws.machineType,
       } : {}),
       ...(b.customer ? { deployment_ownership: 'customer', customer_service_account_email: b.customer.serviceAccountEmail, customer_runtime_service_account_email: b.customer.runtimeServiceAccountEmail || '', customer_access_status: 'verified', customer_access_checked_at: new Date().toISOString() } : {}),
-      gcp_project_id: b.customer?.projectId || TYPE3_PROJECT_ID,
-      gcp_region: b.customer?.region || TYPE3_REGION,
-      gcp_zone: b.customer?.zone || TYPE3_ZONE,
-      gcp_machine_type: machine_type,
+      ...(b.cloud === 'gcp' ? {
+        gcp_project_id: b.customer?.projectId || TYPE3_PROJECT_ID,
+        gcp_region: b.customer?.region || TYPE3_REGION,
+        gcp_zone: b.customer?.zone || TYPE3_ZONE,
+        gcp_machine_type: machine_type,
+      } : {}),
       boot_disk_gb,
       deployment_status: 'pending',
-    });
+    };
+    const rec = await pb.collection('ns_firms').create(record);
     await nsEvent(rec.id, 'onboarded', `${user.email} onboarded ${b.name} on its own VM`, {}, user.email);
     try {
       const job = await queueType3Job(rec.id, b.sub, 'type3_apply', user.email);
       await pb.collection('ns_firms').update(rec.id, { terraform_job_id: job.id });
-      await nsEvent(rec.id, 'type3.queued', `Provisioning queued: ${machine_type}, ${boot_disk_gb} GB disk in ${b.customer?.zone || TYPE3_ZONE}`, {}, user.email);
+      const spec = deploymentSpecs(record);
+      await nsEvent(rec.id, 'type3.queued', `Provisioning queued: ${spec.machine}, ${spec.disk} in ${spec.location}`, {}, user.email);
     } catch (e: any) {
       await pb.collection('ns_firms').update(rec.id, {
         status: 'failed',

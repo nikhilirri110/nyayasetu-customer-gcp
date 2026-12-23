@@ -1,12 +1,14 @@
 services:
   engine:
     environment:
+      GOOGLE_CLOUD_PROJECT: ${GEMINI_PROJECT:-${GCP_PROJECT:-}}
       GOOGLE_APPLICATION_CREDENTIALS: /secrets/google-wif.json
     volumes:
       - ${NS_HOME}/secrets/google-wif.json:/secrets/google-wif.json:ro
       - /dev/null:/secrets/gcp.json:ro
   voice:
     environment:
+      GOOGLE_CLOUD_PROJECT: ${GEMINI_PROJECT:-${GCP_PROJECT:-}}
       GOOGLE_APPLICATION_CREDENTIALS: /secrets/google-wif.json
     volumes:
       - ${NS_HOME}/secrets/google-wif.json:/secrets/google-wif.json:ro
@@ -14,6 +16,7 @@ services:
   app:
     environment:
       NS_AWS_STAGE_FILE: /run/nyayasetu/stage
+      GOOGLE_CLOUD_PROJECT: ${GEMINI_PROJECT:-${GCP_PROJECT:-}}
       GOOGLE_APPLICATION_CREDENTIALS: /secrets/google-wif.json
     volumes:
       - ${NS_HOME}/startup-status:/run/nyayasetu:ro

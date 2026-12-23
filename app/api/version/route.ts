@@ -5,7 +5,7 @@ function awsStage() {
   if (!process.env.NS_AWS_STAGE_FILE) return undefined;
   try {
     const stage = readFileSync(process.env.NS_AWS_STAGE_FILE, 'utf8').trim();
-    if (['provision','admin','ai_check','voice_check','finished','failed'].includes(stage)) return stage;
+    if (['provision','admin','ai_check','ai_failed','voice_check','finished','failed'].includes(stage)) return stage;
   } catch { /* Status file not yet mounted. */ }
   return 'starting';
 }

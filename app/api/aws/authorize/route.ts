@@ -1,3 +1,4 @@
+import { ec2Label } from '@/lib/os/ec2';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { requireConsole } from '@/lib/os/console';
@@ -36,7 +37,7 @@ export async function GET(request: Request) {
     return new Response(`<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Review AWS access | NyayaSetu</title><style>body{background:#f2f6fa;color:#17273b;font:17px/1.55 system-ui;margin:6vh auto;max-width:640px;padding:20px}main{background:white;padding:6%;border-radius:18px}h1{font-size:1.6em}a{color:#135e77}.action{display:inline-block;background:#125e72;color:white;padding:12px 20px;border-radius:8px;text-decoration:none}</style>
 <main><strong>NyayaSetu / AWS access</strong><h1>Review access for ${escape(data.name)}</h1>
-<p>Account <b>${data.accountId}</b> in <b>${data.region}</b><br>Requested machine: ${data.machineType}, ${data.disk} GB.</p>
+<p>Account <b>${data.accountId}</b> in <b>${data.region}</b><br>EC2 instance: ${ec2Label(data.machineType)} · ${data.disk} GiB gp3 EBS.</p>
 <p>Your AWS administrator can approve a deployment role and a permissions boundary. The role trusts Google worker ${subject}. It permits regional EC2 operations, including creating and terminating instances, and scoped IAM and Secrets Manager operations. Review the full template before granting access.</p>
 <p>Your account pays AWS charges. Google AI is managed by NyayaSetu. Approval persists until you revoke it in IAM. Revocation does not stop existing instances or charges.</p>
 <p><a href="?token=${token}&amp;download=1">Download permissions template</a></p>

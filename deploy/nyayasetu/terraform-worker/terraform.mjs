@@ -290,7 +290,7 @@ export async function waitForApplicationHealth(firmUrl, signal, options = {}) {
         const response = await fetchImpl(`${firmUrl}/voice/healthz`, { signal: requestSignal });
         if (response.status === 200) {
           const body = await response.json().catch(() => ({}));
-          if (body?.credentials === 'ok') return;
+          if (body?.credentials === 'ok' && body.ok !== false && body.ready !== false) return;
           voice = 'missing';
         }
       } catch {

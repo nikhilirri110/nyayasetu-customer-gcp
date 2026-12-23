@@ -57,3 +57,11 @@ it('removes failed mail requests and never forwards SMTP errors',async () => {
   await expect(post(data)).rejects.toThrow('Could not deliver');
   expect(mocks.db.delete).toHaveBeenCalledWith('row');
 });
+
+it('reports incomplete SMTP credentials before persisting an invitation', async () => {
+  vi.stubEnv('SMTP_USERNAME', 'sender@example.com');
+  vi.stubEnv('SMTP_PASSWORD', '');
+  await expect(post(data)).rejects.toThrow('SMTP');
+  expect(mocks.db.create).not.toHaveBeenCalled();
+  expect(mocks.send).not.toHaveBeenCalled();
+});

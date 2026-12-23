@@ -1,4 +1,4 @@
-# Type 3 Terraform worker (GCP)
+# Type 3 Terraform worker (GCP and AWS)
 
 The worker is a separate, private service for Type 3. It does not share the
 Type 2 provisioner container, network, CLI, or Docker socket. It accepts only
@@ -217,3 +217,36 @@ state bucket/versioning, attached worker service account/custom roles, the
 firm VM's narrow runtime roles, and the production domain/certificate plan.
 The console supports stage reporting and confirmed deletion. Follow TYPE3-RELEASE.md
 at the repository root. Test a disposable firm in a non-production project first.
+
+## Managed AWS release checks
+
+Run the following from the repository root on the central VM. Supply the actual
+console and base files if they are outside the default installation.
+
+```sh
+bash deploy/nyayasetu/terraform-worker/check-config.sh /opt/nyayasetu/console/.env --aws /opt/nyayasetu/base.env
+docker compose --env-file /opt/nyayasetu/console/.env -f deploy/nyayasetu/terraform-worker/compose.yml build terraform-worker
+```
+
+The AWS check validates resolved invitation settings and the worker's managed
+identity inputs. It does not send email or assume a role. The worker build
+checks the pinned provider with a read-only lock and validates the AWS module
+without connecting to a state bucket. If the checksum check fails, verify the
+provider source and review the diff from running
+`terraform providers lock -platform=linux_amd64 -platform=windows_amd64`
+in `deploy/nyayasetu/terraform-aws`. Never edit customer state to fix a package error.
+
+After installing dependencies, run
+`npx vitest run __tests__/*type3* __tests__/*aws*`.
+The AWS authentication regression uses synthetic EC2 metadata and verifies
+two successive session tokens. Before rolling out, use a disposable AWS firm
+to verify delivery, startup, real inference and voice. Check that the console
+shows the EC2 type, memory, vCPU count, region and EBS size.
+
+Publish the worker and central console together with the updated startup
+template. Existing EC2 hosts ignore user-data changes. A Terraform retry
+alone will not rerun cloud-init. On a failed host, preserve the data volumes,
+inspect /var/log/nyayasetu-startup.log, and verify the deployed application
+and engine versions. For an AI failure check the instance role, automatic
+federation, configured model and region. Do not inject permanent credentials
+or force a finished stage. Keep the authorization stack until cleanup succeeds.
