@@ -1,4 +1,10 @@
 services:
+  pocketbase:
+    image: ${NS_MAIL_PB_IMAGE:-nyayasetu-pocketbase:${NS_VERSION}}
+    environment:
+      NS_MAIL_URL: ${NS_MAIL_URL:-}
+      NS_MAIL_FIRM: ${NS_MAIL_FIRM:-}
+      NS_MAIL_KEY: ${NS_MAIL_KEY:-}
   engine:
     environment:
       GOOGLE_CLOUD_PROJECT: ${GEMINI_PROJECT:-${GCP_PROJECT:-}}

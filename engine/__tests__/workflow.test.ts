@@ -272,7 +272,7 @@ describe('OpenRouter relay (LLM_PROVIDER=openrouter)', () => {
   });
   it('pins every request to ZDR endpoints and refuses models without one', () => {
     const b = relayBody({ model: 'claude-opus-5-5', max_tokens: 10, messages: [] });
-    expect(b.provider).toEqual({ zdr: true, data_collection: 'deny', allow_fallbacks: false, only: ['amazon-bedrock/us-east-1', 'google-vertex/us'] });
+    expect(b.provider).toEqual({ zdr: true, data_collection: 'deny', allow_fallbacks: false, only: ['amazon-bedrock', 'amazon-bedrock/us-east-1', 'google-vertex/global', 'google-vertex/us'] });
     expect(b.model).toBe('anthropic/claude-opus-5.5');
     expect(relayBody({ model: 'claude-haiku-9', messages: [] })).toBeNull();
   });

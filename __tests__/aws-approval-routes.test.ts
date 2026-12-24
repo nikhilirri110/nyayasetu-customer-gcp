@@ -3,10 +3,10 @@ import { GET } from '../app/api/aws/authorize/route';
 import { POST } from '../app/api/console/type3/aws-approval/route';
 
 const mocks = vi.hoisted(() => ({
-  admin: vi.fn(), send: vi.fn(), verify: vi.fn(),
+  transport: vi.fn(), admin: vi.fn(), send: vi.fn(), verify: vi.fn(),
   db: { create:vi.fn(), update:vi.fn(), getFirstListItem:vi.fn(), delete:vi.fn() },
 }));
-vi.mock('nodemailer', () => ({createTransport: () => ({ sendMail:mocks.send })}));
+vi.mock('nodemailer', () => ({createTransport: (opts:unknown) => { mocks.transport(opts); return {sendMail:mocks.send}; }}));
 vi.mock('@/app/api/console/_auth', () => ({requireConsoleAdmin:mocks.admin}));
 vi.mock('@/lib/os/console', () => ({requireConsole:vi.fn()}));
 vi.mock('@/lib/os/type3-aws', () => ({verifyAws:mocks.verify}));
@@ -64,4 +64,13 @@ it('reports incomplete SMTP credentials before persisting an invitation', async 
   await expect(post(data)).rejects.toThrow('SMTP');
   expect(mocks.db.create).not.toHaveBeenCalled();
   expect(mocks.send).not.toHaveBeenCalled();
+});
+
+it('uses STARTTLS on submission port 587 and implicit TLS on 465', async () => {
+  vi.stubEnv('SMTP_TLS','true');
+  for (const port of ['587','465']) {
+    vi.stubEnv('SMTP_PORT',port);
+    await post(data);
+    expect(mocks.transport).toHaveBeenLastCalledWith(expect.objectContaining({secure:port==='465',requireTLS:true}));
+  }
 });

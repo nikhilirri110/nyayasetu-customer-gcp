@@ -17,14 +17,16 @@ routerAdd("POST", "/api/os/mail", (e) => {
   if (!html || html.length > 200000 || text.length > 50000) throw new BadRequestError("Invalid body.");
 
   const s = e.app.settings();
-  if (!s.smtp.enabled || !s.meta.senderAddress) return e.json(503, { message: "Email is not set up on this server." });
-  try {
-    e.app.findFirstRecordByData("email_suppressions", "email", address.toLowerCase());
-    return e.json(409, { message: "This address bounced or complained before, so it is not emailed." });
-  } catch (_) {
-    // not suppressed
+  if (e.app.findRecordsByFilter("email_suppressions", "email = {:email}", "", 1, 0,
+      {email:address.toLowerCase()}).length) return e.noContent(409);
+  if ($os.getenv("NS_MAIL_URL")) {
+    const link = text.match(/^(?:Accept invitation|Set a new password): (https:\/\/[a-z0-9.-]+)\/invite\/([A-Za-z0-9_-]{32})$/m);
+    if (link && link[1] === $os.getenv("APP_URL")) {
+      const status = require(__hooks + "/aws_mail.js")("account", address, link[2]);
+      return e.noContent(status === 204 || status === 409 ? status : 502);
+    }
   }
-
+  if (!s.smtp.enabled || !s.meta.senderAddress) return e.json(503, { message: "Email is not set up on this server." });
   const message = new MailerMessage({
     from: { address: s.meta.senderAddress, name: s.meta.senderName },
     to: [{ address: address, name: String(to.name || "").slice(0, 200) }],
@@ -33,6 +35,6 @@ routerAdd("POST", "/api/os/mail", (e) => {
     text: text,
   });
   e.app.newMailClient().send(message);
-  console.log("[mail] sent \"" + subject + "\" to " + address);
+  console.log("[mail] sent");
   return e.noContent(204);
 }, $apis.requireSuperuserAuth());

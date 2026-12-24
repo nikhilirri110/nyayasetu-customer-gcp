@@ -9,12 +9,13 @@ x-logging: &logging
 
 services:
   pocketbase:
-    image: nyayasetu-pocketbase:${NS_VERSION}
+    image: ${NS_MAIL_PB_IMAGE:-nyayasetu-pocketbase:${NS_VERSION}}
     container_name: ns-console-pb
     logging: *logging
     stop_grace_period: 60s
     mem_limit: 384m
     environment:
+      NS_MAIL_ROOT: ${NS_MAIL_ROOT:-}
       PB_ADMIN_EMAIL: ${PB_ADMIN_EMAIL:?}
       PB_ADMIN_PASSWORD: ${PB_ADMIN_PASSWORD:?}
       SMTP_HOST: ${SMTP_HOST:-}
@@ -26,7 +27,19 @@ services:
       SMTP_SENDER_NAME: Nyaya Setu
       APP_URL: https://${CONSOLE_DOMAIN}
     volumes: [pb_data:/pb/pb_data]
-    networks: [int, type3]
+    networks: [int, type3, edge]
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=ns-console-edge
+      - traefik.http.routers.ns-aws-mail.rule=Host(`${CONSOLE_DOMAIN}`) && Path(`/api/ns-aws-mail`) && Method(`POST`)
+      - traefik.http.routers.ns-aws-mail.entrypoints=websecure
+      - traefik.http.routers.ns-aws-mail.tls.certresolver=le
+      - traefik.http.routers.ns-aws-mail.service=ns-aws-mail
+      - traefik.http.services.ns-aws-mail.loadbalancer.server.port=8090
+      - traefik.http.routers.ns-aws-mail.middlewares=ns-mail-rate,ns-mail-path
+      - traefik.http.middlewares.ns-mail-rate.ratelimit.average=5
+      - traefik.http.middlewares.ns-mail-rate.ratelimit.burst=10
+      - traefik.http.middlewares.ns-mail-path.replacepath.path=/api/ns-aws-mail
     healthcheck:
       test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8090/api/health"]
       interval: 10s

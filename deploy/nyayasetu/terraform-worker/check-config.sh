@@ -14,6 +14,8 @@ if len(env.get("TYPE3_WORKER_KEY","")) < 32: bad.append("TYPE3_WORKER_KEY")
 if not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+",env.get("TYPE3_LETSENCRYPT_EMAIL","")): bad.append("TYPE3_LETSENCRYPT_EMAIL")
 if not re.fullmatch(r"(?:[1-9]|10)",str(env.get("TYPE3_MAX_ATTEMPTS","3"))): bad.append("TYPE3_MAX_ATTEMPTS")
 if sys.argv[1] == "--aws":
+    if not re.fullmatch(r"[0-9a-f]{64}",env.get("NS_MAIL_ROOT") or ""): bad.append("NS_MAIL_ROOT")
+    if not re.fullmatch(r"[a-z0-9.-]+[.][a-z]{2,63}",env.get("NS_MAIL_DOMAIN") or ""): bad.append("CONSOLE_DOMAIN")
     for key in ["TYPE3_AWS_AI_EMAIL","TYPE3_AWS_AI_POOL"]:
         if not env.get(key) or "REPLACE" in env[key]: bad.append(key)
     if not (env.get("TYPE3_AWS_AI_ENV") or env.get("TYPE3_SOURCE_BASE_ENV_SECRET")):

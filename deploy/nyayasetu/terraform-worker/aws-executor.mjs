@@ -1,3 +1,4 @@
+import { mailSettings } from './aws-mail.mjs';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { cp, mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
@@ -99,6 +100,8 @@ export function createAwsExecutor({ config, secretManager, checkHealth = waitFor
     if (direct && (target.externalId.slice(0, 15) !== firmId || !config.managedPool))
       throw new Error('firm_job_mismatch');
     const identity = direct ? managedIdentity(config, target.accountId, firmId) : null;
+    const relay = identity && operation === 'apply' && process.env.NS_MAIL_ROOT
+      ? mailSettings(firmId) : '';
     const wif = identity?.credentials ?? await awsGoogleConfig(config, target.accountId, secretManager);
     const env = await customerCredentials(target, config, signal);
     const workspace = await mkdtemp(path.join(config.workRoot, firmId + '-aws-'));
@@ -149,7 +152,11 @@ export function createAwsExecutor({ config, secretManager, checkHealth = waitFor
         const metadata = JSON.parse((await awsCommand(['secretsmanager','describe-secret','--secret-id',secretId], env, signal)).stdout);
         if (!Object.values(metadata.VersionIdsToStages || {}).some(stages => stages.includes('AWSCURRENT'))) {
           await onPhase('secret_upload');
-          const payload = await applicationEnvironment(config, target.accountId, secretManager, !!identity);
+          // A relay deployment always gets only model settings, even for test accounts.
+          const source = await applicationEnvironment(relay ? { ...config, fullEnvAccount: '' } : config,
+            target.accountId, secretManager, !!identity);
+          const payload = relay ? Buffer.concat([source, Buffer.from(relay)]) : source;
+          if (relay) source.fill(0);
           const file = path.join(workspace, 'secret.tmp');
           try {
             await writeFile(file, payload, { mode: 0o600, flag: 'wx' });

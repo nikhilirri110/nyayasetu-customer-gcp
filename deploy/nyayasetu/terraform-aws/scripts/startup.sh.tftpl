@@ -163,7 +163,7 @@ LICENSE_JSON="$(jq -cn \
   --argjson budget_inr ${monthly_ai_budget_inr} \
   '{seats: $seats, expires_on: $expires_on, budget_inr: $budget_inr, inr_per_usd: 84, features: {voice: true, causelists: true}}')"
 
-if ! docker exec -i "ns-$FIRM_SLUG-app" node --input-type=module - "$FIRM_SLUG" "$CONSOLE_KEY" "$FIRM_NAME" "$ADMIN_NAME" "$ADMIN_EMAIL" "$LICENSE_JSON" >/dev/null 2>&1 <<'NODE'
+if ! INVITE_STATUS="$(docker exec -i "ns-$FIRM_SLUG-app" node --input-type=module - "$FIRM_SLUG" "$CONSOLE_KEY" "$FIRM_NAME" "$ADMIN_NAME" "$ADMIN_EMAIL" "$LICENSE_JSON" 2>/dev/null <<'NODE'
 const [sub, key, name, adminName, email, licenseText] = process.argv.slice(2);
 const license = JSON.parse(licenseText);
 
@@ -198,18 +198,9 @@ const result = await call('/firm', 'POST', {
 
 await call('/license', 'PUT', license);
 
-console.log(JSON.stringify({
-  firm: result.firm,
-  created: result.created,
-  invite: result.links?.[0]
-    ? {
-        email: result.links[0].email,
-        emailed: result.links[0].emailed,
-        link: result.links[0].link
-      }
-    : null
-}));
+console.log(result.links?.[0] ? (result.links[0].emailed ? 'accepted' : 'failed') : 'existing');
 NODE
+)"
 then
   echo "Firm admin initialization failed"
   report_stage failed
@@ -272,6 +263,7 @@ public_ip=$PUBLIC_IP
 domain=$FIRM_SLUG.$NS_DOMAIN_ROOT
 url=https://$FIRM_SLUG.$NS_DOMAIN_ROOT
 voice=$VOICE_HEALTH
+invitation=$INVITE_STATUS
 RESULT
 
 chmod 600 "$NS_HOME/deployment-result.tmp"

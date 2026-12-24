@@ -15,6 +15,8 @@ services:
     tmpfs:
       - /tmp:rw,exec,nosuid,size=1g
     environment:
+      NS_MAIL_ROOT: ${NS_MAIL_ROOT:-}
+      NS_MAIL_DOMAIN: ${CONSOLE_DOMAIN:-}
       TYPE3_LISTEN_HOST: 0.0.0.0
       TYPE3_LISTEN_PORT: 8798
       TYPE3_PB_URL: http://pocketbase:8090

@@ -43,7 +43,7 @@ export const POST = handle(async (req: Request) => {
   const record = await records.create({ approval, details: data, token_hash: tokenHash(token), expires });
   const link = env.APP_URL + '/api/aws/authorize?token=' + token;
   const transport = createTransport({
-    host: env.SMTP_HOST, port, secure: port === 465 || env.SMTP_TLS === 'true', requireTLS: true,
+    host: env.SMTP_HOST, port, secure: port === 465 || (port !== 587 && env.SMTP_TLS === 'true'), requireTLS: true,
     connectionTimeout: 10000, greetingTimeout: 10000, socketTimeout: 20000,
     auth: env.SMTP_USERNAME ? { user: env.SMTP_USERNAME, pass: env.SMTP_PASSWORD } : undefined,
   });
