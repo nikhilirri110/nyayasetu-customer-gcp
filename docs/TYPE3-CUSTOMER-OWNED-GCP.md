@@ -44,6 +44,34 @@ Destroy removes Terraform-owned compute resources and leaves the client-owned
 secret and runtime account in place. Apply client retention and deletion
 policies to those resources separately.
 
+### Email or download the customer setup guide
+
+In **Onboard a firm**, select **Its own VM → GCP → Customer-owned GCP**.
+Enter the firm name and address, project ID, separate client-managed VM account,
+region/zone, machine size and disk. Enter the authorized customer's GCP
+administrator email and select **Email setup document**. **Download setup
+document** works without email. The personalized Word guide lists the seven
+required APIs, the two service accounts, scoped permissions and the existing
+firm environment secret. It does not direct the new client-managed deployment
+to the legacy setup script or ask for IAM policy writes.
+
+Email acceptance does not verify access or start provisioning. The customer
+administrator must complete setup; **Verify GCP access** must still confirm all
+required APIs and permission groups before the build may begin.
+
+The console uses the existing PocketBase SMTP mailer and bounce/complaint
+suppression list. Set the existing `SMTP_HOST`, `SMTP_PORT`, `SMTP_USERNAME`,
+`SMTP_PASSWORD`, `SMTP_TLS` and `SMTP_SENDER_ADDRESS` as appropriate for the
+provider. Rebuild and deploy **both** the console app and PocketBase images
+together; the new attachment endpoint fails closed on older mail hooks.
+Set `TYPE3_WORKER_SERVICE_ACCOUNT_EMAIL` to the actual Terraform worker identity
+if different from the documented default. The guide never contains credentials
+or environment secret contents. The first-admin invitation is unchanged.
+
+Test with an operator-controlled mailbox before customer use. SMTP acceptance
+does not guarantee inbox delivery. If sending fails, retry or download the
+document and send it through your approved channel.
+
 ## Legacy deployment model
 
 Type 3 already gives one firm a dedicated VM. This document covers the second

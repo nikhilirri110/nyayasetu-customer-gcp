@@ -45,6 +45,8 @@ services:
     environment:
       TYPE3_WORKER_URL: http://terraform-worker:8798
       TYPE3_WORKER_KEY: ${TYPE3_WORKER_KEY:-}
+      # Keep the GCP setup document aligned with the actual Terraform worker identity.
+      TYPE3_WORKER_SERVICE_ACCOUNT_EMAIL: ${TYPE3_WORKER_SERVICE_ACCOUNT_EMAIL:-}
       TYPE3_AWS_BROKER_ROLE_ARN: ${TYPE3_AWS_BROKER_ROLE_ARN:-}
       NS_ROLE: console
       APP_URL: https://${CONSOLE_DOMAIN}
