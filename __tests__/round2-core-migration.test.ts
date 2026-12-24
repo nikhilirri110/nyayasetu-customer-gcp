@@ -79,7 +79,7 @@ describe('1790003000_round2_core migration', () => {
   });
 
   it('the migration normalises identity numbers exactly as the app does', () => {
-    const fn = new Function(`${src.match(/function normId[\s\S]*?\n}\n/)![0]}; return normId;`)();
+    const fn = new Function(`${src.match(/function normId[\s\S]*?\r?\n}\r?\n/)![0]}; return normId;`)();
     for (const v of ['ts 1234 2015', 'TS-1234-2015', 'TS/1234/2015', 'ts1234/2015', 'AP/01845/2011', ' 1234 ', 'TG_77_2024', '12345']) expect(fn(v)).toBe(normaliseIdentity(v));
   });
 

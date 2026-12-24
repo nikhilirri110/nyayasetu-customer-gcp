@@ -21,7 +21,7 @@ const json = `${JSON.stringify(ROUND2_WIRE, null, 2)}\n`;
 describe('round 2 wire values', () => {
   it('the phone fixture is the server list', () => {
     if (process.env.UPDATE_WIRE === '1') writeFileSync(FIXTURE, json);
-    expect(readFileSync(FIXTURE, 'utf8')).toBe(json);
+    expect(readFileSync(FIXTURE, 'utf8').replace(/\r\n/g, '\n')).toBe(json);
   });
 
   it('the server modules use the one list', () => {
