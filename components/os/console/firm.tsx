@@ -2,6 +2,7 @@
 // Nyaya Setu console: one firm. Its license, people, usage, version and
 // backups, plus the history of everything the console did to it. A Type 3 firm
 // runs on its own VM, so the page shows the deployment job instead.
+import { deploymentSpecs } from '@/lib/os/ec2';
 import * as React from 'react';
 import Link from 'next/link';
 import { ArrowLeft, ExternalLink, Loader2, RefreshCw } from 'lucide-react';
@@ -44,7 +45,13 @@ const RECOVERY: Record<string, string> = {
   firewall_reconciliation_required: 'A firewall name conflicts with this deployment. Compare the firm state and rule ownership before retrying.',
   vm_reconciliation_required: 'A VM with this name is outside the expected state. Review its identity before retrying.',
   vm_owned_elsewhere: 'This VM belongs to a different firm record. Check the selected project and subdomain.',
-  state_identity_mismatch: 'The Terraform state does not match this firm. Stop and review project, zone and state prefix.',
+  aws_provider_checksum: 'AWS provider checksum mismatch. Verify the Linux provider lock file and rebuild the worker before retrying.',
+  aws_init_failed: 'Terraform initialization failed. Check backend access, provider downloads and the worker configuration.',
+  aws_state_read_failed: 'Terraform could not read AWS deployment state. Check worker access to the state bucket. Preserve the existing state.',
+  aws_state_invalid: 'Terraform returned unreadable AWS state. Stop and review the state with the operator.',
+  aws_ai_failed: 'EC2 started but the Gemini check failed. Review the AI diagnostic in /var/log/nyayasetu-startup.log before retrying.',
+  aws_startup_failed: 'EC2 startup failed. Check /var/log/nyayasetu-startup.log on the instance before retrying.',
+  state_identity_mismatch: 'The Terraform state does not match this firm. Stop and review cloud account, location and state prefix.',
   resource_lookup_failed: 'The deployment account could not inspect the target VM or firewall rules. Check its read permissions.',
   terraform_permission_denied: 'Check the effective permissions and IAM conditions in the selected project.',
   resource_conflict: 'A resource name is already in use. Verify ownership and state before retrying.',
@@ -57,7 +64,7 @@ const STAGES: Record<string, string> = {
   image_engine: 'Building image 2 of 5 ? Engine', image_voice: 'Building image 3 of 5 ? Voice',
   image_pocketbase: 'Building image 4 of 5 ? PocketBase', image_provisioner: 'Building image 5 of 5 ? Provisioner',
   provision: 'Starting firm containers', admin: 'Setting up the administrator and license',
-  voice_check: 'Checking voice credentials', finished: 'Checking public application and voice endpoints',
+  ai_check: 'Testing Gemini on the new VM', voice_check: 'Checking voice credentials', finished: 'Checking public application and voice endpoints',
   failed: 'Startup reported an error. Check the firm VM startup log.',
   verify_cleanup: 'Checking for remaining cloud resources', purge_state: 'Removing Terraform state versions',
 };
@@ -105,6 +112,7 @@ export function ConsoleFirm({ sub }: { sub: string }) {
   if (error) return <ErrorNote message={error} />;
   if (!d) return <div className="grid place-items-center py-20"><Loader2 className="size-5 animate-spin text-muted-foreground" /></div>;
   const f = d.firm;
+  const spec = deploymentSpecs(f);
   const u = f.usage || {};
   const invite = d.events.find((e) => e.kind === 'provision.firm')?.detail?.invite_link;
   const job = d.job || null;
@@ -137,7 +145,7 @@ export function ConsoleFirm({ sub }: { sub: string }) {
           </div>
           {job && (
             <p className="text-muted-foreground">
-              {f.gcp_machine_type}, {f.boot_disk_gb} GB in {f.gcp_zone} · attempt {job.attempt || 1} of {job.max_attempts} · {job.status}
+              {spec.aws && 'AWS EC2 · '}{spec.machine}, {spec.disk} in {spec.location} · attempt {job.attempt || 1} of {job.max_attempts} · {job.status}
               {job.updated && <span> · updated {ago(job.updated)}</span>}
             </p>
           )}
@@ -165,8 +173,9 @@ export function ConsoleFirm({ sub }: { sub: string }) {
           <SectionTitle>Deployment</SectionTitle>
           <DataTable>
             <tbody>
-              <tr><td className="text-muted-foreground">Machine</td><td>{f.gcp_machine_type || '·'} · {f.boot_disk_gb || '·'} GB</td></tr>
-              <tr><td className="text-muted-foreground">Zone</td><td>{f.gcp_zone || '·'}</td></tr>
+              <tr><td className="text-muted-foreground">{spec.aws ? 'AWS EC2' : 'Machine'}</td><td>{spec.machine} · {spec.disk}</td></tr>
+              <tr><td className="text-muted-foreground">{spec.aws ? 'AWS region' : 'Zone'}</td><td>{spec.location}</td></tr>
+              {spec.aws && <tr><td className="text-muted-foreground">VPC / subnet</td><td>{f.aws_vpc_id || '-'} / {f.aws_subnet_id || '-'}</td></tr>}
               <tr><td className="text-muted-foreground">Instance</td><td>{f.instance_name || 'not yet'}</td></tr>
               <tr><td className="text-muted-foreground">Address</td><td>{f.external_ip || 'not yet'}</td></tr>
               <tr><td className="text-muted-foreground">State</td><td><code className="text-xs">{f.terraform_state_prefix || '·'}</code></td></tr>
@@ -180,7 +189,7 @@ export function ConsoleFirm({ sub }: { sub: string }) {
               variant="ghost"
               disabled={locked}
               onClick={() => {
-                const confirm = window.prompt(`Permanently remove ${f.name} from ${f.gcp_project_id}? This deletes the VM, disk, firm secret, network rules, state and console history. Type ${f.sub} to confirm.`);
+                const confirm = window.prompt(`Permanently remove ${f.name} from ${spec.aws ? 'AWS account ' + (f.aws_account_id || 'unknown') + ' in ' + spec.location : f.gcp_project_id}? This deletes the VM, disk, firm secret, network rules, state and console history. Type ${f.sub} to confirm.`);
                 if (confirm === f.sub) void act('destroy', { firmId: f.id, confirm }, 'Removal queued');
               }}
             >

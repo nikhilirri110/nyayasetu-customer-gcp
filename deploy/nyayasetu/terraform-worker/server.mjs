@@ -3,7 +3,8 @@ import { createServer } from 'node:http';
 import { pathToFileURL } from 'node:url';
 import { isPocketBaseId, isType3Operation, workerConfig } from './config.mjs';
 import { validCustomerTarget, validAwsTarget } from './config.mjs';
-import { verifyAwsAccess } from './aws-access.mjs';
+import { validAwsConnection } from './config.mjs';
+import { verifyAwsAccess, discoverAws } from './aws-access.mjs';
 import { createAwsExecutor } from './aws-executor.mjs';
 import { uploadCustomerEnv } from './customer-env.mjs';
 import { createProjectAccessVerifier } from './gcp-verify.mjs';
@@ -52,6 +53,8 @@ export function createWorkerApi({ worker, signingKey, verifier = createProjectAc
       try {
         const target = JSON.parse(body);
         if (target?.cloud === 'aws') {
+          if (target.discover === true && validAwsConnection(target.target))
+            return send(200, await verifier.discoverAws(target.target));
           if (!validAwsTarget(target.target)) return send(400, { error: 'invalid_customer_target' });
           return send(200, await verifier.verifyAws(target.target));
         }
@@ -145,6 +148,7 @@ async function start() {
   const access = createProjectAccessVerifier();
   const verifier = {
     async uploadEnv(payload) { return uploadCustomerEnv(payload, config, secretManager); },
+    async discoverAws(target) { return discoverAws(target, config); },
     async verifyAws(target) {
       return verifyAwsAccess(target, config, secretManager);
     },

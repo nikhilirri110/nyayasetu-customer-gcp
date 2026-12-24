@@ -26,6 +26,12 @@ COPY deploy/nyayasetu/terraform-aws/ /opt/nyayasetu/terraform-aws/
 
 RUN mkdir -p /opt/nyayasetu/terraform/scripts /tmp/type3-worker \
     && chown -R 10001:10001 /srv/terraform-worker /opt/nyayasetu/terraform /tmp/type3-worker
+# Validate the locked AWS plugin on the worker platform without touching remote state.
+# Installation alone may succeed even when the installed package fails validation.
+RUN cd /opt/nyayasetu/terraform-aws \
+    && terraform init -backend=false -input=false -lockfile=readonly -no-color \
+    && terraform validate -no-color \
+    && rm -rf .terraform
 USER 10001:10001
 EXPOSE 8798
 CMD ["node", "server.mjs"]

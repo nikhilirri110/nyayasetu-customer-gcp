@@ -18,6 +18,7 @@ function hook({ suppressed = false, enabled = true, fail = false } = {}) {
       expect(method).toBe('POST'); expect(middleware).toBe(auth); handlers.set(path, fn);
     },
     $apis: { requireSuperuserAuth: () => auth },
+    $os: { getenv: () => '' },
     $filesystem: { fileFromBytes },
     BadRequestError: Error,
     MailerMessage: function (props) { Object.assign(this, props); },
@@ -28,7 +29,7 @@ function hook({ suppressed = false, enabled = true, fail = false } = {}) {
     requestInfo: () => ({ body }),
     app: {
       settings: () => ({ smtp: { enabled }, meta: { senderAddress: 'sender@example.com', senderName: 'Nyaya Setu' } }),
-      findFirstRecordByData: () => { if (!suppressed) throw new Error('not found'); return {}; },
+      findRecordsByFilter: () => suppressed ? [{}] : [],
       newMailClient: () => ({ send }),
     },
     noContent: status => status,

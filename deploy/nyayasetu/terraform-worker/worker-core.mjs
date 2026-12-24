@@ -227,6 +227,7 @@ function boundedAttempts(value, fallback) {
 export function safeErrorCode(error) {
   const message = typeof error?.message === 'string' ? error.message : '';
   const known = new Set([
+    'aws_ai_failed', 'aws_provider_checksum', 'aws_state_invalid', 'aws_state_read_failed', 'aws_init_failed',
     'state_identity_mismatch', 'resource_conflict', 'cleanup_schema_missing', 'cleanup_verification_failed',
     'firm_resources_remain', 'unexpected_state_object', 'state_cleanup_failed', 'terraform_lock_present',
     'invalid_job_or_firm',
@@ -246,7 +247,7 @@ export function safeErrorCode(error) {
     'terraform_outputs_missing',
     'lease_lost',
     'terraform_operation_failed',
-    'aws_deployment_failed', 'aws_configuration_missing', 'aws_google_wif_not_configured',
+    'aws_startup_failed', 'managed_identity_unavailable', 'managed_identity_mismatch', 'managed_identity_disabled', 'managed_identity_timeout', 'aws_deployment_failed', 'aws_configuration_missing', 'aws_google_wif_not_configured',
     'aws_broker_identity_unavailable', 'aws_assume_role_failed', 'aws_account_mismatch', 'aws_api_failed',
     'application_health_timeout',
     'voice_health_timeout',
@@ -291,6 +292,7 @@ function isAccessFailure(code) {
 
 export function isRetryable(code) {
   const permanent = new Set([
+    'aws_ai_failed', 'aws_provider_checksum', 'aws_state_invalid', 'aws_startup_failed',
     'state_identity_mismatch', 'resource_conflict', 'unexpected_state_object', 'cleanup_schema_missing',
     'secret_source_not_configured',
     'secret_source_unavailable',

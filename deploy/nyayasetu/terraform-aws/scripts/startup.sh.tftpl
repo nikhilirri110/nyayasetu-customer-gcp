@@ -1,8 +1,14 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 exec > >(tee -a /var/log/nyayasetu-startup.log) 2>&1
-report_stage() { echo "stage=$1"; }
-trap 'echo "Startup failed at line $LINENO"' ERR
+install -d -m 755 /opt/nyayasetu/startup-status
+report_stage() {
+  echo "stage=$1"
+  printf '%s\n' "$1" > /opt/nyayasetu/startup-status/stage.tmp
+  chmod 644 /opt/nyayasetu/startup-status/stage.tmp
+  mv /opt/nyayasetu/startup-status/stage.tmp /opt/nyayasetu/startup-status/stage
+}
+trap 'report_stage failed; echo "Startup failed at line $LINENO"' ERR
 decode_value() { printf '%s' "$1" | base64 --decode; }
 FIRM_SLUG="$(decode_value '${firm_slug_b64}')"
 FIRM_NAME="$(decode_value '${firm_name_b64}')"
@@ -157,7 +163,7 @@ LICENSE_JSON="$(jq -cn \
   --argjson budget_inr ${monthly_ai_budget_inr} \
   '{seats: $seats, expires_on: $expires_on, budget_inr: $budget_inr, inr_per_usd: 84, features: {voice: true, causelists: true}}')"
 
-if ! docker exec -i "ns-$FIRM_SLUG-app" node --input-type=module - "$FIRM_SLUG" "$CONSOLE_KEY" "$FIRM_NAME" "$ADMIN_NAME" "$ADMIN_EMAIL" "$LICENSE_JSON" >/dev/null 2>&1 <<'NODE'
+if ! INVITE_STATUS="$(docker exec -i "ns-$FIRM_SLUG-app" node --input-type=module - "$FIRM_SLUG" "$CONSOLE_KEY" "$FIRM_NAME" "$ADMIN_NAME" "$ADMIN_EMAIL" "$LICENSE_JSON" 2>/dev/null <<'NODE'
 const [sub, key, name, adminName, email, licenseText] = process.argv.slice(2);
 const license = JSON.parse(licenseText);
 
@@ -192,22 +198,40 @@ const result = await call('/firm', 'POST', {
 
 await call('/license', 'PUT', license);
 
-console.log(JSON.stringify({
-  firm: result.firm,
-  created: result.created,
-  invite: result.links?.[0]
-    ? {
-        email: result.links[0].email,
-        emailed: result.links[0].emailed,
-        link: result.links[0].link
-      }
-    : null
-}));
+console.log(result.links?.[0] ? (result.links[0].emailed ? 'accepted' : 'failed') : 'existing');
 NODE
+)"
 then
   echo "Firm admin initialization failed"
   report_stage failed
   exit 1
+fi
+
+# Test the same Gemini implementation used by the engine.
+if [ "${managed_ai}" = "true" ]; then
+  report_stage ai_check
+  ready=false
+  for attempt in 1 2 3 4; do
+    if docker exec -i "ns-$FIRM_SLUG-engine-1" node --import tsx --input-type=module <<'PROBE'
+import { callGemini } from './src/gemini.ts';
+try {
+  await callGemini({ purpose: 'startup', model: process.env.MODEL_CHAT, system: 'Connection test.',
+    prompt: 'Reply with OK.', signal: AbortSignal.timeout(20000) }, 'startup');
+} catch (error) {
+  // Diagnostics are retained in cloud-init. Never print raw provider responses.
+  const http = Number(error?.response?.status ?? error?.status);
+  const reason = /InvalidClientTokenId/.test(error?.message || '') ? 'aws_session_rejected'
+    : /invalid_grant/.test(error?.message || '') ? 'federation_rejected'
+    : error?.name === 'TimeoutError' || error?.name === 'AbortError' ? 'timeout'
+    : 'request_failed';
+  console.error('Vertex AI probe failed', reason, Number.isInteger(http) && http >= 400 && http < 600 ? http : '');
+  process.exitCode = 1;
+}
+PROBE
+    then ready=true; break; fi
+    sleep 15
+  done
+  if [ "$ready" != true ]; then report_stage ai_failed; exit 1; fi
 fi
 
 report_stage voice_check
@@ -228,7 +252,7 @@ done
 if [ "$VOICE_HEALTH" = "healthy" ]; then
   echo "Voice gateway healthy: Application Default Credentials accepted."
 else
-  echo "[WARN] Voice gateway health check did not pass: $${VOICE_BODY:-no response from /voice/healthz}"
+  echo "[WARN] Voice gateway credentials or public HTTPS check failed"
 fi
 
 # Record deployment details without printing secret values.
@@ -239,6 +263,7 @@ public_ip=$PUBLIC_IP
 domain=$FIRM_SLUG.$NS_DOMAIN_ROOT
 url=https://$FIRM_SLUG.$NS_DOMAIN_ROOT
 voice=$VOICE_HEALTH
+invitation=$INVITE_STATUS
 RESULT
 
 chmod 600 "$NS_HOME/deployment-result.tmp"

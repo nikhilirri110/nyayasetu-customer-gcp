@@ -1,22 +1,27 @@
+import { EC2_TYPES } from './ec2';
 import { z } from 'zod';
 import { createHmac } from 'node:crypto';
 import { HttpError } from './server';
 
-export const AwsTarget = z.object({
+const connection = z.object({
   accountId: z.string().regex(/^\d{12}$/),
   roleArn: z.string().regex(/^arn:aws:iam::\d{12}:role\/[A-Za-z0-9+=,.@_/-]{1,512}$/),
   externalId: z.string().regex(/^[A-Za-z0-9+=,.@:/_-]{16,1224}$/),
   region: z.string().regex(/^[a-z]{2}-[a-z]+-\d$/),
+  machineType: z.enum(EC2_TYPES),
+}).strict();
+const sameAccount = (t: z.infer<typeof connection>) => t.roleArn.split(':')[4] === t.accountId;
+export const AwsConnection = connection.refine(sameAccount, 'Role must belong to the customer account');
+export const AwsTarget = connection.extend({
   vpcId: z.string().regex(/^vpc-[a-f0-9]{8,17}$/),
   subnetId: z.string().regex(/^subnet-[a-f0-9]{8,17}$/),
-  machineType: z.enum(['m7i-flex.large', 'm6i.xlarge', 'm6i.2xlarge', 'r6i.xlarge']),
-}).strict().refine(t => t.roleArn.split(':')[4] === t.accountId, 'Role must belong to the customer account');
+}).refine(sameAccount, 'Role must belong to the customer account');
 
-export async function verifyAws(target: z.infer<typeof AwsTarget>) {
+export async function verifyAws(target: z.infer<typeof AwsTarget> | z.infer<typeof AwsConnection>, discover = false) {
   const key = process.env.TYPE3_WORKER_KEY || '';
   const url = process.env.TYPE3_WORKER_URL;
   if (!url || key.length < 32) throw new HttpError(503, 'Customer deployment worker is not configured');
-  const body = JSON.stringify({ cloud: 'aws', target });
+  const body = JSON.stringify({ cloud: 'aws', target, ...(discover ? { discover } : {}) });
   const timestamp = String(Date.now());
   const signature = createHmac('sha256', key).update(`${timestamp}.POST./verify.${body}`).digest('hex');
   try {

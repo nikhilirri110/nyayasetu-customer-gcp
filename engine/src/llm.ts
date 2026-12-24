@@ -121,7 +121,7 @@ export async function llm<S extends z.ZodTypeAny>(call: LlmCall<S>): Promise<Llm
   // House style and the country's jurisdiction rule are added after hashing so
   // recorded fixtures still replay (the country code is in the hash instead).
   const styled = { ...call, system: call.system + STYLE_RULE + COUNTRY.rule };
-  const res = await inLane(call.purpose, () => (PROVIDER === 'gemini' ? callGemini(styled, requestHash) : call.model.startsWith('openrouter:') ? callOpenRouter(styled, requestHash) : callOnce(styled, requestHash)));
+  const res = await inLane<LlmResult<z.infer<S>>>(call.purpose, () => (PROVIDER === 'gemini' ? callGemini(styled, requestHash) : call.model.startsWith('openrouter:') ? callOpenRouter(styled, requestHash) : callOnce(styled, requestHash)));
   if (call.model.startsWith('openrouter:')) recordOpenRouterSpend(res.costUsd, call.purpose.split(/[.:]/)[0]);
   if (config.recordDir) {
     mkdirSync(config.recordDir, { recursive: true });

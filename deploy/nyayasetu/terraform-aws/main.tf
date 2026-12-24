@@ -33,6 +33,7 @@ locals {
     public_ip              = var.create_firm_vm ? aws_eip.firm[0].public_ip : ""
     region                 = var.region
     secret_id              = aws_secretsmanager_secret.firm.arn
+    managed_ai             = tostring(var.managed_ai)
     google_wif_b64         = var.google_wif_b64
   })
 }
@@ -45,7 +46,7 @@ resource "aws_secretsmanager_secret" "firm" {
 
 resource "aws_iam_role" "vm" {
   name                 = "${local.name}-vm"
-  permissions_boundary = "arn:aws:iam::${var.account_id}:policy/NyayaSetuVmBoundary"
+  permissions_boundary = var.approval_id == "" ? "arn:aws:iam::${var.account_id}:policy/NyayaSetuVmBoundary" : "arn:aws:iam::${var.account_id}:policy/NyayaSetuVmBoundary-${var.approval_id}"
   assume_role_policy = jsonencode({
     Version   = "2012-10-17"
     Statement = [{ Effect = "Allow", Principal = { Service = "ec2.amazonaws.com" }, Action = "sts:AssumeRole" }]
