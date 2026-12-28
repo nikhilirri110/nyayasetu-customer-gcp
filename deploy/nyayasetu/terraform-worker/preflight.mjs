@@ -27,22 +27,42 @@ export async function checkSource(manager, projectId) {
   }
 }
 
-export async function verifyCustomerSource(report, manager, projectId) {
+// A client-managed target may already contain its own configuration. Check
+// version metadata with the customer deployer, not the environment payload.
+export async function checkCustomerEnvironment(manager, target) {
+  if (target.runtimeServiceAccountEmail) {
+    if (!/^[a-z][a-z0-9-]{1,30}[a-z0-9]$/.test(target.firmSlug || '') ||
+        target.serviceAccountEmail !== 'ns-deployer@' + target.projectId + '.iam.gserviceaccount.com')
+      throw new Error('invalid_customer_target');
+    try {
+      const customer = manager.withTokenProvider(impersonatingTokenProvider(target.serviceAccountEmail));
+      if (await customer.hasEnabledVersion(target.projectId, target.firmSlug + '-base-env')) return 'target';
+    } catch { throw new Error('customer_target_secret_unavailable'); }
+  }
+  await checkSource(manager, target.projectId);
+  return 'source';
+}
+
+export async function verifyCustomerSource(report, manager, target) {
   if (!report.ok) return report;
   try {
-    await checkSource(manager, projectId);
-    report.checks.push({ id: 'source', label: 'Customer configuration', ok: true, detail: 'Worker can read the customer configuration.' });
+    const source = await checkCustomerEnvironment(manager, target);
+    report.checks.push({ id: 'source', label: 'Customer configuration', ok: true, detail: source === 'target'
+      ? 'The customer VM secret has an enabled version. It will be used unchanged; the uploaded source is not copied.'
+      : 'Worker can read the customer source configuration. It will be copied if the VM secret has no enabled version.' });
   } catch (error) {
     report.ok = false;
     report.checks.push({ id: 'source', label: 'Customer configuration', ok: false,
-      detail: error.message + ': check ' + customerSource(projectId) + ' and the central worker access grant.' });
+      detail: error.message === 'customer_target_secret_unavailable'
+        ? 'Cannot check the VM secret version. Confirm the customer deployer has Secret Manager version get permission.'
+        : error.message + ': check ' + customerSource(target.projectId) + ' and the central worker access grant.' });
   }
   return report;
 }
 
 // Only classify fixed patterns. Never serialize process output, provider arguments or stack traces.
 export const codes = new Set(['customer_source_missing','customer_source_denied','customer_source_invalid',
-  'customer_source_unavailable','network_policy_denied','instance_labels_denied','terraform_permission_denied',
+  'customer_source_unavailable','customer_target_secret_unavailable','network_policy_denied','instance_labels_denied','terraform_permission_denied',
   'firewall_reconciliation_required','vm_reconciliation_required','vm_owned_elsewhere',
   'resource_lookup_failed','resource_conflict','state_identity_mismatch','terraform_operation_failed']);
 

@@ -49,6 +49,29 @@ End-user walkthrough: [`docs/user-guide.md`](./docs/user-guide.md).
 
 ---
 
+## Customer-owned VM environment files
+
+In the Nyaya Setu console, upload a customer-specific `.env` (up to 64 KiB)
+before verifying cloud access. The upload creates a customer source secret in
+the operator's GCP Secret Manager; it does **not** merge with the live console
+environment. An existing source is never overwritten by this form. Remove file
+clears the browser selection only; it does not delete a stored secret. After
+a confirmed upload, verify access (the console refreshes an existing check) to
+enable the build.
+
+For customer-owned GCP, an existing enabled `FIRM_ADDRESS-base-env` version is
+used unchanged; otherwise the worker copies the customer source configuration.
+For AWS broker deployments, the worker uses the per-account source secret
+and separate Google federation configuration. The direct AWS managed-Gemini
+flow instead uses its managed configuration and does not accept this upload.
+
+Supply the credentials, provider/model settings and integrations needed by
+the intended firm. Missing settings use only application defaults where
+defined; required credentials can prevent startup or break the relevant
+feature. The main console's production credentials are never an implicit
+fallback. See [GCP onboarding](docs/TYPE3-CUSTOMER-OWNED-GCP.md) and
+[AWS onboarding](docs/TYPE3-CUSTOMER-AWS.md).
+ 
 ## Architecture at a glance
 
 CouncilGPT is **three runtime pieces** plus PocketBase, all in GCP project

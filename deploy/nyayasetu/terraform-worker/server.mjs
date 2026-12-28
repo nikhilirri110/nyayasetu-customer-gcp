@@ -153,7 +153,7 @@ async function start() {
       return verifyAwsAccess(target, config, secretManager);
     },
     async verify(target) {
-      return verifyCustomerSource(await access.verify(target), secretManager, target.projectId);
+      return verifyCustomerSource(await access.verify(target), secretManager, target);
     },
   };
   const server = createServer(createWorkerApi({ worker, signingKey: config.signingKey, verifier }));

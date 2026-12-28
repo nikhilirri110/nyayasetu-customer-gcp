@@ -76,6 +76,90 @@ describe('customer GCP guide controls', () => {
     expect(mount.textContent).not.toContain('Setup guide sent');
   });
 
+  it('clears a pending file and re-verifies GCP after a confirmed upload', async () => {
+    await click(button('Its own VM'));
+    await change(field('Infrastructure ownership').querySelector('select')!, 'customer');
+    await change(field('Firm name').querySelector('input')!, 'Example Law');
+    await change(field('Customer project ID').querySelector('input')!, 'example-law-prod');
+    await change(field('Client-managed VM service account').querySelector('input')!, 'ns-runtime@example-law-prod.iam.gserviceaccount.com');
+    const report = {
+      ok: true,
+      api_status: [...REQUIRED_APIS, ...RECOMMENDED_APIS].map(api => ({ api, required: true, status: 'enabled' })),
+      permission_status: ['services', 'accounts', 'secrets', 'compute', 'lookup'].map(id => ({ id, label: id, permissions: [{ permission: id, status: 'granted' }] })),
+      checks: [{ id: 'source', ok: true, detail: 'Customer source is available.' }],
+    };
+    api.mockResolvedValueOnce(report);
+    await click(button('Verify GCP access'));
+    expect(button('Build its VM').disabled).toBe(false);
+    const selectFile = async () => {
+      const input = mount.querySelector<HTMLInputElement>('input[type=file]')!;
+      const file = new File(['LLM_PROVIDER=anthropic'], 'base.env');
+      Object.defineProperty(file, 'arrayBuffer', { value: async () => new TextEncoder().encode('LLM_PROVIDER=anthropic').buffer });
+      Object.defineProperty(input, 'files', { configurable: true, value: [file] });
+      await act(async () => input.dispatchEvent(new Event('change', { bubbles: true })));
+    };
+    await selectFile();
+    expect(button('Build its VM').disabled).toBe(true);
+    expect(button('Verify GCP access').disabled).toBe(true);
+    await click(button('Remove file'));
+    expect(button('Build its VM').disabled).toBe(false);
+    expect(button('Upload environment')).toBeUndefined();
+    await selectFile();
+    api.mockResolvedValueOnce({ ok: true }).mockResolvedValueOnce(report);
+    await click(button('Upload environment'));
+    expect(api).toHaveBeenCalledWith('/type3/customer-env', { json: expect.objectContaining({ cloud: 'gcp', id: 'example-law-prod' }) });
+    expect(api).toHaveBeenLastCalledWith('/type3/verify', { json: expect.objectContaining({ projectId: 'example-law-prod' }) });
+    expect(button('Build its VM').disabled).toBe(false);
+    expect(mount.textContent).toContain('Customer source is available.');
+    await click(button('Remove file'));
+    expect(mount.textContent).toContain('saved customer configuration remains');
+    expect(button('Build its VM').disabled).toBe(false);
+  });
+
+  it('allows an AWS broker environment selection to be removed and keeps direct managed AI separate', async () => {
+    await click(button('Its own VM'));
+    api.mockResolvedValueOnce({ managed: true, brokerRoleArn: 'arn:aws:iam::123456789012:role/Broker', invitationIssues: [] });
+    await change(field('Cloud provider').querySelector('select')!, 'aws');
+    await change(field('Customer AWS account ID').querySelector('input')!, '123456789012');
+    expect(mount.querySelector('input[type=file]')).toBeNull();
+    await change(field('Deployment role ARN').querySelector('input')!, 'arn:aws:iam::123456789012:role/CustomerBroker');
+    await change(field('VPC ID').querySelector('input')!, 'vpc-12345678');
+    await change(field('Public subnet ID').querySelector('input')!, 'subnet-12345678');
+    await change(field('Firm name').querySelector('input')!, 'Example Law');
+    api.mockResolvedValueOnce({ ok: true });
+    await click(button('Verify AWS access'));
+    expect(button('Deploy firm').disabled).toBe(false);
+    const selectFile = async () => {
+      const input = mount.querySelector<HTMLInputElement>('input[type=file]')!;
+      const file = new File(['LLM_PROVIDER=anthropic'], 'base.env');
+      Object.defineProperty(file, 'arrayBuffer', { value: async () => new TextEncoder().encode('LLM_PROVIDER=anthropic').buffer });
+      Object.defineProperty(input, 'files', { configurable: true, value: [file] });
+      await act(async () => input.dispatchEvent(new Event('change', { bubbles: true })));
+    };
+    await selectFile();
+    expect(button('Upload environment').disabled).toBe(false);
+    expect(button('Deploy firm').disabled).toBe(true);
+    await click(button('Remove file'));
+    expect(button('Upload environment')).toBeUndefined();
+    expect(mount.textContent).toContain('File selection cleared');
+    expect(button('Deploy firm').disabled).toBe(false);
+    await selectFile();
+    api.mockRejectedValueOnce(new Error('Customer configuration already exists'));
+    await click(button('Upload environment'));
+    expect(mount.textContent).toContain('Customer configuration already exists');
+    expect(button('Deploy firm').disabled).toBe(true);
+    await click(button('Remove file'));
+    expect(button('Deploy firm').disabled).toBe(false);
+    await selectFile();
+    api.mockResolvedValueOnce({ ok: true }).mockResolvedValueOnce({ ok: true });
+    await click(button('Upload environment'));
+    expect(api).toHaveBeenCalledWith('/type3/customer-env', { json: expect.objectContaining({ cloud: 'aws', id: '123456789012' }) });
+    expect(api).toHaveBeenLastCalledWith('/type3/verify-aws', { json: expect.objectContaining({ accountId: '123456789012' }) });
+    expect(button('Deploy firm').disabled).toBe(false);
+    await change(field('Deployment role ARN').querySelector('input')!, 'arn:aws:iam::123456789012:role/NyayaSetuDirect-' + 'a'.repeat(24));
+    expect(mount.querySelector('input[type=file]')).toBeNull();
+  });
+
   it('does not show GCP guide controls on AWS', async () => {
     await click(button('Its own VM'));
     await change(field('Infrastructure ownership').querySelector('select')!, 'customer');

@@ -40,7 +40,7 @@ export const POST = handle(async (req: Request) => {
       signal: AbortSignal.timeout(60000),
     });
   } catch { throw new HttpError(502, 'Environment upload unavailable'); }
-  if (response.status === 409) throw new HttpError(409, 'Customer configuration already exists. Use the existing configuration.');
+  if (response.status === 409) throw new HttpError(409, 'Customer configuration already exists and was not changed. Remove the selected file and verify access to use it. Contact the operator to rotate the stored configuration if needed.');
   if (!response.ok) throw new HttpError(400, 'Upload failed. Check the file and worker Secret Manager permissions.');
   return Response.json({ ok: true });
 });

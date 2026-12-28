@@ -44,6 +44,25 @@ Destroy removes Terraform-owned compute resources and leaves the client-owned
 secret and runtime account in place. Apply client retention and deletion
 policies to those resources separately.
 
+### Environment file upload
+
+Upload the approved customer `.env` (up to 64 KiB) before clicking **Verify GCP
+access**, or use a configuration already stored for the customer. The console
+creates `ns-customer-PROJECT_ID-base-env` in the operator's source project.
+It never overwrites an existing source or merges missing values from the
+operator's main environment. **Remove file** clears the browser selection, not
+the saved secret. A successful upload refreshes an existing access check, or
+prompts you to verify. Resolve any errors before building.
+
+If the client's `FIRM_ADDRESS-base-env` has an enabled latest version, the
+worker checks its metadata and uses that version unchanged. No central source
+secret is required in that case, and a newly uploaded central source is not
+copied. Otherwise the worker needs permission to read the customer source and
+add a version in the client project. Upload and access verification check
+configuration availability, not every provider credential. Missing values
+are not inherited; app defaults apply where defined, and required credentials
+or model settings may fail startup or individual features.
+
 ### Email or download the customer setup guide
 
 In **Onboard a firm**, select **Its own VM → GCP → Customer-owned GCP**.

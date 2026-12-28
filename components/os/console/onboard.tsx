@@ -104,30 +104,61 @@ export function ConsoleOnboard() {
   const [cloudAdminEmail, setCloudAdminEmail] = React.useState('');
   const [guideBusy, setGuideBusy] = React.useState<'send' | 'download' | null>(null);
   const [guideStatus, setGuideStatus] = React.useState<{ key: string; message: string; ok: boolean } | null>(null);
-  const [gcpResult, setGcpResult] = React.useState<{ key: string; ok: boolean; message: string; statuses?: GcpApiStatus[]; permissions?: GcpPermissionGroup[] } | null>(null);
+  const [gcpResult, setGcpResult] = React.useState<{ key: string; ok: boolean; message: string; statuses?: GcpApiStatus[]; permissions?: GcpPermissionGroup[]; sourceDetail?: string } | null>(null);
   const [envFile, setEnvFile] = React.useState<File | null>(null);
+  const envInput = React.useRef<HTMLInputElement>(null);
   const [uploadedFor, setUploadedFor] = React.useState('');
   const [uploadMessage, setUploadMessage] = React.useState('');
   const customerId = cloud === 'aws' ? aws.accountId : projectId;
   const customerKey = cloud + ':' + customerId;
-  const customerDeployment = where === 'type3' && (cloud === 'aws' ? !managed : ownership === 'customer');
+  // A broker role uses customer configuration even if direct managed AI is
+  // configured on the same console. Direct roles use the managed AI source.
+  const customerDeployment = where === 'type3' && (cloud === 'aws'
+    ? aws.roleArn ? !aws.roleArn.includes(':role/NyayaSetuDirect-') : !managed
+    : ownership === 'customer');
+  const customerIdValid = cloud === 'aws' ? /^\d{12}$/.test(customerId)
+    : /^[a-z][a-z0-9-]{4,28}[a-z0-9]$/.test(customerId) && customerId !== 'main-i59jif';
+  const uploadPending = customerDeployment && !!envFile && uploadedFor !== customerKey;
+  const clearEnvFile = () => {
+    setEnvFile(null);
+    setUploadMessage(uploadedFor === customerKey
+      ? 'File selection cleared. The saved customer configuration remains in Secret Manager.'
+      : 'File selection cleared. You can verify and use an existing configuration.');
+    setUploadedFor('');
+    if (envInput.current) envInput.current.value = '';
+  };
+  // Never carry a selected file or its upload status into another customer.
+  React.useEffect(() => {
+    setEnvFile(null);
+    setUploadedFor('');
+    setUploadMessage('');
+    if (envInput.current) envInput.current.value = '';
+  }, [customerKey, customerDeployment]);
   const uploadEnv = async () => {
-    if (!envFile) return;
-    if (envFile.size > 65536 || !envFile.size) { setUploadMessage('Choose a file up to 64 KB.'); return; }
+    if (!envFile || !customerIdValid || !customerDeployment || locked) return;
+    if (envFile.size > 65536 || !envFile.size) { setUploadMessage('Choose a non-empty file up to 64 KB.'); return; }
     const destination = customerKey;
+    const recheck = cloud === 'gcp' ? !!currentGcpResult : !!aws.roleArn && !!aws.vpcId && !!aws.subnetId && !request;
     setBusy(true); setUploadMessage('');
+    let bytes: Uint8Array | undefined;
     try {
-      const bytes = new Uint8Array(await envFile.arrayBuffer());
+      bytes = new Uint8Array(await envFile.arrayBuffer());
       let binary = '';
       for (const byte of bytes) binary += String.fromCharCode(byte);
-      await consoleApi('/type3/customer-env', { json: { cloud, id: customerId, data: btoa(binary) } });
-      bytes.fill(0);
+      const result = await consoleApi('/type3/customer-env', { json: { cloud, id: customerId, data: btoa(binary) } });
+      if (result?.ok !== true) throw new Error('The worker did not confirm the upload.');
       setUploadedFor(destination);
-      setUploadMessage('Environment saved securely.');
+      setUploadMessage('Environment saved securely. ' + (recheck ? 'Access verification has been refreshed below.' : 'Verify cloud access below to enable deployment.'));
       setVerification('');
       setGcpResult(null);
+      // Preserve the requirement for fresh verification, but do not leave the
+      // operator stuck on a disabled build button after a successful upload.
+      if (recheck) {
+        if (cloud === 'gcp') await verifyGcpAccess();
+        else await verifyAwsTarget();
+      }
     } catch (e: any) { setUploadMessage(e.message || 'Upload failed'); }
-    finally { setBusy(false); }
+    finally { bytes?.fill(0); setBusy(false); }
   };
   const customer = { projectId, serviceAccountEmail: `ns-deployer@${projectId}.iam.gserviceaccount.com`, region, zone,
     runtimeServiceAccountEmail: runtimeEmail, firmSlug: sub };
@@ -247,9 +278,48 @@ export function ConsoleOnboard() {
     } finally { setGuideBusy(null); }
   };
 
+  const verifyGcpAccess = async () => {
+    const key = gcpKey;
+    setBusy(true); setGcpResult(null);
+    try {
+      const report = await consoleApi('/type3/verify', { json: customer });
+      const message = report.ok ? 'Access verified' : 'Verification failed: ' + (report.checks || []).filter((c: any) => !c.ok).map((c: any) => c.detail).join('; ');
+      setGcpResult({ key, ok: report.ok === true, message, statuses: report.api_status, permissions: report.permission_status,
+        sourceDetail: report.checks?.find((c: any) => c.id === 'source' && c.ok)?.detail });
+    } catch (e: any) {
+      setGcpResult({ key, ok: false, message: e.message || 'Verification failed' });
+    } finally { setBusy(false); }
+  };
+  const verifyAwsTarget = async () => {
+    setBusy(true); setVerification('');
+    try {
+      const report = await consoleApi('/type3/verify-aws', { json: aws });
+      setVerification(report.ok ? 'Access verified' : 'Verification failed: ' + (report.checks || []).filter((c: any) => !c.ok).map((c: any) => c.detail).join(', '));
+    } catch (e: any) { setVerification(e.message || 'Verification failed'); }
+    finally { setBusy(false); }
+  };
+  const environmentUpload = customerDeployment && <div className="space-y-3 rounded-lg border p-3">
+    <Field label="Customer environment file (optional)" hint="Upload a customer-specific .env file (up to 64 KB), or use an existing customer secret. Missing values are not inherited from the main console.">
+      <Input ref={envInput} key={customerKey} disabled={locked} type="file" accept=".env,.txt,text/plain" onChange={e => {
+        setEnvFile(e.target.files?.[0] || null); setUploadedFor(''); setUploadMessage('');
+      }} />
+    </Field>
+    {cloud === 'gcp' && <p className="text-xs text-muted-foreground">If the firm’s secret in the customer project already has an enabled version, it is used instead of the uploaded source.</p>}
+    {envFile && <div className="flex flex-wrap gap-2">
+      <Button type="button" disabled={locked || !customerIdValid || uploadedFor === customerKey} onClick={uploadEnv}>
+        {busy && <Loader2 className="animate-spin" />}Upload environment
+      </Button>
+      <Button type="button" variant="outline" disabled={locked} onClick={clearEnvFile}>Remove file</Button>
+    </div>}
+    {uploadMessage && <p className="text-sm" role="status">{uploadMessage}</p>}
+  </div>;
+  const deploymentBlockReason = uploadPending ? 'Upload the selected environment file or remove it to use the existing configuration.'
+    : where === 'type3' && cloud === 'aws' && verification !== 'Access verified' ? 'Verify AWS access before deploying.'
+    : customerOwned && !gcpReady ? 'Verify GCP access before building the VM.' : '';
+
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (locked || (customerOwned && !gcpReady)) return;
+    if (locked || deploymentBlockReason) return;
     setBusy(true); setError('');
     try {
       await consoleApi('/firms', {
@@ -353,11 +423,8 @@ export function ConsoleOnboard() {
                 <Field label="Public subnet ID"><Input value={aws.subnetId} onChange={e => changeAws('subnetId', e.target.value)} /></Field>
               </details>
             </fieldset>
-            <Button type="button" disabled={busy || !!request || !aws.accountId || !aws.roleArn || !aws.vpcId || !aws.subnetId} onClick={async () => {
-              setBusy(true); setVerification('');
-              try { const report = await consoleApi('/type3/verify-aws', { json: aws }); setVerification(report.ok ? 'Access verified' : 'Verification failed: ' + (report.checks || []).filter((c: any) => !c.ok).map((c: any) => c.detail).join(', ')); }
-              catch (e: any) { setVerification(e.message || 'Verification failed'); } finally { setBusy(false); }
-            }}>Verify AWS access</Button>
+            {environmentUpload}
+            <Button type="button" disabled={locked || uploadPending || !!request || !aws.accountId || !aws.roleArn || !aws.vpcId || !aws.subnetId} onClick={verifyAwsTarget}>Verify AWS access</Button>
             <p className="text-sm" role="status">{verification}</p>
           </>}
           {cloud === 'gcp' && ownership === 'customer' && <>
@@ -404,30 +471,11 @@ export function ConsoleOnboard() {
             </div>
             <GcpApiReadiness projectId={projectId} statuses={currentGcpResult?.statuses} />
             <GcpPermissionReadiness groups={currentGcpResult?.permissions} />
-            <Button type="button" disabled={locked || !projectId || !runtimeEmail || !sub || !SUB_RE.test(sub) || sub.includes('--')} onClick={async () => {
-              const key = gcpKey;
-              setBusy(true); setGcpResult(null);
-              try {
-                const report = await consoleApi('/type3/verify', { json: customer });
-                const message = report.ok ? 'Access verified' : 'Verification failed: ' + (report.checks || []).filter((c: any) => !c.ok).map((c: any) => c.detail).join('; ');
-                setGcpResult({ key, ok: report.ok === true, message, statuses: report.api_status, permissions: report.permission_status });
-              } catch (e: any) {
-                setGcpResult({ key, ok: false, message: e.message || 'Verification failed' });
-              } finally { setBusy(false); }
-            }}>Verify GCP access</Button>
+            {environmentUpload}
+            <Button type="button" disabled={locked || uploadPending || !projectId || !runtimeEmail || !sub || !SUB_RE.test(sub) || sub.includes('--')} onClick={verifyGcpAccess}>Verify GCP access</Button>
             <p className="text-sm" role="status">{currentGcpResult?.message}</p>
+            {currentGcpResult?.sourceDetail && <p className="text-xs text-muted-foreground">{currentGcpResult.sourceDetail}</p>}
         </>}
-        {customerDeployment && <div className="space-y-3 rounded-lg border p-3">
-          <Field label="Customer environment file (optional)" hint="Upload a .env file up to 64 KB before verifying access. Leave empty to use the preconfigured customer secret.">
-            <Input disabled={locked} type="file" accept=".env,.txt,text/plain" onChange={e => {
-              setEnvFile(e.target.files?.[0] || null); setUploadedFor(''); setUploadMessage('');
-            }} />
-          </Field>
-          {envFile && <Button type="button" disabled={locked || !customerId || uploadedFor === customerKey} onClick={uploadEnv}>
-            {busy && <Loader2 className="animate-spin" />}Upload environment
-          </Button>}
-          {uploadMessage && <p className="text-sm" role="status">{uploadMessage}</p>}
-        </div>}
         {where === 'type3' && cloud === 'aws' && <Field label="Disk (GB)"><Input disabled={locked} type="number" min={50} max={2000} step={10} value={disk} onChange={e => setDisk(Number(e.target.value))} /></Field>}
       </Panel>
       <Panel className="space-y-4 p-5">
@@ -448,9 +496,10 @@ export function ConsoleOnboard() {
         <Toggle checked={causelists} onChange={setCauselists} title="Cause lists" body="Telangana and Andhra Pradesh High Court lists each evening and at 7:00, with the 6:30 morning summary." />
         {where === 'type3' && <p className="text-xs text-muted-foreground">The license is applied when the VM finishes its first boot.</p>}
       </Panel>
+      {deploymentBlockReason && <p className="text-sm text-muted-foreground" role="status">{deploymentBlockReason}</p>}
       <div className="flex justify-end gap-2">
         <Button type="button" variant="ghost" onClick={() => router.push('/console')}>Cancel</Button>
-        <Button type="submit" disabled={locked || !!subError || !!diskError || !sub || (customerDeployment && !!envFile && uploadedFor !== customerKey) || (where === 'type3' && (cloud === 'aws' ? verification !== 'Access verified' : ownership === 'customer' && !gcpReady))}>{busy && <Loader2 className="animate-spin" />}{where === 'type3' ? (cloud === 'aws' ? 'Deploy firm' : 'Build its VM') : 'Start the instance'}</Button>
+        <Button type="submit" disabled={locked || !!subError || !!diskError || !sub || !!deploymentBlockReason}>{busy && <Loader2 className="animate-spin" />}{where === 'type3' ? (cloud === 'aws' ? 'Deploy firm' : 'Build its VM') : 'Start the instance'}</Button>
       </div>
     </form>
   );

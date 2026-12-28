@@ -1,4 +1,4 @@
-import { checkSource, customerSource, checkResources, diagnostic } from './preflight.mjs';
+import { checkCustomerEnvironment, customerSource, checkResources, diagnostic } from './preflight.mjs';
 import { stageReader, verifyAbsent, purgeState } from './lifecycle.mjs';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
@@ -80,7 +80,7 @@ export function createTerraformExecutor({
 
       if (operation === 'apply' && target.ownership === 'customer') {
         await onPhase('init', 'source_check');
-        await checkSource(secretManager, target.projectId);
+        await checkCustomerEnvironment(secretManager, { ...target, firmSlug: firm.sub });
       }
       return this.runTerraform(operation, firm, statePrefix, signal, {
         terraformRoot,
