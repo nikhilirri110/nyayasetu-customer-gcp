@@ -13,6 +13,19 @@ export const Invitation = z.object({
 }).strict();
 
 export type InvitationDetails = z.infer<typeof Invitation>;
+// Only return configuration *names*, never the values or credentials. The
+// same preflight is used by the console status endpoint and the send endpoint.
+const templateUrlPattern = /^https:\/\/[a-z0-9-]+\.s3[.-][a-z0-9-]+\.amazonaws\.com\/[^\s#]+$/;
+export function awsInvitationIssues(env: Readonly<Record<string, string | undefined>> = process.env): string[] {
+  const issues: string[] = [];
+  if (!/^projects\/\d+\/locations\/global\/workloadIdentityPools\/[a-z0-9-]{4,32}$/.test(env.TYPE3_AWS_AI_POOL || '')) issues.push('TYPE3_AWS_AI_POOL');
+  if (!/^[a-z0-9-]+@[a-z0-9-]+\.iam\.gserviceaccount\.com$/.test(env.TYPE3_AWS_AI_EMAIL || '')) issues.push('TYPE3_AWS_AI_EMAIL');
+  if (!/^\d{15,25}$/.test(env.TYPE3_AWS_GOOGLE_SUBJECT || '')) issues.push('TYPE3_AWS_GOOGLE_SUBJECT');
+  if (!/^https:\/\/[a-zA-Z0-9.-]+$/.test(env.APP_URL || '')) issues.push('APP_URL (CONSOLE_DOMAIN)');
+  if (env.TYPE3_AWS_TEMPLATE_URL && !templateUrlPattern.test(env.TYPE3_AWS_TEMPLATE_URL)) issues.push('TYPE3_AWS_TEMPLATE_URL (optional)');
+  return issues;
+}
+
 export const tokenHash = (token: string) => createHash('sha256').update(token).digest('hex');
 export function activeInvite(expires: string, now = Date.now()) {
   return Date.parse(expires) > now;
@@ -26,7 +39,7 @@ export function connectionFor(data: InvitationDetails, approval: string) {
 export function launchUrl(data: InvitationDetails, approval: string, subject: string, template: string) {
   const { accountId, region } = Invitation.parse(data);
   if (!/^[a-f0-9]{24}$/.test(approval) || !/^\d{15,25}$/.test(subject) ||
-      !/^https:\/\/[a-z0-9-]+\.s3[.-][a-z0-9-]+\.amazonaws\.com\/[^\s#]+$/.test(template))
+      !templateUrlPattern.test(template))
     throw new Error('invalid_aws_setup');
   const params = new URLSearchParams({
     templateURL: template, stackName: 'NyayaSetu-' + approval,

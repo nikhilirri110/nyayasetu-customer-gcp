@@ -1,17 +1,17 @@
 import { beforeEach, afterEach, it, expect, vi } from 'vitest';
 import { GET } from '../app/api/aws/authorize/route';
 import { POST } from '../app/api/console/type3/aws-approval/route';
+import { GET as GET_CONFIG } from '../app/api/console/type3/verify-aws/route';
 
 const mocks = vi.hoisted(() => ({
-  transport: vi.fn(), admin: vi.fn(), send: vi.fn(), verify: vi.fn(),
+  admin: vi.fn(), send: vi.fn(), verify: vi.fn(),
   db: { create:vi.fn(), update:vi.fn(), getFirstListItem:vi.fn(), delete:vi.fn() },
 }));
-vi.mock('nodemailer', () => ({createTransport: (opts:unknown) => { mocks.transport(opts); return {sendMail:mocks.send}; }}));
 vi.mock('@/app/api/console/_auth', () => ({requireConsoleAdmin:mocks.admin}));
 vi.mock('@/lib/os/console', () => ({requireConsole:vi.fn()}));
 vi.mock('@/lib/os/type3-aws', () => ({verifyAws:mocks.verify}));
 vi.mock('@/lib/os/server', () => ({
-  adminPb: async () => ({collection:()=>mocks.db}), handle:(f:unknown)=>f,
+  adminPb: async () => ({collection:()=>mocks.db,send:mocks.send}), handle:(f:unknown)=>f,
   HttpError: class extends Error { constructor(public status:number,message:string) { super(message); } },
 }));
 const data = { name:'Case & Co', sub:'caseco', email:'admin@example.com', region:'us-east-2',
@@ -19,17 +19,24 @@ const data = { name:'Case & Co', sub:'caseco', email:'admin@example.com', region
 const post = (body: unknown) => POST(new Request('https://example.com', {method:'POST',body:JSON.stringify(body)}));
 beforeEach(() => {
   vi.resetAllMocks();
-  for(const [key,value] of Object.entries({APP_URL:'https://example.com',SMTP_HOST:'mail.example.com',
-    SMTP_SENDER_ADDRESS:'support@example.com',TYPE3_AWS_GOOGLE_SUBJECT:'1'.repeat(21),
-    TYPE3_AWS_AI_POOL:'test',TYPE3_AWS_TEMPLATE_URL:''})) vi.stubEnv(key,value);
+  for(const [key,value] of Object.entries({APP_URL:'https://example.com',TYPE3_AWS_GOOGLE_SUBJECT:'1'.repeat(21),
+    TYPE3_AWS_AI_POOL:'projects/1234567/locations/global/workloadIdentityPools/ns-managed-aws',
+    TYPE3_AWS_AI_EMAIL:'ns-aws-runtime@example-project.iam.gserviceaccount.com',TYPE3_AWS_TEMPLATE_URL:''})) vi.stubEnv(key,value);
   mocks.db.create.mockImplementation(async record => ({...record,id:'row'}));
 });
 afterEach(()=>vi.unstubAllEnvs());
 
 it('emails a single opaque link, renders a safe template, and confirms only after the worker connects',async () => {
-  const {approval} = await (await post(data)).json();
+  const response = await (await post(data)).json();
+  const {approval} = response;
+  expect(response.sent).toBe(true);
   const saved = mocks.db.create.mock.calls[0][0];
-  const link = mocks.send.mock.calls[0][0].text.split('\n').find((s:string)=>s.startsWith('https:'));
+  expect(mocks.send).toHaveBeenCalledWith('/api/os/mail', {method:'POST',body:expect.objectContaining({to:{address:data.email}})});
+  const message = mocks.send.mock.calls[0][1].body;
+  const link = message.text.split('\n').find((s:string)=>s.startsWith('https:'));
+  expect(message.html).toContain('Case &amp; Co');
+  expect(message.html).toContain('Review AWS authorization request');
+  expect(JSON.stringify(response)).not.toContain(new URL(link).searchParams.get('token'));
   expect(JSON.stringify(saved)).not.toContain(new URL(link).searchParams.get('token'));
   mocks.db.getFirstListItem.mockResolvedValue({...saved,id:'row'});
   const page = await GET(new Request(link));
@@ -53,24 +60,38 @@ it('rejects unauthenticated send attempts and invalid or expired public links',a
   expect((await GET(new Request('https://example.com?token='+'a'.repeat(64)))).status).toBe(410);
 });
 it('removes failed mail requests and never forwards SMTP errors',async () => {
-  mocks.send.mockRejectedValue(new Error('sensitive'));
+  mocks.send.mockRejectedValue({status:502,message:'Generic failure'});
   await expect(post(data)).rejects.toThrow('Could not deliver');
   expect(mocks.db.delete).toHaveBeenCalledWith('row');
 });
 
-it('reports incomplete SMTP credentials before persisting an invitation', async () => {
-  vi.stubEnv('SMTP_USERNAME', 'sender@example.com');
-  vi.stubEnv('SMTP_PASSWORD', '');
-  await expect(post(data)).rejects.toThrow('SMTP');
+it('reports missing direct approval configuration without disclosing values or persisting an invitation', async () => {
+  vi.stubEnv('TYPE3_AWS_AI_POOL', '');
+  vi.stubEnv('TYPE3_AWS_AI_EMAIL', '');
+  vi.stubEnv('TYPE3_AWS_GOOGLE_SUBJECT', 'invalid-private-subject');
+  const response = await GET_CONFIG(new Request('https://example.com'));
+  const status = await response.json();
+  expect(status.managed).toBe(false);
+  expect(status.invitationIssues).toEqual(['TYPE3_AWS_AI_POOL','TYPE3_AWS_AI_EMAIL','TYPE3_AWS_GOOGLE_SUBJECT']);
+  expect(JSON.stringify(status)).not.toContain('invalid-private-subject');
+  expect(response.headers.get('cache-control')).toBe('no-store');
+  await expect(post(data)).rejects.toThrow('TYPE3_AWS_AI_POOL');
   expect(mocks.db.create).not.toHaveBeenCalled();
   expect(mocks.send).not.toHaveBeenCalled();
 });
 
-it('uses STARTTLS on submission port 587 and implicit TLS on 465', async () => {
-  vi.stubEnv('SMTP_TLS','true');
-  for (const port of ['587','465']) {
-    vi.stubEnv('SMTP_PORT',port);
-    await post(data);
-    expect(mocks.transport).toHaveBeenLastCalledWith(expect.objectContaining({secure:port==='465',requireTLS:true}));
+it('reports ready settings only to authenticated console admins', async () => {
+  const response = await GET_CONFIG(new Request('https://example.com'));
+  expect(await response.json()).toMatchObject({managed:true,invitationIssues:[]});
+  mocks.admin.mockRejectedValueOnce(new Error('denied'));
+  await expect(GET_CONFIG(new Request('https://example.com'))).rejects.toThrow('denied');
+});
+
+it('uses PocketBase SMTP and respects suppression without retaining a failed request', async () => {
+  for (const [status, message] of [[503,'Console email is not configured'],[409,'email address is suppressed']] as const) {
+    mocks.send.mockRejectedValueOnce({status});
+    await expect(post(data)).rejects.toThrow(message);
+    expect(mocks.db.delete).toHaveBeenCalledWith('row');
   }
+  expect(mocks.db.update).not.toHaveBeenCalled();
 });

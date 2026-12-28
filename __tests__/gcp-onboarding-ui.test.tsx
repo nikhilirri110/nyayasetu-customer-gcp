@@ -80,11 +80,55 @@ describe('customer GCP guide controls', () => {
     await click(button('Its own VM'));
     await change(field('Infrastructure ownership').querySelector('select')!, 'customer');
     expect(button('Email setup document')).toBeDefined();
-    api.mockResolvedValueOnce({ brokerRoleArn: 'arn:aws:iam::123456789012:role/Broker' });
+    api.mockResolvedValueOnce({ managed: false, brokerRoleArn: 'arn:aws:iam::123456789012:role/Broker', invitationIssues: ['TYPE3_AWS_AI_POOL'] });
     await change(field('Cloud provider').querySelector('select')!, 'aws');
     expect(button('Email setup document')).toBeUndefined();
     expect(button('Verify AWS access')).toBeDefined();
     expect(mount.textContent).toContain('Download customer CloudFormation template');
+    expect(field('AWS administrator email')).toBeDefined();
+    expect(button('Send AWS authorization request').disabled).toBe(true);
+    expect(mount.textContent).toContain('TYPE3_AWS_AI_POOL');
+  });
+
+  it('sends a customer AWS request with configured authorization and waits for verified access', async () => {
+    await click(button('Its own VM'));
+    api.mockResolvedValueOnce({ managed: true, brokerRoleArn: '', invitationIssues: [] });
+    await change(field('Cloud provider').querySelector('select')!, 'aws');
+    await change(field('Firm name').querySelector('input')!, 'Example Law');
+    await change(field('Customer AWS account ID').querySelector('input')!, '123456789012');
+    await change(field('AWS administrator email').querySelector('input')!, 'not-an-email');
+    expect(button('Send AWS authorization request').disabled).toBe(true);
+    await change(field('AWS administrator email').querySelector('input')!, 'cloud-admin@example.com');
+    expect(button('Send AWS authorization request').disabled).toBe(false);
+    api.mockRejectedValueOnce(new Error('Console email is not configured. Check PocketBase SMTP settings.'));
+    await click(button('Send AWS authorization request'));
+    expect(mount.textContent).toContain('Console email is not configured');
+    expect(button('Send AWS authorization request').disabled).toBe(false);
+    const approval = 'a'.repeat(24);
+    api.mockResolvedValueOnce({ sent: true, approval });
+    api.mockRejectedValueOnce(Object.assign(new Error('Waiting for role'), {status:502}));
+    await click(button('Send AWS authorization request'));
+    expect(api).toHaveBeenCalledWith('/type3/aws-approval', { json: expect.objectContaining({
+      accountId: '123456789012', email: 'cloud-admin@example.com', name: 'Example Law', sub: 'examplelaw', disk: 50,
+    }) });
+    expect(mount.textContent).toContain('Authorization email sent. Waiting for customer approval.');
+    expect(button('Deploy firm').disabled).toBe(true);
+    expect(button('Send AWS authorization request').disabled).toBe(true);
+    await click(button('Stop checking'));
+    expect(button('Send AWS authorization request').disabled).toBe(false);
+    expect(button('Deploy firm').disabled).toBe(true);
+  });
+
+  it('keeps AWS email visible if configuration discovery fails and supports retry', async () => {
+    await click(button('Its own VM'));
+    api.mockRejectedValueOnce(new Error('Unavailable'));
+    await change(field('Cloud provider').querySelector('select')!, 'aws');
+    expect(field('AWS administrator email')).toBeDefined();
+    expect(button('Send AWS authorization request').disabled).toBe(true);
+    expect(mount.textContent).toContain('Could not check AWS invitation settings');
+    api.mockResolvedValueOnce({ managed: true, brokerRoleArn: '', invitationIssues: [] });
+    await click(button('Retry configuration check'));
+    expect(mount.textContent).not.toContain('Could not check AWS invitation settings');
   });
 
   it('exposes the mail error and allows retry and manual download', async () => {

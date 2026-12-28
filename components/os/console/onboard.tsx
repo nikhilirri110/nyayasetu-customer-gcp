@@ -37,6 +37,9 @@ export function ConsoleOnboard() {
   const [approvalEmail, setApprovalEmail] = React.useState('');
   const [request, setRequest] = React.useState<{ id: string; key: string } | null>(null);
   const [managed, setManaged] = React.useState(false);
+  const [invitationIssues, setInvitationIssues] = React.useState<string[] | null>(null);
+  const [invitationConfigError, setInvitationConfigError] = React.useState(false);
+  const [invitationRetry, setInvitationRetry] = React.useState(0);
   type Network = { vpcId: string; subnetId: string; zone: string };
   const [networks, setNetworks] = React.useState<Network[]>([]);
   const accountReady = /^\d{12}$/.test(aws.accountId) && /^[a-z]{2}-[a-z]+-\d$/.test(aws.region);
@@ -58,13 +61,22 @@ export function ConsoleOnboard() {
     } finally { setBusy(false); }
   };
   React.useEffect(() => {
-    if (where === 'type3' && cloud === 'aws') {
-      void consoleApi<{ brokerRoleArn: string; managed: boolean }>('/type3/verify-aws').then(r => {
-        setBrokerArn(r.brokerRoleArn);
-        setManaged(r.managed);
-      }).catch(() => setBrokerArn(''));
-    }
-  }, [where, cloud]);
+    setInvitationIssues(null);
+    setInvitationConfigError(false);
+    if (where !== 'type3' || cloud !== 'aws') return;
+    const controller = new AbortController();
+    void consoleApi<{ brokerRoleArn: string; managed: boolean; invitationIssues: string[] }>('/type3/verify-aws', { signal: controller.signal }).then(r => {
+      if (controller.signal.aborted) return;
+      setBrokerArn(r.brokerRoleArn || '');
+      setManaged(r.managed === true);
+      // A stale or unavailable server cannot claim that sending is ready.
+      if (!Array.isArray(r.invitationIssues)) { setInvitationConfigError(true); return; }
+      setInvitationIssues(r.invitationIssues);
+    }).catch(() => {
+      if (!controller.signal.aborted) { setBrokerArn(''); setManaged(false); setInvitationConfigError(true); }
+    });
+    return () => controller.abort();
+  }, [where, cloud, invitationRetry]);
   const changeAws = (key: keyof typeof aws, value: string) => {
     const v = value.trim();
     setRequest(null);
@@ -143,7 +155,11 @@ export function ConsoleOnboard() {
     ? 'Choose 50–2,000 ' + (cloud === 'aws' ? 'GiB' : 'GB') + ' in increments of 10.' : '';
 
   const approvalKey = JSON.stringify([aws.accountId, aws.region, aws.machineType, disk, name, sub]);
+  const invitationReady = invitationIssues?.length === 0 && !invitationConfigError;
+  const awsEmailReady = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(approvalEmail.trim()) && approvalEmail.trim().length <= 254;
+  const canSendAws = invitationReady && accountReady && awsEmailReady && name.trim().length >= 2 && !!sub && !subError && !diskError && !request;
   const sendRequest = async () => {
+    if (!canSendAws || busy) return;
     setBusy(true);
     setVerification('');
     try {
@@ -151,11 +167,12 @@ export function ConsoleOnboard() {
         accountId: aws.accountId, region: aws.region, machineType: aws.machineType,
         name, sub, disk, email: approvalEmail.trim(),
       } });
+      if (result.sent !== true || !/^[a-f0-9]{24}$/.test(result.approval)) throw new Error('Email delivery was not confirmed. Retry the request.');
       sessionStorage.setItem('ns:approval:' + approvalKey, result.approval);
       setRequest({ id: result.approval, key: approvalKey });
       setNetworks([]);
       setAws(a => ({ ...a, externalId: '', roleArn: '', vpcId: '', subnetId: '' }));
-      setVerification('Email sent. Waiting for AWS approval...');
+      setVerification('Authorization email sent. Waiting for AWS approval...');
     } catch (e: any) { setVerification(e.message || 'Could not send email'); }
     finally { setBusy(false); }
   };
@@ -185,7 +202,7 @@ export function ConsoleOnboard() {
         setRequest(null);
       } catch (e: any) {
         if (controller.signal.aborted) return;
-        if (e.status !== 502) { setVerification(e.message); setRequest(null); return; }
+        if (e.status !== 502) { sessionStorage.removeItem('ns:approval:' + approvalKey); setVerification(e.message); setRequest(null); return; }
         setVerification('Waiting for AWS access. If the stack is complete, check the worker and role trust.');
         timer = setTimeout(check, 20000);
       }
@@ -298,17 +315,27 @@ export function ConsoleOnboard() {
                 <Input required type="number" min={50} max={2000} step={10} value={disk} onChange={e => setDisk(Number(e.target.value))} />
               </Field>
               {managed && <p className="text-sm">Nyaya Setu manages Google AI. No customer Google keys or environment upload required.</p>}
-              {managed && <div className="space-y-3 rounded-lg border p-3">
-                <Field label="AWS administrator email" hint="The administrator reviews the permissions in AWS. The link expires in 24 hours.">
-                  <Input value={approvalEmail} onChange={e => setApprovalEmail(e.target.value)} placeholder="cloud-admin@example.com" />
+              <div className="space-y-3 rounded-lg border p-3">
+                <Field label="AWS administrator email" hint="Send a secure 24-hour authorization link to the customer AWS administrator, separate from the first firm admin.">
+                  <Input type="text" inputMode="email" autoComplete="email" disabled={!!request} value={approvalEmail} onChange={e => setApprovalEmail(e.target.value)} placeholder="cloud-admin@example.com" />
                 </Field>
-                <Button type="button" disabled={!accountReady || !approvalEmail || !name || !sub || !!subError || !!diskError || !!request}
-                  onClick={sendRequest}>Send AWS authorization request</Button>
-                {request && <Button type="button" variant="outline" onClick={() => {
-                  sessionStorage.removeItem('ns:approval:' + approvalKey);
-                  setRequest(null); setVerification('Stopped checking. The email remains valid until expiry.');
-                }}>Stop checking</Button>}
-              </div>}
+                {invitationConfigError ? <div className="space-y-2">
+                  <p className="text-sm" role="alert">Could not check AWS invitation settings. Verify the console is running the latest release.</p>
+                  <Button type="button" variant="outline" onClick={() => setInvitationRetry(i => i + 1)}>Retry configuration check</Button>
+                </div> : invitationIssues === null ? <p role="status" className="text-sm text-muted-foreground">Checking AWS invitation settings...</p> : invitationIssues.length > 0 ? <p className="text-sm" role="alert">
+                  AWS email authorization is not configured. Ask the console operator to configure {invitationIssues.join(', ')} (see the AWS direct approval guide), then restart the console and worker.
+                </p> : <p className="text-xs text-muted-foreground">The email uses the console mail service. The customer must approve in AWS before you can deploy.</p>}
+                <Button type="button" disabled={!canSendAws || busy} onClick={sendRequest}>
+                  {busy && <Loader2 className="animate-spin" />}Send AWS authorization request
+                </Button>
+                {request && <>
+                  <p className="text-sm" role="status">Authorization email sent. Waiting for customer approval.</p>
+                  <Button type="button" variant="outline" onClick={() => {
+                    sessionStorage.removeItem('ns:approval:' + approvalKey);
+                    setRequest(null); setVerification('Stopped checking. The email remains valid until expiry.');
+                  }}>Stop checking</Button>
+                </>}
+              </div>
               <details open={!managed} className="space-y-2">
                 <summary>Existing broker stack or manual setup</summary>
                 <a href="/nyayasetu-aws-customer.yaml" className="underline" download>Download customer CloudFormation template</a>

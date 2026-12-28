@@ -61,6 +61,7 @@ services:
       # Keep the GCP setup document aligned with the actual Terraform worker identity.
       TYPE3_WORKER_SERVICE_ACCOUNT_EMAIL: ${TYPE3_WORKER_SERVICE_ACCOUNT_EMAIL:-}
       TYPE3_AWS_AI_POOL: ${TYPE3_AWS_AI_POOL:-}
+      TYPE3_AWS_AI_EMAIL: ${TYPE3_AWS_AI_EMAIL:-}
       TYPE3_AWS_GOOGLE_SUBJECT: ${TYPE3_AWS_GOOGLE_SUBJECT:-}
       SMTP_HOST: ${SMTP_HOST:-}
       SMTP_PORT: ${SMTP_PORT:-587}
