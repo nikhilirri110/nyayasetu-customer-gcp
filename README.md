@@ -72,6 +72,104 @@ feature. The main console's production credentials are never an implicit
 fallback. See [GCP onboarding](docs/TYPE3-CUSTOMER-OWNED-GCP.md) and
 [AWS onboarding](docs/TYPE3-CUSTOMER-AWS.md).
  
+## AWS authorization email: missing configuration
+
+If the console reports **AWS email authorization is not configured** and lists
+`TYPE3_AWS_AI_POOL`, `TYPE3_AWS_AI_EMAIL` or `TYPE3_AWS_GOOGLE_SUBJECT`, complete
+this one-time operator setup for the **direct AWS managed-Gemini** flow. These
+are Google identity settings, not AWS access keys or per-customer credentials.
+
+### 1. Find the actual worker identity
+
+On the main console GCE VM (not the customer VM), run:
+
+```bash
+curl -fsS -H 'Metadata-Flavor: Google' \
+  http://metadata.google.internal/computeMetadata/v1/instance/service-accounts/default/email
+```
+
+Use the returned service account email as WORKER_EMAIL. It must match the
+identity that obtains the Google identity token for the Terraform worker.
+
+### 2. Generate the configuration values
+
+Review [AWS direct approval](docs/AWS-DIRECT-APPROVAL.md) and
+[setup-managed-aws.sh](deploy/nyayasetu/setup-managed-aws.sh) first. In an
+authorized GCP administrator's Cloud Shell with this release checked out, run
+the following, replacing the two example values with the actual dedicated AI
+test project and the worker email from step 1:
+
+```bash
+export AI_PROJECT="your-operator-ai-project"
+export WORKER_EMAIL="your-worker@your-project.iam.gserviceaccount.com"
+bash deploy/nyayasetu/setup-managed-aws.sh
+```
+
+The script enables the required Google APIs and creates the dedicated pool,
+runtime service account and scoped IAM grants if needed. It prints the actual
+three settings to add to the server. Their format is:
+
+```dotenv
+TYPE3_AWS_AI_POOL=projects/PROJECT_NUMBER/locations/global/workloadIdentityPools/ns-managed-aws
+TYPE3_AWS_AI_EMAIL=ns-aws-runtime@AI_PROJECT.iam.gserviceaccount.com
+TYPE3_AWS_GOOGLE_SUBJECT=NUMERIC_SERVICE_ACCOUNT_UNIQUE_ID
+```
+
+Use the script's output, not these placeholders. The project number is numeric
+and the Google subject is the worker service account's numeric unique ID, not
+its email or the VM's instance ID. Do not grant administrator permissions to the
+worker just to run setup. Keep the pool dedicated to this workflow.
+
+### 3. Update the console environment
+
+On the main console server, edit `/opt/nyayasetu/console/.env` and add or replace
+the three lines with the actual values. Preserve the existing worker signing
+key, state bucket, database credentials, SMTP settings and all other
+configuration.
+
+The managed AI source must be a worker-readable Secret Manager resource
+(`TYPE3_AWS_AI_ENV` or `TYPE3_SOURCE_BASE_ENV_SECRET`) containing the reviewed
+Gemini test configuration. Do not point it to unrelated production secrets.
+The AWS authorization email itself uses the console's existing PocketBase
+SMTP settings. The console URL must use HTTPS. See the direct approval guide
+for the full configuration and IAM requirements.
+
+### 4. Apply settings and verify
+
+Back up the console database and wait for active Terraform jobs to finish.
+If the latest code images are already built, changing environment variables
+alone does not require rebuilding them. On the console VM:
+
+```bash
+cd /opt/nyayasetu/src
+export NS_HOME=/opt/nyayasetu
+
+./deploy/nyayasetu/ns console-up "$(cat .ns-version)"
+
+docker compose \
+  --env-file /opt/nyayasetu/console/.env \
+  -f deploy/nyayasetu/terraform-worker/compose.yml \
+  up -d --force-recreate
+
+bash deploy/nyayasetu/terraform-worker/check-config.sh \
+  /opt/nyayasetu/console/.env --aws
+
+docker ps --format 'table {{.Names}}\t{{.Image}}\t{{.Status}}'
+```
+
+If updating the code as well, first pull the reviewed feature branch, write
+`git rev-parse --short=12 HEAD > .ns-version`, run `./deploy/nyayasetu/ns build`,
+and use `up -d --build --force-recreate` for the worker. Ensure
+`TYPE3_GIT_REF` points to that reviewed branch or release for new customer VMs.
+Never run `docker compose down -v` for an upgrade.
+
+Refresh the browser, fill the required firm and AWS fields, and send the
+authorization request. A readiness check confirms configuration presence, not
+live IAM permissions or email delivery. Customer approval and successful
+access verification are still required before VM creation. This setup does
+not modify the production LLM settings or enable direct AWS uploads of a
+customer-specific environment.
+
 ## Architecture at a glance
 
 CouncilGPT is **three runtime pieces** plus PocketBase, all in GCP project
