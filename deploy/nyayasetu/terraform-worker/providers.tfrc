@@ -1,0 +1,9 @@
+# Unpacked, build-time verified providers are shared read-only by all jobs.
+# Deliberately omit a direct installation method: lockfile changes require a
+# rebuilt worker and never cause an unplanned runtime provider download.
+provider_installation {
+  filesystem_mirror {
+    path    = "/opt/nyayasetu/terraform-providers"
+    include = ["registry.terraform.io/hashicorp/aws", "registry.terraform.io/hashicorp/google"]
+  }
+}

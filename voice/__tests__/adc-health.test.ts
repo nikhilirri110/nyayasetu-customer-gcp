@@ -33,11 +33,14 @@ let port = 0;
 let tokenMode: 'ok' | 'denied' = 'ok';
 let tokenRequests = 0;
 let emptyHome = '';
+let restoreMetadata: (() => void) | undefined;
 
 beforeAll(async () => {
   emptyHome = await mkdtemp(path.join(tmpdir(), 'ns-adc-'));
-  process.env.HOME = emptyHome;
-  process.env.APPDATA = emptyHome;
+  vi.stubEnv('HOME', emptyHome);
+  vi.stubEnv('APPDATA', emptyHome);
+  vi.stubEnv('GOOGLE_APPLICATION_CREDENTIALS', undefined);
+  vi.stubEnv('google_application_credentials', undefined);
   metadata = createServer((req, res) => {
     if ((req.url || '').includes('/service-accounts/default/token')) {
       tokenRequests += 1;
@@ -57,23 +60,30 @@ beforeAll(async () => {
   });
   await new Promise<void>((resolve) => metadata.listen(0, '127.0.0.1', () => resolve()));
   port = (metadata.address() as { port: number }).port;
-  process.env.GCE_METADATA_HOST = `127.0.0.1:${port}`;
-  // gcp-metadata remembers its last availability probe for the process, and
-  // another test file may have already answered "not on GCE" there. Warm it up
-  // here, once, so the timed credential probe below does not pay for it.
-  try {
-    const gcpMetadata = require('gcp-metadata');
+  vi.stubEnv('GCE_METADATA_HOST', `127.0.0.1:${port}`);
+  vi.stubEnv('GCE_METADATA_IP', undefined);
+  vi.stubEnv('METADATA_SERVER_DETECTION', 'ping-only');
+  if (hasGoogleAuth) {
+    // Use the exact metadata library loaded by GoogleAuth. Only pin host
+    // residency; GoogleAuth still probes loopback and fetches a real token
+    // from the fake server. OS BIOS/MAC probing is nondeterministic and can
+    // throw EPERM in restricted CI environments.
+    const gcpMetadata = createRequire(require.resolve('google-auth-library'))('gcp-metadata');
+    const previousResidency = gcpMetadata.gcpResidencyCache;
+    restoreMetadata = () => {
+      gcpMetadata.resetIsAvailableCache();
+      gcpMetadata.gcpResidencyCache = previousResidency;
+    };
+    gcpMetadata.setGCPResidency(false);
     gcpMetadata.resetIsAvailableCache();
-    await gcpMetadata.isAvailable({ timeout: 20_000 });
-  } catch {
-    // Older google-auth-library bundles the helper differently; the probe below
-    // still exercises the real path.
+    expect(await gcpMetadata.isAvailable()).toBe(true);
   }
 }, 30_000);
 
 afterAll(async () => {
   await new Promise<void>((resolve) => metadata.close(() => resolve()));
-  delete process.env.GCE_METADATA_HOST;
+  restoreMetadata?.();
+  vi.unstubAllEnvs();
   if (emptyHome) await rm(emptyHome, { recursive: true, force: true });
 });
 
@@ -84,7 +94,6 @@ afterEach(() => {
 
 describe.skipIf(!hasGoogleAuth)('voice gateway Google credentials', () => {
   it('is ready through ADC when no key file is configured', async () => {
-    delete process.env.GOOGLE_APPLICATION_CREDENTIALS;
     tokenRequests = 0;
     vi.resetModules();
     // Unbounded here on purpose: the health endpoint time-bounds this probe, so
@@ -104,7 +113,6 @@ describe.skipIf(!hasGoogleAuth)('voice gateway Google credentials', () => {
   }, 30_000);
 
   it('stays alive but reports not ready when the metadata server refuses a token', async () => {
-    delete process.env.GOOGLE_APPLICATION_CREDENTIALS;
     tokenMode = 'denied';
     tokenRequests = 0;
     vi.resetModules();
@@ -120,4 +128,3 @@ describe.skipIf(!hasGoogleAuth)('voice gateway Google credentials', () => {
     expect(body.detail).toMatch(/Application Default Credentials/);
   }, 30_000);
 });
-

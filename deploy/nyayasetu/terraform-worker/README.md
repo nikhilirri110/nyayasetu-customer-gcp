@@ -16,7 +16,12 @@ docker compose -f deploy/nyayasetu/terraform-worker/compose.yml build
 Run on a GCE host with a dedicated attached worker service account and ADC.
 The container uses a pinned Terraform binary and checked-in provider lockfile,
 runs non-root with a read-only root filesystem and bounded temporary storage,
-and has no Docker socket or credential-file mount. For local development, use ADC from
+and has no Docker socket or credential-file mount. Both locked AWS and Google
+providers are installed and validated when the image is built. A read-only
+unpacked filesystem mirror (`/opt/nyayasetu/terraform-providers`) lets concurrent
+jobs use those same provider binaries without duplicating them in `/tmp`. Rebuild
+the worker image whenever either provider lockfile changes; runtime installs from
+the public registry are deliberately disabled. For local development, use ADC from
 `gcloud auth application-default login`; never put a service-account JSON file
 in the container. `TYPE3_WORKER_SERVICE_ACCOUNT_EMAIL` must identify the
 attached worker identity and is used only to grant that identity access to
