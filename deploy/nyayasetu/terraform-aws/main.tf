@@ -34,6 +34,7 @@ locals {
     region                 = var.region
     secret_id              = aws_secretsmanager_secret.firm.arn
     managed_ai             = tostring(var.managed_ai)
+    managed_google_project = var.managed_google_project
     google_wif_b64         = var.google_wif_b64
     customer_env           = tostring(var.customer_env)
     voice_enabled          = tostring(var.voice_enabled)

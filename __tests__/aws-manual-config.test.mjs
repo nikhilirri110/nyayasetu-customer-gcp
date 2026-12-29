@@ -56,3 +56,11 @@ it('rejects incomplete opt-in managed AI settings',()=>{
   expect(result.status).not.toBe(0);
   expect(result.stderr).toContain('TYPE3_AWS_AI_EMAIL');
 });
+
+it('managed Google authentication needs the pool but not a managed text-model source',()=>{
+  worker.TYPE3_AWS_AI_MODE=consoleEnv.TYPE3_AWS_AI_MODE='managed_google';
+  delete worker.TYPE3_SOURCE_BASE_ENV_SECRET;
+  expect(run('--aws-manual').status).toBe(0);
+  delete worker.TYPE3_AWS_AI_POOL;
+  expect(run('--aws-manual').stderr).toContain('TYPE3_AWS_AI_POOL');
+});

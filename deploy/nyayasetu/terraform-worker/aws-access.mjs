@@ -93,7 +93,7 @@ export async function awsGoogleConfig(config, account, secrets) {
   finally { data.fill(0); }
 }
 
-export async function verifyAwsAccess(target, config, secrets, aiMode = 'managed', { credentials = customerCredentials, command = awsCommand } = {}) {
+export async function verifyAwsAccess(target, config, secrets, aiMode = 'managed', { credentials = customerCredentials, command = awsCommand, poolCheck = checkPool } = {}) {
   const checks = [];
   const check = (id, ok, detail) => checks.push({ id, ok, detail });
   let env;
@@ -108,7 +108,11 @@ export async function verifyAwsAccess(target, config, secrets, aiMode = 'managed
     check('route', !!routes?.some(r => r.Routes?.some(v => v.DestinationCidrBlock === '0.0.0.0/0' && v.GatewayId?.startsWith('igw-') && v.State === 'active')), 'Subnet requires an active internet gateway route.');
   } catch { check('network', false, 'Check EC2 subnet and route table read permissions.'); }
   if (directAudience(target)) {
-    if (aiMode === 'customer') {
+    if (aiMode === 'customer' || aiMode === 'managed_google') {
+      if (aiMode === 'managed_google') {
+        try { await poolCheck(config); check('google', true, 'Managed Google federation pool is active.'); }
+        catch { check('google', false, 'Check the managed Google pool and worker permissions.'); }
+      }
       let sourceReady = false;
       try {
         const metadata = JSON.parse((await command(['secretsmanager','describe-secret','--secret-id','ns-' + target.externalId.slice(0,15) + '-base-env'], env)).stdout);
@@ -121,7 +125,7 @@ export async function verifyAwsAccess(target, config, secrets, aiMode = 'managed
       }
       return { ok: checks.every(c => c.ok), checks, sourceReady, aiMode };
     }
-    try { await checkPool(config); check('google', true, 'Managed federation pool is active.'); }
+    try { await poolCheck(config); check('google', true, 'Managed federation pool is active.'); }
     catch { check('google', false, 'Check the managed AI pool and worker permissions.'); }
     try {
       const data = await applicationEnvironment(config, target.accountId, secrets);

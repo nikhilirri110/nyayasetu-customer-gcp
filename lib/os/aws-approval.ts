@@ -24,21 +24,25 @@ export type InvitationDetails = z.infer<typeof Invitation>;
 const templateUrlPattern = /^https:\/\/[a-z0-9-]+\.s3[.-][a-z0-9-]+\.amazonaws\.com\/[^\s#]+$/;
 export function awsInvitationIssues(env: Readonly<Record<string, string | undefined>> = process.env): string[] {
   const issues: string[] = [];
-  if ((env.TYPE3_AWS_AI_POOL || env.TYPE3_AWS_AI_EMAIL || env.TYPE3_AWS_AI_ENV) && !/^projects\/\d+\/locations\/global\/workloadIdentityPools\/[a-z0-9-]{4,32}$/.test(env.TYPE3_AWS_AI_POOL || '')) issues.push('TYPE3_AWS_AI_POOL');
-  if ((env.TYPE3_AWS_AI_POOL || env.TYPE3_AWS_AI_EMAIL || env.TYPE3_AWS_AI_ENV) && !/^[a-z0-9-]+@[a-z0-9-]+\.iam\.gserviceaccount\.com$/.test(env.TYPE3_AWS_AI_EMAIL || '')) issues.push('TYPE3_AWS_AI_EMAIL');
+  const explicit = env.TYPE3_AWS_AI_MODE;
+  if (explicit && !['customer', 'managed_google', 'managed'].includes(explicit)) issues.push('TYPE3_AWS_AI_MODE');
+  const needsPool = configuredAwsMode(env) !== 'customer';
+  if (needsPool && !/^projects\/\d+\/locations\/global\/workloadIdentityPools\/[a-z0-9-]{4,32}$/.test(env.TYPE3_AWS_AI_POOL || '')) issues.push('TYPE3_AWS_AI_POOL');
+  if (needsPool && !/^[a-z0-9-]+@[a-z0-9-]+\.iam\.gserviceaccount\.com$/.test(env.TYPE3_AWS_AI_EMAIL || '')) issues.push('TYPE3_AWS_AI_EMAIL');
   if (env.TYPE3_AWS_GOOGLE_SUBJECT && !/^\d{15,25}$/.test(env.TYPE3_AWS_GOOGLE_SUBJECT)) issues.push('TYPE3_AWS_GOOGLE_SUBJECT');
   if (!/^https:\/\/[a-zA-Z0-9.-]+$/.test(env.APP_URL || '')) issues.push('APP_URL (CONSOLE_DOMAIN)');
   if (env.TYPE3_AWS_TEMPLATE_URL && !templateUrlPattern.test(env.TYPE3_AWS_TEMPLATE_URL)) issues.push('TYPE3_AWS_TEMPLATE_URL (optional)');
   return issues;
 }
 
-export type AwsAiMode = 'managed' | 'customer';
+export type AwsAiMode = 'managed' | 'managed_google' | 'customer';
 export function configuredAwsMode(env: Readonly<Record<string, string | undefined>> = process.env): AwsAiMode {
+  if (env.TYPE3_AWS_AI_MODE === 'managed_google' || env.TYPE3_AWS_AI_MODE === 'managed' || env.TYPE3_AWS_AI_MODE === 'customer') return env.TYPE3_AWS_AI_MODE;
   return env.TYPE3_AWS_AI_POOL || env.TYPE3_AWS_AI_EMAIL || env.TYPE3_AWS_AI_ENV ? 'managed' : 'customer';
 }
 // Existing direct approvals/firm records predate this field and used managed Gemini.
 export function approvalMode(mode: unknown): AwsAiMode {
-  return mode === 'customer' ? 'customer' : 'managed';
+  return mode === 'customer' || mode === 'managed_google' ? mode : 'managed';
 }
 export async function awsGoogleSubject(env: Readonly<Record<string, string | undefined>> = process.env): Promise<string> {
   const override = env.TYPE3_AWS_GOOGLE_SUBJECT;

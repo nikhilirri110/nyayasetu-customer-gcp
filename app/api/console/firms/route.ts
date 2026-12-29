@@ -70,7 +70,7 @@ export const POST = handle(async (req: Request) => {
       }
       const report = await verifyAws(b.aws, false, awsAiMode);
       if (report.ok !== true) throw new HttpError(400, 'Customer AWS access verification failed');
-      if (awsAiMode === 'customer' && report.sourceReady !== true) throw new HttpError(409, 'Upload the customer environment file and verify it before deploying.');
+      if ((awsAiMode === 'customer' || awsAiMode === 'managed_google') && report.sourceReady !== true) throw new HttpError(409, 'Upload the customer environment file and verify it before deploying.');
     } else if (b.customer) {
       const report = await verifyCustomer(b.customer);
       if (report.ok !== true) throw new HttpError(400, 'Customer GCP access verification failed');

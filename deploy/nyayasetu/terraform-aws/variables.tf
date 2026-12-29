@@ -36,3 +36,11 @@ variable "approval_id" {
   type    = string
   default = ""
 }
+variable "managed_google_project" {
+  type    = string
+  default = ""
+  validation {
+    condition     = var.managed_google_project == "" || can(regex("^[a-z][a-z0-9-]{4,28}[a-z0-9]$", var.managed_google_project))
+    error_message = "Use an authorized Google project ID."
+  }
+}

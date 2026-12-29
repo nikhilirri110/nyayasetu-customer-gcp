@@ -100,6 +100,51 @@ both managed AI variables and the reviewed AI source as described in the
 [managed Gemini setup](docs/AWS-DIRECT-APPROVAL.md#optional-operator-managed-gemini).
 Legacy broker and customer-owned GCP deployments are unchanged.
 
+### Managed Google authentication with customer-owned application settings
+
+If Voice should work automatically on customer-owned AWS VMs while the uploaded
+file still selects the text LLM provider, configure a dedicated operator Google
+project once with `deploy/nyayasetu/setup-managed-aws.sh`. Run that script as an
+authorized GCP administrator with `AI_PROJECT` (the project billed for Google
+models) and `WORKER_EMAIL` (the central VM service account) set. It enables the
+required APIs and creates/reuses a restricted federation pool and prediction
+service account. Use a reviewed dedicated project; its operator is responsible
+for Google AI charges, quotas and monitoring.
+
+On the central VM, add the returned pool and runtime email plus the explicit
+mode to `/opt/nyayasetu/console/.env`:
+
+```dotenv
+TYPE3_AWS_AI_MODE=managed_google
+TYPE3_AWS_AI_POOL=projects/PROJECT_NUMBER/locations/global/workloadIdentityPools/ns-managed-aws
+TYPE3_AWS_AI_EMAIL=ns-aws-runtime@AI_PROJECT.iam.gserviceaccount.com
+```
+
+Replace both example project placeholders with the script output. The Google
+subject is still discovered automatically; `TYPE3_AWS_AI_ENV` is unnecessary
+in this mode. Rebuild the console and worker, and publish the reviewed Git ref
+before starting new authorizations. New AWS approvals pin `managed_google`.
+Upload the customer's complete `.env` after AWS access verification; its bytes
+are retained unchanged, its text model and SMTP are not overridden, and Voice
+is enabled by default. The worker creates a provider for the specific approved
+AWS runtime role and passes only keyless WIF configuration (not a service
+account key or token) to the VM. The Voice gateway and application Google
+transcription use the managed runtime project. Set `VOICE_GCP_LOCATION` and
+`VOICE_LIVE_MODEL` to a supported configuration for that project. If using
+Gemini for text as well, set `GEMINI_PROJECT` to a project the managed runtime
+can access. The worker verifies startup and Voice ADC when Voice is enabled.
+
+To retain customer-provided Google credentials explicitly, select
+`TYPE3_AWS_AI_MODE=customer` (keep any needed legacy federation variables for
+existing managed firms). Full operator-managed Gemini remains available with
+`TYPE3_AWS_AI_MODE=managed` and the existing source configuration.
+Existing approvals/firm records keep their original mode. A VM whose previous
+customer-mode first boot failed before Docker requires the original customer
+credentials, or a new managed-Google approval and deployment. Do not change
+its mode in the database or assume a retry will rerun EC2 user data. Remove a
+failed disposable test firm through the console only after confirming its
+resources/data can be deleted; preserve the uploaded file for the new approval.
+
 ### Rebuild and verify
 
 On the central VM, after a verified database backup and with no active jobs:

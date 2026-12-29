@@ -88,3 +88,9 @@ it('accepts direct uploads only on the dedicated signed worker endpoint', async 
   expect(await verify(payload,true,'/customer-env/aws-direct')).toEqual({status:200, body:{ok:true}});
   expect(verifier.uploadEnv).toHaveBeenCalledExactlyOnceWith(payload);
 });
+
+it('passes a signed managed Google mode but rejects unknown modes', async () => {
+  expect((await verify({cloud:'aws',target:awsTarget,aiMode:'managed_google'})).status).toBe(200);
+  expect(verifier.verifyAws).toHaveBeenCalledExactlyOnceWith(awsTarget,'managed_google');
+  expect((await verify({cloud:'aws',target:awsTarget,aiMode:'unexpected'})).status).toBe(400);
+});

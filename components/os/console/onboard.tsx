@@ -36,9 +36,11 @@ export function ConsoleOnboard() {
   const [brokerArn, setBrokerArn] = React.useState('');
   const [approvalEmail, setApprovalEmail] = React.useState('');
   const [request, setRequest] = React.useState<{ id: string; key: string; manual?: boolean; reviewUrl?: string } | null>(null);
-  const [managed, setManaged] = React.useState(false);
+  type AwsMode = 'managed' | 'managed_google' | 'customer';
+  const [configuredMode, setConfiguredMode] = React.useState<AwsMode>('customer');
   const [awsEnvReady, setAwsEnvReady] = React.useState(false);
-  const [approvedMode, setApprovedMode] = React.useState<"managed" | "customer" | null>(null);
+  const [approvedMode, setApprovedMode] = React.useState<AwsMode | null>(null);
+  const effectiveMode = approvedMode ?? configuredMode;
   const [invitationIssues, setInvitationIssues] = React.useState<string[] | null>(null);
   const [invitationConfigError, setInvitationConfigError] = React.useState(false);
   const [invitationRetry, setInvitationRetry] = React.useState(0);
@@ -67,15 +69,15 @@ export function ConsoleOnboard() {
     setInvitationConfigError(false);
     if (where !== 'type3' || cloud !== 'aws') return;
     const controller = new AbortController();
-    void consoleApi<{ brokerRoleArn: string; managed: boolean; invitationIssues: string[] }>('/type3/verify-aws', { signal: controller.signal }).then(r => {
+    void consoleApi<{ brokerRoleArn: string; managed: boolean; aiMode?: AwsMode; invitationIssues: string[] }>('/type3/verify-aws', { signal: controller.signal }).then(r => {
       if (controller.signal.aborted) return;
       setBrokerArn(r.brokerRoleArn || '');
-      setManaged(r.managed === true);
+      setConfiguredMode(r.aiMode === 'managed_google' ? 'managed_google' : r.managed === true ? 'managed' : 'customer');
       // A stale or unavailable server cannot claim that sending is ready.
       if (!Array.isArray(r.invitationIssues)) { setInvitationConfigError(true); return; }
       setInvitationIssues(r.invitationIssues);
     }).catch(() => {
-      if (!controller.signal.aborted) { setBrokerArn(''); setManaged(false); setInvitationConfigError(true); }
+      if (!controller.signal.aborted) { setBrokerArn(''); setConfiguredMode('customer'); setInvitationConfigError(true); }
     });
     return () => controller.abort();
   }, [where, cloud, invitationRetry]);
@@ -183,8 +185,8 @@ export function ConsoleOnboard() {
   const [voice, setVoice] = React.useState(true);
   const [voiceTouched, setVoiceTouched] = React.useState(false);
   React.useEffect(() => {
-    if (!voiceTouched && invitationIssues?.length === 0) setVoice(where === "type3" && cloud === "aws" && awsDirect ? managed : true);
-  }, [voiceTouched, where, cloud, invitationIssues, managed, awsDirect]);
+    if (!voiceTouched) setVoice(where === "type3" && cloud === "aws" && awsDirect ? effectiveMode !== "customer" : true);
+  }, [voiceTouched, where, cloud, effectiveMode, awsDirect]);
   const [causelists, setCauselists] = React.useState(true);
   const [busy, setBusy] = React.useState(false);
   const [error, setError] = React.useState('');
@@ -245,7 +247,7 @@ export function ConsoleOnboard() {
         setNetworks(result.networks);
         setAws(result.target);
         setApprovedMode(result.report.aiMode || null);
-        setAwsEnvReady(result.report.sourceReady !== false);
+        setAwsEnvReady(result.report.aiMode === "customer" || result.report.aiMode === "managed_google" ? result.report.sourceReady === true : result.report.sourceReady !== false);
         setVerification(result.report.ok ? 'Access verified' :
           result.report.checks.filter((c: any) => !c.ok).map((c: any) => c.detail).join(' '));
         setRequest(null);
@@ -271,7 +273,7 @@ export function ConsoleOnboard() {
       setNetworks(result.networks);
       setAws(result.target);
       setApprovedMode(result.report.aiMode || null);
-      setAwsEnvReady(result.report.sourceReady !== false);
+      setAwsEnvReady(result.report.aiMode === "customer" || result.report.aiMode === "managed_google" ? result.report.sourceReady === true : result.report.sourceReady !== false);
       setVerification(result.report.ok ? 'Access verified' :
         'Verification failed: ' + (result.report.checks || []).filter((c: any) => !c.ok).map((c: any) => c.detail).join(', '));
       setRequest(null);
@@ -334,14 +336,14 @@ export function ConsoleOnboard() {
     try {
       const report = await consoleApi('/type3/verify-aws', { json: aws });
       setApprovedMode(report.aiMode || null);
-      setAwsEnvReady(report.sourceReady !== false);
+      setAwsEnvReady(report.aiMode === "customer" || report.aiMode === "managed_google" ? report.sourceReady === true : report.sourceReady !== false);
       setVerification(report.ok ? 'Access verified' : 'Verification failed: ' + (report.checks || []).filter((c: any) => !c.ok).map((c: any) => c.detail).join(', '));
     } catch (e: any) { setVerification(e.message || 'Verification failed'); }
     finally { setBusy(false); }
   };
-  const directCustomerMode = awsDirect && (approvedMode ? approvedMode === "customer" : !managed);
+  const directCustomerMode = awsDirect && effectiveMode !== "managed";
   const environmentUpload = customerDeployment && <div className="space-y-3 rounded-lg border p-3">
-    <Field label={directCustomerMode ? "Customer environment file (required)" : "Customer environment file (optional)"} hint={directCustomerMode ? 'After AWS access verification, upload your approved .env directly to AWS. Your model and integration settings are used unchanged. No operator settings are inherited.' : awsDirect ? 'After AWS authorization and access verification, upload directly to the customer’s AWS Secrets Manager. Managed Google AI settings are retained. Leave empty for managed defaults.' : 'Upload a customer-specific .env file (up to 64 KB), or use an existing customer secret. Missing values are not inherited from the main console.'}>
+    <Field label={directCustomerMode ? "Customer environment file (required)" : "Customer environment file (optional)"} hint={directCustomerMode ? (effectiveMode === 'managed_google' ? 'Upload your own complete application .env. Voice uses managed Google authentication; you do not need to upload a Google credential or change your text-model provider.' : 'After AWS access verification, upload your approved .env directly to AWS. Your model and integration settings are used unchanged. No operator settings are inherited.') : awsDirect ? 'After AWS authorization and access verification, upload directly to the customer’s AWS Secrets Manager. Managed Google AI settings are retained. Leave empty for managed defaults.' : 'Upload a customer-specific .env file (up to 64 KB), or use an existing customer secret. Missing values are not inherited from the main console.'}>
       <Input ref={envInput} key={customerKey} disabled={locked || !directUploadReady || !uploadModeReady} type="file" accept=".env,.txt,text/plain" onChange={e => {
         setEnvFile(e.target.files?.[0] || null); setUploadedFor(''); setUploadMessage('');
       }} />
@@ -427,7 +429,7 @@ export function ConsoleOnboard() {
               <Field label="EBS root volume (GiB)" hint={diskError || 'gp3 · 50–2,000 GiB'}>
                 <Input required type="number" min={50} max={2000} step={10} value={disk} onChange={e => setDisk(Number(e.target.value))} />
               </Field>
-              {(approvedMode ? approvedMode === "managed" : managed) ? <p className="text-sm">Nyaya Setu manages Google AI. Optional customer environment files are uploaded after authorization.</p> : <p className="text-sm">Use your own application environment and AI provider. Upload the approved .env after AWS authorization. Google credentials are only needed for Google-backed features such as voice.</p>}
+              {effectiveMode === "managed" ? <p className="text-sm">Nyaya Setu manages Google AI. Optional customer environment files are uploaded after authorization.</p> : effectiveMode === "managed_google" ? <p className="text-sm">Managed Google authentication for Voice. Upload your own application environment; your text-model provider is not changed.</p> : <p className="text-sm">Use your own application environment and AI provider. Upload the approved .env after AWS authorization. Google credentials are only needed for Google-backed features such as voice.</p>}
               <div className="space-y-3 rounded-lg border p-3">
                 <p className="text-sm font-medium">Manual AWS authorization (no email required)</p>
                 <p className="text-xs text-muted-foreground">Generate the customer-specific CloudFormation template, review it with the customer, create the stack in their AWS account, and then verify access.</p>
@@ -545,7 +547,7 @@ export function ConsoleOnboard() {
           <Field label="Valid until"><Input type="date" value={expires} onChange={(e) => setExpires(e.target.value)} /></Field>
           <Field label="AI budget a month (₹)" hint="0 for no cap"><Input type="number" min={0} step={500} value={budget} onChange={(e) => setBudget(Number(e.target.value))} /></Field>
         </div>
-        <Toggle checked={voice} onChange={value => { setVoiceTouched(true); setVoice(value); }} title="Voice" body="Talk to Nyaya Setu in English, Telugu or Hindi." />
+        <Toggle checked={voice} onChange={value => { setVoiceTouched(true); setVoice(value); }} title="Voice" body={where === "type3" && cloud === "aws" && awsDirect && effectiveMode === "managed_google" ? "Google authentication is provided automatically by Nyaya Setu." : where === "type3" && cloud === "aws" && awsDirect && effectiveMode === "customer" ? "Requires customer-owned Google credentials in the uploaded environment." : "Talk to Nyaya Setu in English, Telugu or Hindi."} />
         <Toggle checked={causelists} onChange={setCauselists} title="Cause lists" body="Telangana and Andhra Pradesh High Court lists each evening and at 7:00, with the 6:30 morning summary." />
         {where === 'type3' && <p className="text-xs text-muted-foreground">The license is applied when the VM finishes its first boot.</p>}
       </Panel>

@@ -42,7 +42,7 @@ export const POST = handle(async (req: Request) => {
   const lines = [
     'Please review the proposed deployment for ' + data.name + '.',
     'AWS account ' + data.accountId + ' in ' + data.region + ', ' + data.machineType + ', ' + data.disk + ' GiB.',
-    mode === 'managed' ? 'Your AWS account pays for resources. NyayaSetu manages Google AI.' : 'Your AWS account pays for resources. The application uses your approved environment and model settings.',
+    mode === 'managed' ? 'Your AWS account pays for resources. NyayaSetu manages Google AI.' : mode === 'managed_google' ? 'Your AWS account pays for resources. Your application settings are retained; NyayaSetu provides Google authentication for Voice.' : 'Your AWS account pays for resources. The application uses your approved environment and model settings.',
     'Review the permissions and approve in AWS within 24 hours:',
   ];
   const note = 'Opening this link does not grant access or start deployment. Ignore unexpected requests.';

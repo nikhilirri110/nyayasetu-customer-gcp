@@ -18,10 +18,12 @@ if sys.argv[1] in ("--aws", "--aws-manual"):
     if env.get("NS_MAIL_ROOT"):
         if not re.fullmatch(r"[0-9a-f]{64}",env.get("NS_MAIL_ROOT") or ""): bad.append("NS_MAIL_ROOT")
         if not re.fullmatch(r"[a-z0-9.-]+[.][a-z]{2,63}",env.get("NS_MAIL_DOMAIN") or ""): bad.append("CONSOLE_DOMAIN")
-    if any(env.get(k) for k in ["TYPE3_AWS_AI_EMAIL","TYPE3_AWS_AI_POOL","TYPE3_AWS_AI_ENV"]):
+    mode=env.get("TYPE3_AWS_AI_MODE") or ("managed" if any(env.get(k) for k in ["TYPE3_AWS_AI_EMAIL","TYPE3_AWS_AI_POOL","TYPE3_AWS_AI_ENV"]) else "customer")
+    if mode not in ("customer","managed_google","managed"): bad.append("TYPE3_AWS_AI_MODE")
+    if mode in ("managed_google","managed"):
         for key in ["TYPE3_AWS_AI_EMAIL","TYPE3_AWS_AI_POOL"]:
             if not env.get(key) or "REPLACE" in env[key]: bad.append(key)
-        if not (env.get("TYPE3_AWS_AI_ENV") or env.get("TYPE3_SOURCE_BASE_ENV_SECRET")):
+        if mode == "managed" and not (env.get("TYPE3_AWS_AI_ENV") or env.get("TYPE3_SOURCE_BASE_ENV_SECRET")):
             bad.append("TYPE3_SOURCE_BASE_ENV_SECRET")
 if bad: sys.exit("Invalid or missing fields: "+", ".join(sorted(set(bad))))
 print("Worker Compose inputs validated. Confirm the running identity and customer access separately.")
@@ -34,7 +36,9 @@ if [[ "${2:-}" == "--aws" || "${2:-}" == "--aws-manual" ]]; then
 import json, sys, re
 env=json.load(sys.stdin)["services"]["app"]["environment"]
 bad=[]
-if env.get("TYPE3_AWS_AI_POOL") or env.get("TYPE3_AWS_AI_EMAIL"):
+mode=env.get("TYPE3_AWS_AI_MODE") or ("managed" if any(env.get(k) for k in ["TYPE3_AWS_AI_EMAIL","TYPE3_AWS_AI_POOL","TYPE3_AWS_AI_ENV"]) else "customer")
+if mode not in ("customer","managed_google","managed"): bad.append("TYPE3_AWS_AI_MODE")
+if mode in ("managed_google","managed"):
     for key in ["TYPE3_AWS_AI_POOL","TYPE3_AWS_AI_EMAIL"]:
         if not (env.get(key) or "").strip() or "REPLACE" in env[key]: bad.append(key)
 if sys.argv[1] == "--aws":

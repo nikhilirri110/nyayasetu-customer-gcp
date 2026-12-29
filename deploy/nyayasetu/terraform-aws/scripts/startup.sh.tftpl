@@ -47,7 +47,13 @@ if [ '${customer_env}' = 'true' ]; then
   # Credentials supplied by the customer (if needed) remain only in the AWS secret and VM.
   # Never source the uploaded dotenv file as shell code.
   touch "$NS_HOME/.aws-customer"
-  if grep -q '^NS_CUSTOMER_GOOGLE_CREDENTIALS_B64=' "$NS_HOME/base.env"; then
+  if [ -n '${managed_google_project}' ]; then
+    # Operator WIF metadata includes no private key/token. Leave the uploaded secret unchanged.
+    printf '%s' '${google_wif_b64}' | base64 --decode > "$NS_HOME/secrets/gcp.json"
+    jq -e '.type == "external_account" and .credential_source.environment_id == "aws1"' "$NS_HOME/secrets/gcp.json" >/dev/null
+    printf 'NS_MANAGED_GOOGLE_PROJECT=%s\n' '${managed_google_project}' > "$NS_HOME/managed-google.env"
+    chmod 600 "$NS_HOME/managed-google.env"
+  elif grep -q '^NS_CUSTOMER_GOOGLE_CREDENTIALS_B64=' "$NS_HOME/base.env"; then
     sed -n 's/^NS_CUSTOMER_GOOGLE_CREDENTIALS_B64=//p' "$NS_HOME/base.env" | tail -1 | base64 --decode > "$NS_HOME/secrets/gcp.json"
     jq -e 'type == "object" and (.type == "service_account" or (.type == "external_account" and .credential_source.environment_id == "aws1" and .token_url == "https://sts.googleapis.com/v1/token"))' "$NS_HOME/secrets/gcp.json" >/dev/null
   else

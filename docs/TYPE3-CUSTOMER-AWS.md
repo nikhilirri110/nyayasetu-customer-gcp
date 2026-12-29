@@ -4,6 +4,8 @@ For new direct deployments, the default is now the customer's uploaded
 application environment, not mandatory managed Gemini. See
 [AWS direct approval](AWS-DIRECT-APPROVAL.md) for the email/manual authorization,
 GCE worker identity detection, customer-mode upload and optional managed AI.
+For automatic Voice authentication while preserving customer text-model settings,
+use [managed Google authentication](AWS-DIRECT-APPROVAL.md#managed-google-authentication-without-changing-customer-llm-settings).
 The legacy broker instructions below remain applicable to existing broker firms.
 
 

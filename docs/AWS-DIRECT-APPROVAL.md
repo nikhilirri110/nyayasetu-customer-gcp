@@ -51,6 +51,37 @@ Update both app and PocketBase images, including
 `check-config.sh /opt/nyayasetu/console/.env --aws` (or `--aws-manual`).
 The GitHub release must be readable by the customer's instance.
 
+## Managed Google authentication (without changing customer LLM settings)
+
+Use this operator-configured mode when customers supply their own complete
+application `.env`, but NyayaSetu provides the Google identity for Voice and
+Google-backed transcription. This is distinct from the full managed Gemini
+mode described below. Run `deploy/nyayasetu/setup-managed-aws.sh` as an
+authorized Google Cloud administrator with `AI_PROJECT` and `WORKER_EMAIL`
+set. Use a dedicated billed AI project, not broad administrator access for the
+runtime service account. Set the script's pool and email output in the central
+console `.env`, together with `TYPE3_AWS_AI_MODE=managed_google`. The numeric
+Google subject may remain unset (GCE metadata discovery); the managed source
+secret `TYPE3_AWS_AI_ENV` is not required for this mode.
+
+Rebuild console and worker from the published Git ref. New email or manual
+approvals are pinned to this mode; the worker checks the pool and requires the
+customer upload before provisioning. Each approved AWS runtime role is bound
+to its own federation provider; on cleanup the matching provider is removed.
+The uploaded bytes are unchanged (including LLM provider and SMTP). The boot
+script installs keyless federation metadata and the Voice gateway/app use the
+managed Google project. Include valid Voice model and location settings in the
+customer `.env`; the managed project pays for Google calls, so use project-level
+billing monitoring and quotas. No customer JSON key or central secret is copied.
+If the customer selects Gemini for chat, its `GEMINI_PROJECT` must also be
+accessible to the managed service account. Voice uses the managed project even
+when chat uses a non-Google provider. Voice remains optional in the license.
+
+Existing customer or managed Gemini approvals/records keep their pinned mode;
+retry alone does not migrate an existing customer-mode EC2 boot script. Start
+with a new approval for a disposable test firm; preserve the environment file
+and clean up only after no job is running and the owner confirms it is safe.
+
 ## Optional operator-managed Gemini
 
 The remainder of the guide applies when you intentionally opt into managed

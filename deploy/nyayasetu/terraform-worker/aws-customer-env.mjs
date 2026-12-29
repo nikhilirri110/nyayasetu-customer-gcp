@@ -29,9 +29,9 @@ export async function uploadDirectAwsEnv(payload, bytes, config, secrets,
   { credentials = customerCredentials, command = awsCommand, mail = mailSettings, env = process.env } = {}) {
   const target = payload?.target;
   const aiMode = payload.aiMode ?? 'managed';
-  if (!['managed','customer'].includes(aiMode)) throw new Error('invalid_customer_target');
+  if (!['managed','managed_google','customer'].includes(aiMode)) throw new Error('invalid_customer_target');
   if (!validAwsConnection(target) || !directAudience(target) || payload.id !== target.accountId
-    || payload.approval !== target.externalId || (aiMode === 'managed' && !config.managedPool)) throw new Error('invalid_customer_target');
+    || payload.approval !== target.externalId || (aiMode !== 'customer' && !config.managedPool)) throw new Error('invalid_customer_target');
   const firmId = target.externalId.slice(0, 15);
   let safe, combined, dir;
   try {

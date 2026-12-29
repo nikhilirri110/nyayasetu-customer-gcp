@@ -237,6 +237,36 @@ describe('customer GCP guide controls', () => {
     sessionStorage.clear();
   });
 
+  it('requires the customer upload and defaults Voice on for managed Google authentication', async () => {
+    sessionStorage.clear();
+    await click(button('Its own VM'));
+    api.mockResolvedValueOnce({managed:false,aiMode:'managed_google',brokerRoleArn:'',invitationIssues:[]});
+    await change(field('Cloud provider').querySelector('select')!, 'aws');
+    await change(field('Firm name').querySelector('input')!, 'Example Law');
+    await change(field('Customer AWS account ID').querySelector('input')!, '123456789012');
+    await change(field('AWS administrator email').querySelector('input')!, 'cloud-admin@example.com');
+    expect(mount.textContent).toContain('Managed Google authentication for Voice');
+    const approval='d'.repeat(24);
+    const target={accountId:'123456789012',region:'us-east-2',machineType:'m7i-flex.large',externalId:approval,
+      roleArn:'arn:aws:iam::123456789012:role/NyayaSetuDirect-'+approval,vpcId:'vpc-12345678',subnetId:'subnet-12345678'};
+    api.mockResolvedValueOnce({sent:true,approval}).mockResolvedValueOnce({target, networks:[], report:{ok:true,aiMode:'managed_google',sourceReady:false}});
+    await click(button('Send AWS authorization request'));
+    expect(button('Deploy firm').disabled).toBe(true);
+    expect(mount.textContent).toContain('Customer environment file (required)');
+    const input=mount.querySelector<HTMLInputElement>('input[type=file]')!;
+    expect(input.disabled).toBe(false);
+    const file=new File(['LLM_PROVIDER=anthropic'],'base.env');
+    Object.defineProperty(file,'arrayBuffer',{value:async()=>new TextEncoder().encode('LLM_PROVIDER=anthropic').buffer});
+    Object.defineProperty(input,'files',{configurable:true,value:[file]});
+    await act(async()=>input.dispatchEvent(new Event('change',{bubbles:true})));
+    api.mockResolvedValueOnce({ok:true}).mockResolvedValueOnce({ok:true,aiMode:'managed_google',sourceReady:true});
+    await click(button('Upload environment'));
+    expect(button('Deploy firm').disabled).toBe(false);
+    const voiceSwitch=[...mount.querySelectorAll('button[role=switch]')].find(el=>el.parentElement?.textContent?.includes('Voice'));
+    expect(voiceSwitch?.getAttribute('aria-checked')).toBe('true');
+    sessionStorage.clear();
+  });
+
   it('does not show GCP guide controls on AWS', async () => {
     await click(button('Its own VM'));
     await change(field('Infrastructure ownership').querySelector('select')!, 'customer');

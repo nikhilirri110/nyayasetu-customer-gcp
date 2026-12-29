@@ -103,6 +103,12 @@ async function verifyAwsAbsent(env, firmId, signal) {
   } catch (e) { if (e.message !== 'aws_not_found') throw e; }
 }
 
+export function awsExecutionMode(direct, aiMode) {
+  const managedGoogle = !!direct && aiMode === 'managed_google';
+  const customerMode = !!direct && (aiMode === 'customer' || managedGoogle);
+  return { customerMode, managedGoogle, managedModels: !!direct && !customerMode };
+}
+
 export function createAwsExecutor({ config, secretManager, checkHealth = waitForApplicationHealth }) {
   return { async run(operation, firm, firmId, prefix, signal, onPhase = async () => {}) {
     const target = awsTarget(firm);
@@ -110,14 +116,16 @@ export function createAwsExecutor({ config, secretManager, checkHealth = waitFor
       || prefix !== type3StatePrefix(firmId) || !['apply','destroy','status'].includes(operation))
       throw new Error('firm_job_mismatch');
     const direct = directAudience(target);
-    const customerMode = direct && firm.aws_ai_mode === 'customer';
-    if (direct && (target.externalId.slice(0, 15) !== firmId || (!customerMode && !config.managedPool)))
+    const mode = awsExecutionMode(direct, firm.aws_ai_mode);
+    const { customerMode, managedGoogle, managedModels } = mode;
+    if (direct && (target.externalId.slice(0, 15) !== firmId || ((managedGoogle || managedModels) && !config.managedPool)))
       throw new Error('firm_job_mismatch');
-    const identity = direct && !customerMode ? managedIdentity(config, target.accountId, firmId) : null;
-    const relay = identity && operation === 'apply' && process.env.NS_MAIL_ROOT
+    const identity = (managedGoogle || managedModels) ? managedIdentity(config, target.accountId, firmId) : null;
+    const relay = managedModels && operation === 'apply' && process.env.NS_MAIL_ROOT
       ? mailSettings(firmId) : '';
-    const wif = customerMode ? null : identity?.credentials ?? await awsGoogleConfig(config, target.accountId, secretManager);
+    const wif = identity?.credentials ?? (customerMode ? null : await awsGoogleConfig(config, target.accountId, secretManager));
     const voiceEnabled = !customerMode || firm.license?.features?.voice !== false;
+    const managedGoogleProject = managedGoogle ? config.managedAccount.split('@')[1].split('.iam.gserviceaccount.com')[0] : '';
     const env = await customerCredentials(target, config, signal);
     const workspace = await mkdtemp(path.join(config.workRoot, firmId + '-aws-'));
     const common = { cwd: workspace, env, signal, timeout: 30 * 60000, maxBuffer: 4 * 1024 * 1024 };
@@ -143,7 +151,8 @@ export function createAwsExecutor({ config, secretManager, checkHealth = waitFor
         git_repo: 'https://github.com/nikhilirri110/nyayasetu-customer-gcp.git', git_ref: config.gitRef,
         letsencrypt_email: config.letsencryptEmail, license_seats: firm.license?.seats ?? 5,
         license_expires_on: firm.license?.expires_on || '', monthly_ai_budget_inr: firm.license?.budget_inr ?? 0,
-        managed_ai: !!identity, customer_env: customerMode, voice_enabled: voiceEnabled,
+        managed_ai: managedModels, customer_env: customerMode, voice_enabled: voiceEnabled,
+        managed_google_project: managedGoogleProject,
         approval_id: directAudience(target) ? target.externalId : '',
         google_wif_b64: wif ? Buffer.from(JSON.stringify(wif)).toString('base64') : '',
       };

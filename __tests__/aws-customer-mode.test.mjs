@@ -1,6 +1,6 @@
 import { expect, it, vi } from 'vitest';
 import { readFile } from 'node:fs/promises';
-import { awsApplyDiagnostic } from '../deploy/nyayasetu/terraform-worker/aws-executor.mjs';
+import { awsApplyDiagnostic, awsExecutionMode } from '../deploy/nyayasetu/terraform-worker/aws-executor.mjs';
 import { uploadDirectAwsEnv } from '../deploy/nyayasetu/terraform-worker/aws-customer-env.mjs';
 import { verifyAwsAccess } from '../deploy/nyayasetu/terraform-worker/aws-access.mjs';
 import { waitForApplicationHealth } from '../deploy/nyayasetu/terraform-worker/terraform.mjs';
@@ -70,4 +70,50 @@ it.each([
   ['Unknown error', 'aws_terraform_operation_failed'],
 ])('classifies Terraform diagnostic %s with fixed codes only',(stderr, expected)=>{
   expect(awsApplyDiagnostic({stderr: stderr + ' PRIVATE_TEST_VALUE'})).toBe(expected);
+});
+
+it('uses managed identity with the customer environment rather than managed text models', () => {
+  expect(awsExecutionMode(true, 'managed_google')).toEqual({customerMode:true,managedGoogle:true,managedModels:false});
+  expect(awsExecutionMode(true, 'customer')).toEqual({customerMode:true,managedGoogle:false,managedModels:false});
+  expect(awsExecutionMode(true, '')).toEqual({customerMode:false,managedGoogle:false,managedModels:true});
+  expect(awsExecutionMode(false, 'managed_google')).toEqual({customerMode:false,managedGoogle:false,managedModels:false});
+});
+it('stores the exact customer bytes for managed Google without reading managed models or relay values', async () => {
+  const bytes=Buffer.from('LLM_PROVIDER=anthropic\nMODEL_CHAT=customer-text\nSMTP_PASSWORD=customer-only\n');
+  const readSource=vi.fn(()=>{throw Error('must not read operator data')});
+  const mail=vi.fn(()=>{throw Error('must not use operator mail')});
+  const command=vi.fn(async args=>{
+    expect(await readFile(args.at(-1).slice(7))).toEqual(bytes);
+    return {stdout:JSON.stringify({ARN,VersionId:'current'})};
+  });
+  const payload={cloud:'aws',id:accountId,approval:externalId,target,aiMode:'managed_google'};
+  await expect(uploadDirectAwsEnv(payload,bytes,{}, {readSource}, {credentials:creds,command,mail})).rejects.toThrow('invalid_customer_target');
+  expect(await uploadDirectAwsEnv(payload,bytes,{managedPool:'pool'}, {readSource}, {credentials:creds,command,mail,env:{NS_MAIL_ROOT:'configured'}})).toEqual({ok:true});
+  expect(readSource).not.toHaveBeenCalled(); expect(mail).not.toHaveBeenCalled();
+});
+it('verifies the managed pool and requires a customer upload without managed Gemini source',async()=>{
+  const readSource=vi.fn(()=>{throw Error('must not read operator data')});
+  const poolCheck=vi.fn(async()=>{});
+  let current;
+  const command=async args=>{
+    if (args[1]==='describe-subnets') return {stdout:JSON.stringify({Subnets:[{VpcId:target.vpcId,State:'available'}]})};
+    if (args[1]==='describe-route-tables') return {stdout:JSON.stringify({RouteTables:[{Routes:[{State:'active',GatewayId:'igw-test',DestinationCidrBlock:'0.0.0.0/0'}]}]})};
+    if (args[1]==='describe-secret') { if (!current) throw Error('aws_not_found'); return {stdout:JSON.stringify(current)}; }
+    throw Error('unexpected');
+  };
+  const verify=()=>verifyAwsAccess(target,{}, {readSource},'managed_google',{credentials:creds,command,poolCheck});
+  expect(await verify()).toMatchObject({ok:true,sourceReady:false,aiMode:'managed_google'});
+  current=metadata;
+  expect(await verify()).toMatchObject({ok:true,sourceReady:true,aiMode:'managed_google'});
+  poolCheck.mockRejectedValueOnce(Error('not available'));
+  expect(await verify()).toMatchObject({ok:false,sourceReady:true,aiMode:'managed_google'});
+  expect(readSource).not.toHaveBeenCalled();
+});
+it('sets the managed voice project without overriding the customer text configuration', async ()=>{
+  const startup=await readFile(new URL('../deploy/nyayasetu/terraform-aws/scripts/startup.sh.tftpl',import.meta.url),'utf8');
+  expect(startup).toContain("if [ -n '${managed_google_project}' ]; then");
+  expect(startup).toContain('NS_MANAGED_GOOGLE_PROJECT=%s');
+  const overlay=await readFile(new URL('../deploy/nyayasetu/firm.aws-managed-google.compose.yml',import.meta.url),'utf8');
+  expect(overlay).toContain('VOICE_GCP_PROJECT:');
+  for (const key of ['LLM_PROVIDER:', 'GEMINI_PROJECT:', 'MODEL_CHAT:', 'ANTHROPIC_API_KEY:']) expect(overlay).not.toContain(key);
 });

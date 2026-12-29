@@ -1,0 +1,9 @@
+# Managed Google project for Voice (and the app's Google-backed transcription).
+# Customer text-model provider, Gemini project and model settings stay intact.
+services:
+  voice:
+    environment:
+      VOICE_GCP_PROJECT: ${NS_MANAGED_GOOGLE_PROJECT:?}
+  app:
+    environment:
+      VOICE_GCP_PROJECT: ${NS_MANAGED_GOOGLE_PROJECT:?}

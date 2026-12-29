@@ -227,3 +227,19 @@ it('uses the GCE subject without any managed AI settings and binds the new appro
     expect(mocks.db.create.mock.calls[0][0]).not.toHaveProperty('token');
   } finally {vi.unstubAllGlobals();}
 });
+
+it('pins managed Google authentication on new approvals independently of managed Gemini', async () => {
+  vi.stubEnv('TYPE3_AWS_AI_MODE','managed_google');
+  vi.stubEnv('TYPE3_AWS_AI_ENV','');
+  expect(await (await GET_CONFIG(new Request('https://example.com'))).json()).toMatchObject({managed:false,aiMode:'managed_google',invitationIssues:[]});
+  const {email: _email,...details}=data;
+  const result=await (await post({...details,manual:true})).json();
+  const saved=mocks.db.create.mock.calls[0][0];
+  expect(saved.ai_mode).toBe('managed_google');
+  // Later operator changes must not silently switch the existing approval.
+  vi.stubEnv('TYPE3_AWS_AI_MODE','customer');
+  mocks.db.getFirstListItem.mockResolvedValue({...saved,id:'row',connected:false});
+  mocks.verify.mockResolvedValueOnce({networks:[{vpcId:'vpc-12345678',subnetId:'subnet-12345678'}]}).mockResolvedValueOnce({ok:true,sourceReady:false,aiMode:'managed_google'});
+  await post({check:true,approval:result.approval});
+  expect(mocks.verify).toHaveBeenLastCalledWith(expect.objectContaining({externalId:result.approval}),false,'managed_google');
+});

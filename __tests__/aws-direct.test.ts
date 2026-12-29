@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { activeInvite, connectionFor, launchUrl, matchesDeployment } from '../lib/os/aws-approval';
+import { activeInvite, connectionFor, launchUrl, matchesDeployment, configuredAwsMode, approvalMode, awsInvitationIssues } from '../lib/os/aws-approval';
 // @ts-ignore Worker runs directly as Node ESM.
 import { directAudience, applicationEnvironment, networkOptions, googleWifConfig } from '../deploy/nyayasetu/terraform-worker/aws-access.mjs';
 // @ts-ignore Worker runs directly as Node ESM.
@@ -66,4 +66,14 @@ describe('direct AWS approval', () => {
     expect((await applicationEnvironment(config,data.accountId,secrets)).toString()).not.toContain('private');
     expect((await applicationEnvironment({...config,fullEnvAccount:data.accountId},data.accountId,secrets)).toString()).toBe(source);
   });
+});
+
+it('pins managed Google as a separate approval mode and requires the federation inputs', () => {
+  const env={TYPE3_AWS_AI_MODE:'managed_google',TYPE3_AWS_AI_POOL:config.managedPool,TYPE3_AWS_AI_EMAIL:config.managedAccount,APP_URL:'https://console.example.com'};
+  expect(configuredAwsMode(env)).toBe('managed_google');
+  expect(approvalMode('managed_google')).toBe('managed_google');
+  expect(approvalMode('')).toBe('managed');
+  expect(awsInvitationIssues(env)).toEqual([]);
+  expect(awsInvitationIssues({...env,TYPE3_AWS_AI_POOL:''})).toContain('TYPE3_AWS_AI_POOL');
+  expect(awsInvitationIssues({...env,TYPE3_AWS_AI_MODE:'bad'})).toContain('TYPE3_AWS_AI_MODE');
 });

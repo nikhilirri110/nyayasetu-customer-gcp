@@ -62,8 +62,8 @@ export function createWorkerApi({ worker, signingKey, verifier = createProjectAc
         if (target?.cloud === 'aws') {
           if (target.discover === true && validAwsConnection(target.target))
             return send(200, await verifier.discoverAws(target.target));
-          if (!validAwsTarget(target.target) || (target.aiMode !== undefined && !['managed','customer'].includes(target.aiMode))) return send(400, { error: 'invalid_customer_target' });
-          return send(200, await verifier.verifyAws(target.target, target.aiMode));
+          if (!validAwsTarget(target.target) || (target.aiMode !== undefined && !['managed','managed_google','customer'].includes(target.aiMode))) return send(400, { error: 'invalid_customer_target' });
+          return send(200, await (target.aiMode === undefined ? verifier.verifyAws(target.target) : verifier.verifyAws(target.target, target.aiMode)));
         }
         if (!target || !validCustomerTarget(target)) return send(400, { error: 'invalid_customer_target' });
         return send(200, await verifier.verify(target));

@@ -6,7 +6,7 @@ import { requireConsoleAdmin } from '../../_auth';
 export const GET = handle(async (req: Request) => {
   await requireConsoleAdmin(req);
   const settings = await awsAuthorizationSettings();
-  return Response.json({ managed: settings.mode === 'managed', brokerRoleArn: process.env.TYPE3_AWS_BROKER_ROLE_ARN || '',
+  return Response.json({ managed: settings.mode === 'managed', aiMode: settings.mode, brokerRoleArn: process.env.TYPE3_AWS_BROKER_ROLE_ARN || '',
     invitationIssues: settings.issues }, { headers: { 'cache-control': 'no-store' } });
 });
 
