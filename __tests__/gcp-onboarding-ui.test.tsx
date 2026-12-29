@@ -195,6 +195,48 @@ describe('customer GCP guide controls', () => {
     expect(mount.querySelector<HTMLInputElement>('input[type=file]')?.disabled).toBe(true);
   });
 
+  it('downloads a manual direct AWS authorization without email and explicitly verifies before .env upload', async () => {
+    sessionStorage.clear();
+    await click(button('Its own VM'));
+    api.mockResolvedValueOnce({ managed: true, brokerRoleArn: '', invitationIssues: [] });
+    await change(field('Cloud provider').querySelector('select')!, 'aws');
+    await change(field('Firm name').querySelector('input')!, 'Example Law');
+    await change(field('Customer AWS account ID').querySelector('input')!, '123456789012');
+    expect(button('Generate AWS authorization template').disabled).toBe(false);
+    expect(button('Send AWS authorization request').disabled).toBe(true);
+    expect(mount.querySelector<HTMLInputElement>('input[type=file]')?.disabled).toBe(true);
+    const approval = 'b'.repeat(24), token = 'c'.repeat(64);
+    const reviewUrl = 'https://example.com/api/aws/authorize?token=' + token;
+    api.mockResolvedValueOnce({manual:true,approval,reviewUrl});
+    await click(button('Generate AWS authorization template'));
+    expect(api).toHaveBeenLastCalledWith('/type3/aws-approval', {json:{accountId:'123456789012',region:'us-east-2',machineType:'m7i-flex.large',name:'Example Law',sub:'examplelaw',disk:50,manual:true}});
+    expect([...mount.querySelectorAll('a')].some(a=>a.href===reviewUrl+'&download=1')).toBe(true);
+    expect(JSON.stringify(sessionStorage)).not.toContain(token);
+    expect(button('Deploy firm').disabled).toBe(true);
+    expect(mount.querySelector<HTMLInputElement>('input[type=file]')?.disabled).toBe(true);
+    api.mockRejectedValueOnce(Object.assign(new Error('Waiting for role'), {status:502}));
+    await click(button('Verify AWS access'));
+    expect(api).toHaveBeenLastCalledWith('/type3/aws-approval', {json:{check:true,approval}});
+    expect(mount.textContent).toContain('Complete the stack');
+    expect(button('Deploy firm').disabled).toBe(true);
+    const target = {accountId:'123456789012',region:'us-east-2',machineType:'m7i-flex.large',externalId:approval,
+      roleArn:'arn:aws:iam::123456789012:role/NyayaSetuDirect-'+approval,vpcId:'vpc-12345678',subnetId:'subnet-12345678'};
+    api.mockResolvedValueOnce({target,networks:[{vpcId:target.vpcId,subnetId:target.subnetId,zone:'us-east-2a'}],report:{ok:true}});
+    await click(button('Verify AWS access'));
+    const input=mount.querySelector<HTMLInputElement>('input[type=file]')!;
+    expect(input.disabled).toBe(false);
+    const file=new File(['KEY=synthetic'],'base.env');
+    Object.defineProperty(file,'arrayBuffer',{value:async()=>new TextEncoder().encode('KEY=synthetic').buffer});
+    Object.defineProperty(input,'files',{configurable:true,value:[file]});
+    await act(async()=>input.dispatchEvent(new Event('change',{bubbles:true})));
+    expect(button('Deploy firm').disabled).toBe(true);
+    api.mockResolvedValueOnce({ok:true}).mockResolvedValueOnce({ok:true});
+    await click(button('Upload environment'));
+    expect(api).toHaveBeenCalledWith('/type3/customer-env',{json:{cloud:'aws',id:target.accountId,approval,data:btoa('KEY=synthetic')}});
+    expect(button('Deploy firm').disabled).toBe(false);
+    sessionStorage.clear();
+  });
+
   it('does not show GCP guide controls on AWS', async () => {
     await click(button('Its own VM'));
     await change(field('Infrastructure ownership').querySelector('select')!, 'customer');

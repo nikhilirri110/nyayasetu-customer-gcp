@@ -24,16 +24,21 @@ export const POST = handle(async (req: Request) => {
   }
 
   const parsed = Invitation.safeParse(body);
-  if (!parsed.success) throw new HttpError(400, 'Check firm, AWS account, region, machine, disk and authorization email.');
+  if (!parsed.success) throw new HttpError(400, 'Check firm, AWS account, region, machine, disk and authorization method. An email is required only for email authorization.');
   const data = parsed.data;
   const env = process.env;
   const issues = awsInvitationIssues(env);
-  if (issues.length) throw new HttpError(503, 'Configure AWS authorization email settings: ' + issues.join(', '));
+  if (issues.length) throw new HttpError(503, 'Configure AWS authorization settings: ' + issues.join(', '));
   const approval = randomBytes(12).toString('hex');
   const token = randomBytes(32).toString('hex');
   const expires = new Date(Date.now() + 86400000).toISOString();
   const record = await records.create({ approval, details: data, token_hash: tokenHash(token), expires });
   const link = env.APP_URL + '/api/aws/authorize?token=' + token;
+  // Manual requests return a private review/download link to the authenticated
+  // administrator. They do not contact SMTP or claim customer approval. The
+  // same hashed token, expiry, template, role and worker check apply.
+  if ('manual' in data) return Response.json({ manual: true, approval, expires, reviewUrl: link },
+    { headers: { 'cache-control': 'no-store', 'Referrer-Policy': 'no-referrer' } });
   const lines = [
     'Please review the proposed deployment for ' + data.name + '.',
     'AWS account ' + data.accountId + ' in ' + data.region + ', ' + data.machineType + ', ' + data.disk + ' GiB.',

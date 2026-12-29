@@ -35,7 +35,7 @@ export function ConsoleOnboard() {
   const [aws, setAws] = React.useState({ accountId: '', roleArn: '', externalId: '', region: 'us-east-2', vpcId: '', subnetId: '', machineType: 'm7i-flex.large' });
   const [brokerArn, setBrokerArn] = React.useState('');
   const [approvalEmail, setApprovalEmail] = React.useState('');
-  const [request, setRequest] = React.useState<{ id: string; key: string } | null>(null);
+  const [request, setRequest] = React.useState<{ id: string; key: string; manual?: boolean; reviewUrl?: string } | null>(null);
   const [managed, setManaged] = React.useState(false);
   const [invitationIssues, setInvitationIssues] = React.useState<string[] | null>(null);
   const [invitationConfigError, setInvitationConfigError] = React.useState(false);
@@ -189,36 +189,42 @@ export function ConsoleOnboard() {
   const approvalKey = JSON.stringify([aws.accountId, aws.region, aws.machineType, disk, name, sub]);
   const invitationReady = invitationIssues?.length === 0 && !invitationConfigError;
   const awsEmailReady = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(approvalEmail.trim()) && approvalEmail.trim().length <= 254;
-  const canSendAws = invitationReady && accountReady && awsEmailReady && name.trim().length >= 2 && !!sub && !subError && !diskError && !request;
-  const sendRequest = async () => {
-    if (!canSendAws || busy) return;
+  const canCreateAws = invitationReady && accountReady && name.trim().length >= 2 && !!sub && !subError && !diskError && !request;
+  const canSendAws = canCreateAws && awsEmailReady;
+  const sendRequest = async (manual = false) => {
+    if (!(manual ? canCreateAws : canSendAws) || busy) return;
     setBusy(true);
     setVerification('');
     try {
       const result = await consoleApi('/type3/aws-approval', { json: {
         accountId: aws.accountId, region: aws.region, machineType: aws.machineType,
-        name, sub, disk, email: approvalEmail.trim(),
+        name, sub, disk, ...(manual ? { manual: true } : { email: approvalEmail.trim() }),
       } });
-      if (result.sent !== true || !/^[a-f0-9]{24}$/.test(result.approval)) throw new Error('Email delivery was not confirmed. Retry the request.');
-      sessionStorage.setItem('ns:approval:' + approvalKey, result.approval);
-      setRequest({ id: result.approval, key: approvalKey });
+      if (!/^[a-f0-9]{24}$/.test(result.approval) || (manual
+          ? result.manual !== true || typeof result.reviewUrl !== 'string' || !/^https:\/\/[a-zA-Z0-9.-]+\/api\/aws\/authorize\?token=[a-f0-9]{64}$/.test(result.reviewUrl)
+          : result.sent !== true)) throw new Error(manual ? 'Could not prepare a valid authorization template. Retry the request.' : 'Email delivery was not confirmed. Retry the request.');
+      // Keep only the approval ID and method in session storage, not the private review token.
+      sessionStorage.setItem('ns:approval:' + approvalKey, (manual ? 'manual:' : '') + result.approval);
+      setRequest({ id: result.approval, key: approvalKey, manual, ...(manual ? { reviewUrl: result.reviewUrl } : {}) });
       setNetworks([]);
       setAws(a => ({ ...a, externalId: '', roleArn: '', vpcId: '', subnetId: '' }));
-      setVerification('Authorization email sent. Waiting for AWS approval...');
-    } catch (e: any) { setVerification(e.message || 'Could not send email'); }
+      setVerification(manual ? 'Template ready. Create the stack in the customer AWS account, then verify access.' : 'Authorization email sent. Waiting for AWS approval...');
+    } catch (e: any) { setVerification(e.message || (manual ? 'Could not prepare AWS authorization' : 'Could not send email')); }
     finally { setBusy(false); }
   };
   React.useEffect(() => {
     if (!managed || where !== 'type3' || cloud !== 'aws') return;
-    const id = sessionStorage.getItem('ns:approval:' + approvalKey);
-    setRequest(id ? { id, key: approvalKey } : null);
+    const saved = sessionStorage.getItem('ns:approval:' + approvalKey) || '';
+    const manual = saved.startsWith('manual:');
+    const id = manual ? saved.slice(7) : saved;
+    setRequest(/^[a-f0-9]{24}$/.test(id) ? { id, key: approvalKey, manual } : null);
     setVerification('');
     setNetworks([]);
     setAws(a => a.roleArn.includes(':role/NyayaSetuDirect-') ?
       { ...a, roleArn: '', externalId: '', vpcId: '', subnetId: '' } : a);
   }, [managed, where, cloud, approvalKey]);
   React.useEffect(() => {
-    if (cloud !== 'aws' || where !== 'type3' || !request || request.key !== approvalKey) return;
+    if (cloud !== 'aws' || where !== 'type3' || !request || request.manual || request.key !== approvalKey) return;
     const controller = new AbortController();
     let timer: ReturnType<typeof setTimeout>;
     const check = async () => {
@@ -242,6 +248,25 @@ export function ConsoleOnboard() {
     void check();
     return () => { controller.abort(); clearTimeout(timer); };
   }, [request, approvalKey, cloud, where]);
+
+  // Manual approval deliberately requires an explicit verification after the
+  // customer creates the stack. The worker still derives the exact role from
+  // the server-side approval; downloading a template never proves access.
+  const verifyManualApproval = async () => {
+    if (!request?.manual || request.key !== approvalKey || busy) return;
+    setBusy(true); setVerification('Checking customer AWS access...');
+    try {
+      const result = await consoleApi('/type3/aws-approval', { json: { check: true, approval: request.id } });
+      setNetworks(result.networks);
+      setAws(result.target);
+      setVerification(result.report.ok ? 'Access verified' :
+        'Verification failed: ' + (result.report.checks || []).filter((c: any) => !c.ok).map((c: any) => c.detail).join(', '));
+      setRequest(null);
+    } catch (e: any) {
+      if (e.status === 410) { sessionStorage.removeItem('ns:approval:' + approvalKey); setRequest(null); }
+      setVerification(e.status === 502 ? 'Waiting for AWS access. Complete the stack and retry Verify AWS access.' : (e.message || 'Could not verify AWS access. Retry after the stack is complete.'));
+    } finally { setBusy(false); }
+  };
 
   const customerOwned = where === 'type3' && cloud === 'gcp' && ownership === 'customer';
   const guideDetails = { name, sub, customer, machine_type: machine, boot_disk_gb: disk };
@@ -387,28 +412,38 @@ export function ConsoleOnboard() {
               </Field>
               {managed && <p className="text-sm">Nyaya Setu manages Google AI. No customer Google keys are required. Optional customer environment files are uploaded directly to AWS after authorization.</p>}
               <div className="space-y-3 rounded-lg border p-3">
-                <Field label="AWS administrator email" hint="Send a secure 24-hour authorization link to the customer AWS administrator, separate from the first firm admin.">
+                <p className="text-sm font-medium">Manual AWS authorization (no email required)</p>
+                <p className="text-xs text-muted-foreground">Generate the customer-specific CloudFormation template, review it with the customer, create the stack in their AWS account, and then verify access.</p>
+                <Button type="button" disabled={!canCreateAws || busy} onClick={() => sendRequest(true)}>Generate AWS authorization template</Button>
+                <Field label="AWS administrator email" hint="Optional alternative: send a secure 24-hour authorization link to the customer AWS administrator, separate from the first firm admin.">
                   <Input type="text" inputMode="email" autoComplete="email" disabled={!!request} value={approvalEmail} onChange={e => setApprovalEmail(e.target.value)} placeholder="cloud-admin@example.com" />
                 </Field>
                 {invitationConfigError ? <div className="space-y-2">
                   <p className="text-sm" role="alert">Could not check AWS invitation settings. Verify the console is running the latest release.</p>
                   <Button type="button" variant="outline" onClick={() => setInvitationRetry(i => i + 1)}>Retry configuration check</Button>
                 </div> : invitationIssues === null ? <p role="status" className="text-sm text-muted-foreground">Checking AWS invitation settings...</p> : invitationIssues.length > 0 ? <p className="text-sm" role="alert">
-                  AWS email authorization is not configured. Ask the console operator to configure {invitationIssues.join(', ')} (see the AWS direct approval guide), then restart the console and worker.
-                </p> : <p className="text-xs text-muted-foreground">The email uses the console mail service. The customer must approve in AWS before you can deploy.</p>}
-                <Button type="button" disabled={!canSendAws || busy} onClick={sendRequest}>
+                  AWS direct authorization is not configured. Ask the console operator to configure {invitationIssues.join(', ')} (see the AWS direct approval guide), then restart the console and worker.
+                </p> : <p className="text-xs text-muted-foreground">Manual authorization does not require SMTP. Email authorization uses the console mail service. The customer must approve in AWS before you can deploy.</p>}
+                <Button type="button" disabled={!canSendAws || busy} onClick={() => sendRequest(false)}>
                   {busy && <Loader2 className="animate-spin" />}Send AWS authorization request
                 </Button>
                 {request && <>
-                  <p className="text-sm" role="status">Authorization email sent. Waiting for customer approval.</p>
+                  {request.manual ? <>
+                    <p className="text-sm" role="status">Manual authorization created. Create the stack and verify access within 24 hours.</p>
+                    {request.reviewUrl ? <div className="flex flex-wrap gap-3 text-sm">
+                      <a href={request.reviewUrl + '&download=1'} download="nyayasetu-aws-direct.yaml" referrerPolicy="no-referrer" className="underline">Download prefilled CloudFormation template</a>
+                      <a href={request.reviewUrl} target="_blank" rel="noopener noreferrer" className="underline">Open customer review page</a>
+                    </div> : <p className="text-xs text-muted-foreground">The template link was not retained after refresh. Use the template already downloaded or stop checking and generate a new authorization.</p>}
+                    <p className="text-xs text-muted-foreground">Stack name: NyayaSetu-{request.id}. Keep the template parameters unchanged, acknowledge named IAM resources and wait for CREATE_COMPLETE. Keep the authorization link private.</p>
+                  </> : <p className="text-sm" role="status">Authorization email sent. Waiting for customer approval.</p>}
                   <Button type="button" variant="outline" onClick={() => {
                     sessionStorage.removeItem('ns:approval:' + approvalKey);
-                    setRequest(null); setVerification('Stopped checking. The email remains valid until expiry.');
+                    setRequest(null); setVerification(request.manual ? 'Stopped checking. Any created AWS authorization stack must be removed by the customer if unused.' : 'Stopped checking. The email remains valid until expiry.');
                   }}>Stop checking</Button>
                 </>}
               </div>
               <details open={!managed} className="space-y-2">
-                <summary>Existing broker stack or manual setup</summary>
+                <summary>Existing legacy broker stack (not direct authorization)</summary>
                 <a href="/nyayasetu-aws-customer.yaml" className="underline" download>Download customer CloudFormation template</a>
                 <Field label="Nyaya Setu broker role ARN"><Input readOnly value={brokerArn || 'Broker not configured'} /></Field>
                 <Field label="Deployment role ARN"><Input value={aws.roleArn} onChange={e => changeAws('roleArn', e.target.value)} /></Field>
@@ -425,7 +460,7 @@ export function ConsoleOnboard() {
               </details>
             </fieldset>
             {environmentUpload}
-            <Button type="button" disabled={locked || (uploadPending && !awsDirect) || !!request || !aws.accountId || !aws.roleArn || !aws.vpcId || !aws.subnetId} onClick={verifyAwsTarget}>Verify AWS access</Button>
+            <Button type="button" disabled={locked || (uploadPending && !awsDirect) || (request?.manual ? request.key !== approvalKey : !!request || !aws.accountId || !aws.roleArn || !aws.vpcId || !aws.subnetId)} onClick={request?.manual ? verifyManualApproval : verifyAwsTarget}>Verify AWS access</Button>
             <p className="text-sm" role="status">{verification}</p>
           </>}
           {cloud === 'gcp' && ownership === 'customer' && <>

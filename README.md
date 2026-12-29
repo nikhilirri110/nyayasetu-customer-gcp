@@ -75,9 +75,9 @@ feature. The main console's production credentials are never an implicit
 fallback. See [GCP onboarding](docs/TYPE3-CUSTOMER-OWNED-GCP.md) and
 [AWS onboarding](docs/TYPE3-CUSTOMER-AWS.md).
  
-## AWS authorization email: missing configuration
+## AWS direct authorization: missing configuration
 
-If the console reports **AWS email authorization is not configured** and lists
+If the console reports **AWS direct authorization is not configured** and lists
 `TYPE3_AWS_AI_POOL`, `TYPE3_AWS_AI_EMAIL` or `TYPE3_AWS_GOOGLE_SUBJECT`, complete
 this one-time operator setup for the **direct AWS managed-Gemini** flow. These
 are Google identity settings, not AWS access keys or per-customer credentials.
@@ -133,9 +133,11 @@ configuration.
 The managed AI source must be a worker-readable Secret Manager resource
 (`TYPE3_AWS_AI_ENV` or `TYPE3_SOURCE_BASE_ENV_SECRET`) containing the reviewed
 Gemini test configuration. Do not point it to unrelated production secrets.
-The AWS authorization email itself uses the console's existing PocketBase
-SMTP settings. The console URL must use HTTPS. See the direct approval guide
-for the full configuration and IAM requirements.
+Manual authorization uses a private, downloadable CloudFormation template and
+explicit AWS verification, with no SMTP dependency. The optional authorization
+email uses the console's existing PocketBase SMTP settings. The console URL
+must use HTTPS. First-admin and application email still need mail setup if used.
+See the direct approval guide for the full configuration and IAM requirements.
 
 ### 4. Apply settings and verify
 
@@ -155,10 +157,12 @@ docker compose \
   up -d --force-recreate
 
 bash deploy/nyayasetu/terraform-worker/check-config.sh \
-  /opt/nyayasetu/console/.env --aws
+  /opt/nyayasetu/console/.env --aws-manual
 
 docker ps --format 'table {{.Names}}\t{{.Image}}\t{{.Status}}'
 ```
+
+Use `--aws` instead of `--aws-manual` if you intend to send authorization emails.
 
 If updating the code as well, first pull the reviewed feature branch, write
 `git rev-parse --short=12 HEAD > .ns-version`, run `./deploy/nyayasetu/ns build`,

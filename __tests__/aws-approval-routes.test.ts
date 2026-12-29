@@ -53,6 +53,71 @@ it('emails a single opaque link, renders a safe template, and confirms only afte
   expect(result.target.roleArn).toContain('NyayaSetuDirect-'+approval);
   expect(mocks.db.update).toHaveBeenCalledWith('row',{connected:true});
 });
+it('creates an approval-bound manual template without SMTP or email, and requires worker access before upload', async () => {
+  const {email: _email, ...details} = data;
+  const manual = {...details, manual:true};
+  vi.stubEnv('SMTP_HOST', '');
+  vi.stubEnv('SMTP_SENDER_ADDRESS', '');
+  mocks.send.mockRejectedValue(new Error('SMTP must never be called for manual authorization'));
+  const response = await post(manual);
+  const result = await response.json();
+  expect(result).toMatchObject({manual:true,approval:expect.stringMatching(/^[a-f0-9]{24}$/),reviewUrl:expect.stringMatching(/^https:\/\/example.com\/api\/aws\/authorize\?token=[a-f0-9]{64}$/)});
+  expect(response.headers.get('cache-control')).toBe('no-store');
+  expect(result.sent).toBeUndefined();
+  expect(mocks.send).not.toHaveBeenCalled();
+  const record = mocks.db.create.mock.calls[0][0];
+  expect(record.details).toEqual(manual);
+  expect(record.connected).toBeUndefined();
+  const token = new URL(result.reviewUrl).searchParams.get('token');
+  expect(JSON.stringify(record)).not.toContain(token);
+  mocks.db.getFirstListItem.mockResolvedValue({...record,id:'row',connected:false,env_uploaded:false});
+  const page = await GET(new Request(result.reviewUrl));
+  expect(page.status).toBe(200);
+  expect(await page.text()).toContain('Review access for Case &amp; Co');
+  const template = await GET(new Request(result.reviewUrl + '&download=1'));
+  expect(template.headers.get('content-disposition')).toContain('nyayasetu-aws-direct.yaml');
+  const yaml = await template.text();
+  expect(yaml).toContain('Default: "'+result.approval+'"');
+  expect(yaml).toContain('Default: "'+data.accountId+'"');
+  expect(yaml).toContain('Default: "'+data.region+'"');
+  expect(mocks.db.update).not.toHaveBeenCalled();
+  mocks.verify.mockRejectedValueOnce(new Error('Not connected'));
+  await expect(post({check:true,approval:result.approval})).rejects.toThrow('Not connected');
+  expect(mocks.db.update).not.toHaveBeenCalled();
+  mocks.verify.mockResolvedValueOnce({networks:[{vpcId:'vpc-12345678',subnetId:'subnet-12345678'}]}).mockResolvedValueOnce({ok:true});
+  const verified = await (await post({check:true,approval:result.approval})).json();
+  expect(verified.target).toMatchObject({accountId:data.accountId,region:data.region,externalId:result.approval,roleArn:'arn:aws:iam::'+data.accountId+':role/NyayaSetuDirect-'+result.approval});
+  expect(mocks.db.update).toHaveBeenCalledWith('row',{connected:true});
+  // The existing direct upload route also accepts the manual approval, but not before verification.
+  const upload = () => UPLOAD_ENV(new Request('https://example.com', {method:'POST',body:JSON.stringify({cloud:'aws',id:data.accountId,approval:result.approval,data:Buffer.from('KEY=synthetic').toString('base64')})}));
+  vi.stubEnv('TYPE3_WORKER_KEY','unit-test-signing-key-not-a-real-secret');
+  vi.stubEnv('TYPE3_WORKER_URL','http://worker.example');
+  const fetchWorker=vi.fn().mockResolvedValue(new Response(JSON.stringify({ok:true})));
+  vi.stubGlobal('fetch',fetchWorker);
+  try {
+    await expect(upload()).rejects.toMatchObject({status:409});
+    expect(fetchWorker).not.toHaveBeenCalled();
+    mocks.db.getFirstListItem.mockResolvedValue({...record,id:'row',connected:true,env_uploaded:false});
+    mocks.db.getList.mockResolvedValue({totalItems:0});
+    mocks.db.update.mockResolvedValue({env_uploaded:true});
+    expect(await (await upload()).json()).toEqual({ok:true});
+    expect(String(fetchWorker.mock.calls[0][0])).toBe('http://worker.example/customer-env/aws-direct');
+    expect(JSON.parse(fetchWorker.mock.calls[0][1].body)).toMatchObject({target:{accountId:data.accountId,region:data.region,externalId:result.approval}});
+  } finally { vi.unstubAllGlobals(); }
+});
+
+it('rejects ambiguous manual requests and keeps the shared federation requirements', async () => {
+  const {email: _email, ...details} = data;
+  await expect(post({...details,manual:false})).rejects.toMatchObject({status:400});
+  await expect(post({...data,manual:true})).rejects.toMatchObject({status:400});
+  mocks.admin.mockRejectedValueOnce(new Error('denied'));
+  await expect(post({...details,manual:true})).rejects.toThrow('denied');
+  vi.stubEnv('TYPE3_AWS_GOOGLE_SUBJECT','');
+  await expect(post({...details,manual:true})).rejects.toThrow('TYPE3_AWS_GOOGLE_SUBJECT');
+  expect(mocks.db.create).not.toHaveBeenCalled();
+  expect(mocks.send).not.toHaveBeenCalled();
+});
+
 it('rejects unauthenticated send attempts and invalid or expired public links',async () => {
   mocks.admin.mockRejectedValueOnce(new Error('denied'));
   await expect(post(data)).rejects.toThrow('denied');

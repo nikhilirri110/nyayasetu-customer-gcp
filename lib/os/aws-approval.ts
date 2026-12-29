@@ -2,15 +2,21 @@ import { EC2_TYPES } from './ec2';
 import { createHash } from 'node:crypto';
 import { z } from 'zod';
 
-export const Invitation = z.object({
+const InvitationBase = z.object({
   accountId: z.string().regex(/^\d{12}$/),
   region: z.string().regex(/^[a-z]{2}-[a-z]+-\d$/),
   machineType: z.enum(EC2_TYPES),
   disk: z.number().int().min(50).max(2000),
-  email: z.string().email().max(254),
   sub: z.string().regex(/^[a-z][a-z0-9-]{1,30}[a-z0-9]$/),
   name: z.string().trim().min(1).max(200).regex(/^[^\r\n]+$/),
-}).strict();
+});
+
+// Manual authorizations carry no email address. Both paths remain bound to
+// the same immutable customer, region, firm and sizing details.
+export const Invitation = z.union([
+  InvitationBase.extend({ email: z.string().email().max(254) }).strict(),
+  InvitationBase.extend({ manual: z.literal(true) }).strict(),
+]);
 
 export type InvitationDetails = z.infer<typeof Invitation>;
 // Only return configuration *names*, never the values or credentials. The
