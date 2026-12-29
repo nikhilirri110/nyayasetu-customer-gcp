@@ -1,0 +1,7 @@
+# Direct AWS customer-provided runtime environment; no operator WIF credential.
+services:
+  app:
+    environment:
+      NS_AWS_STAGE_FILE: /run/nyayasetu/stage
+    volumes:
+      - ${NS_HOME}/startup-status:/run/nyayasetu:ro

@@ -1,6 +1,62 @@
-# AWS customer approval and company-managed Gemini
+# AWS customer approval and optional company-managed Gemini
 
-Use this flow for **new firms**. An existing broker stack stays on its original path. Never replace it in place. The customer pays for EC2, EBS, public addresses and AWS Secrets Manager. The operator pays for Vertex requests. The role grants standing access until the customer revokes it. Expiration only closes the authorization request. The console offers manual CloudFormation authorization (no approval email) and the existing email-link path. Both use the same approval-specific role and verification.
+Use this flow for **new firms**. An existing broker stack stays on its original path. Never replace it in place. The customer pays for EC2, EBS, public addresses and AWS Secrets Manager. The configured AI account pays for model requests. The role grants standing access until the customer revokes it. Expiration only closes the authorization request. The console offers manual CloudFormation authorization (no approval email) and the existing email-link path. Both use the same approval-specific role and verification.
+
+## Default: customer-owned application environment
+
+For new direct AWS firms, set no `TYPE3_AWS_AI_POOL`, `TYPE3_AWS_AI_EMAIL`,
+`TYPE3_AWS_GOOGLE_SUBJECT` or `TYPE3_AWS_AI_ENV` on a clean test console.
+The central GCE VM must still use its dedicated worker service account and
+cloud-platform scope. The console obtains the numeric Google subject from the
+trusted GCE metadata identity endpoint and checks its service account email
+against `TYPE3_WORKER_SERVICE_ACCOUNT_EMAIL`. No AI pool is needed for
+Google-to-AWS authorization; the AWS CloudFormation deployment role keeps the
+same subject and approval-specific audience restrictions. A subject override
+is supported for existing installations.
+
+1. Keep existing HTTPS, HMAC, PocketBase and GCS state configuration. Enable
+   SMTP for optional authorization emails; manual template authorization
+   continues to work without SMTP. Set `TYPE3_GIT_REF` to a public reviewed release.
+2. After customer approval, verify the deployment role and public subnet.
+   Upload an approved customer application `.env` in the console. This is
+   required in customer mode; there is no production/managed fallback.
+3. The worker writes exactly those bytes to `ns-FIRM_ID-base-env` in the
+   approved AWS account, capped at 64 KiB. Existing secrets are not overwritten.
+   Verify again; Terraform adopts only ownership-verified secret metadata.
+4. Configure the actual LLM provider, model variables, API credentials and
+   customer SMTP in that file. No Google pool, provider, or central AI source is
+   used. Test the application with the customer's selected AI provider.
+5. Voice is off by default for new customer-mode approvals. To enable it, or
+   to use Google-backed Gemini/transcription, supply your own approved Google
+   credentials in the uploaded file as a plain single-line
+   `NS_CUSTOMER_GOOGLE_CREDENTIALS_B64` value (base64 of the customer credential
+   JSON). Prefer a customer-managed AWS external-account federation
+   configuration; use a service account key only if the customer explicitly
+   permits and secures it. The VM writes the credential file locally with
+   mode 0600; it is never passed in Terraform variables, cloud-init metadata
+   or console records. Set the matching project, model and location variables.
+   Without Google credentials, disable voice and do not choose Google-powered
+   application or transcription features. The worker requires startup
+   completion, but does not require voice readiness when the license disables it.
+6. Existing direct approvals and firms are treated as managed Gemini unless
+   explicitly created in customer mode. Keep managed configuration available
+   for any such firms, including removal of their federation providers.
+   Do not change stored AI mode or remove credentials from a running firm to
+   switch it in place. Avoid removing managed configuration from consoles
+   that still own managed Gemini firms; use a fresh test console for the
+   customer-only path.
+
+Update both app and PocketBase images, including
+`1790003900_aws_ai_mode.js`, and the Terraform worker. Run
+`check-config.sh /opt/nyayasetu/console/.env --aws` (or `--aws-manual`).
+The GitHub release must be readable by the customer's instance.
+
+## Optional operator-managed Gemini
+
+The remainder of the guide applies when you intentionally opt into managed
+Gemini by setting both `TYPE3_AWS_AI_POOL` and `TYPE3_AWS_AI_EMAIL`. Use the
+dedicated source secret described below. A partial managed configuration is
+rejected rather than silently changing the provider.
 
 ## Operator setup, once
 
@@ -12,7 +68,7 @@ Use this flow for **new firms**. An existing broker stack stays on its original 
     export WORKER_EMAIL=your-console-worker@your-project.iam.gserviceaccount.com
     bash deploy/nyayasetu/setup-managed-aws.sh
 
-4. Copy the three printed settings into /opt/nyayasetu/console/.env. Confirm the Google subject matches the numeric unique ID of the service account attached to the console VM. Verify the worker can get the pool and create, inspect and delete providers there. Each direct firm gets one provider tied to its specific EC2 role. All use the operator prediction service account. This does not impose a hard per-firm Google spending limit.
+4. For managed mode, copy the printed settings into /opt/nyayasetu/console/.env. Confirm the Google subject matches the numeric unique ID of the service account attached to the console VM. Verify the worker can get the pool and create, inspect and delete providers there. Each direct firm gets one provider tied to its specific EC2 role. All use the operator prediction service account. This does not impose a hard per-firm Google spending limit.
 5. Keep TYPE3_SOURCE_BASE_ENV_SECRET or set TYPE3_AWS_AI_ENV to a worker-readable projects/PROJECT/secrets/NAME/versions/latest reference. Set LLM_PROVIDER=gemini, GEMINI_PROJECT to the AI project, GEMINI_LOCATION and MODEL_CHAT to a supported combination, and supply the planner, drafting, review, council, council alternate, fast, reader, allowed models and voice settings. Use plain unquoted values. Confirm model availability in that location. The default filter omits SMTP, third-party API tokens, backup keys and cloud keys. Arrange customer mail delivery separately or use a dedicated tenant environment for the test.
 6. Only for the authorized single-account test, TYPE3_AWS_FULL_ENV_ACCOUNT can equal the 12-digit test account. This sends **every value** in the configured source secret to that account's Secrets Manager for each new firm there. Use a dedicated, reviewed source. Never enable it for an unrelated customer. Do not place console secrets in that source. Newly created AWS secrets are initialized once. Editing the source does not rotate existing instances.
 7. Manual AWS authorization does not need SMTP. For the optional email authorization path, the same PocketBase mail service as the customer-owned GCP setup guide handles delivery and suppression. Set console SMTP_HOST, SMTP_PORT, SMTP_SENDER_ADDRESS and the appropriate SMTP_USERNAME and SMTP_PASSWORD. Set SMTP_TLS=true for implicit TLS or false for STARTTLS. SMTP may still be needed for first-admin invitations and application email independent of AWS approval. APP_URL is derived from CONSOLE_DOMAIN. The public /api/aws/authorize endpoint must be reachable over HTTPS for the private review/download link. Redact query strings in access logs. Treat authorization URLs like private mail.

@@ -15,13 +15,14 @@ if not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+",env.get("TYPE3_LETSENCRYPT_EMAIL
 if not re.fullmatch(r"(?:[1-9]|10)",str(env.get("TYPE3_MAX_ATTEMPTS","3"))): bad.append("TYPE3_MAX_ATTEMPTS")
 if sys.argv[1] in ("--aws", "--aws-manual"):
     # Manual approval does not use SMTP or require provisioning a mail relay.
-    if sys.argv[1] == "--aws" or env.get("NS_MAIL_ROOT"):
+    if env.get("NS_MAIL_ROOT"):
         if not re.fullmatch(r"[0-9a-f]{64}",env.get("NS_MAIL_ROOT") or ""): bad.append("NS_MAIL_ROOT")
         if not re.fullmatch(r"[a-z0-9.-]+[.][a-z]{2,63}",env.get("NS_MAIL_DOMAIN") or ""): bad.append("CONSOLE_DOMAIN")
-    for key in ["TYPE3_AWS_AI_EMAIL","TYPE3_AWS_AI_POOL"]:
-        if not env.get(key) or "REPLACE" in env[key]: bad.append(key)
-    if not (env.get("TYPE3_AWS_AI_ENV") or env.get("TYPE3_SOURCE_BASE_ENV_SECRET")):
-        bad.append("TYPE3_SOURCE_BASE_ENV_SECRET")
+    if any(env.get(k) for k in ["TYPE3_AWS_AI_EMAIL","TYPE3_AWS_AI_POOL","TYPE3_AWS_AI_ENV"]):
+        for key in ["TYPE3_AWS_AI_EMAIL","TYPE3_AWS_AI_POOL"]:
+            if not env.get(key) or "REPLACE" in env[key]: bad.append(key)
+        if not (env.get("TYPE3_AWS_AI_ENV") or env.get("TYPE3_SOURCE_BASE_ENV_SECRET")):
+            bad.append("TYPE3_SOURCE_BASE_ENV_SECRET")
 if bad: sys.exit("Invalid or missing fields: "+", ".join(sorted(set(bad))))
 print("Worker Compose inputs validated. Confirm the running identity and customer access separately.")
 ' "${2:-}"
@@ -32,15 +33,17 @@ if [[ "${2:-}" == "--aws" || "${2:-}" == "--aws-manual" ]]; then
   docker compose --env-file "$base" --env-file "$file" -f ../console.compose.yml config --format json | python3 -c '
 import json, sys, re
 env=json.load(sys.stdin)["services"]["app"]["environment"]
-bad=[key for key in ["TYPE3_AWS_AI_POOL","TYPE3_AWS_GOOGLE_SUBJECT"]
-     if not (env.get(key) or "").strip() or "REPLACE" in env[key]]
+bad=[]
+if env.get("TYPE3_AWS_AI_POOL") or env.get("TYPE3_AWS_AI_EMAIL"):
+    for key in ["TYPE3_AWS_AI_POOL","TYPE3_AWS_AI_EMAIL"]:
+        if not (env.get(key) or "").strip() or "REPLACE" in env[key]: bad.append(key)
 if sys.argv[1] == "--aws":
     bad.extend(key for key in ["SMTP_HOST","SMTP_SENDER_ADDRESS"] if not (env.get(key) or "").strip() or "REPLACE" in env[key])
     if bool(env.get("SMTP_USERNAME")) != bool(env.get("SMTP_PASSWORD")): bad.append("SMTP_USERNAME/PASSWORD")
     if not (env.get("SMTP_PORT") or "").isdigit() or not 1 <= int(env["SMTP_PORT"]) <= 65535: bad.append("SMTP_PORT")
-if not re.fullmatch(r"[0-9]{15,25}",env.get("TYPE3_AWS_GOOGLE_SUBJECT") or ""): bad.append("TYPE3_AWS_GOOGLE_SUBJECT")
+if env.get("TYPE3_AWS_GOOGLE_SUBJECT") and not re.fullmatch(r"[0-9]{15,25}",env["TYPE3_AWS_GOOGLE_SUBJECT"]): bad.append("TYPE3_AWS_GOOGLE_SUBJECT")
 if not re.fullmatch(r"https://[a-zA-Z0-9.-]+",env.get("APP_URL") or ""): bad.append("APP_URL")
 if bad: sys.exit("Invalid or missing AWS onboarding settings: "+", ".join(bad))
-print("AWS manual authorization inputs present. Verify customer access and runtime federation separately." if sys.argv[1] == "--aws-manual" else "AWS invitation inputs present. Verify delivery and runtime federation separately.")
+print("AWS manual authorization inputs present. Verify the running GCE identity, customer access and any optional runtime federation separately." if sys.argv[1] == "--aws-manual" else "AWS invitation inputs present. Verify delivery and runtime federation separately.")
 ' "${2:-}"
 fi

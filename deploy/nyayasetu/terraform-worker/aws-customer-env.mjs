@@ -28,17 +28,24 @@ export function validateUploadedSecret(metadata, target, firmId, requireMarker =
 export async function uploadDirectAwsEnv(payload, bytes, config, secrets,
   { credentials = customerCredentials, command = awsCommand, mail = mailSettings, env = process.env } = {}) {
   const target = payload?.target;
+  const aiMode = payload.aiMode ?? 'managed';
+  if (!['managed','customer'].includes(aiMode)) throw new Error('invalid_customer_target');
   if (!validAwsConnection(target) || !directAudience(target) || payload.id !== target.accountId
-    || payload.approval !== target.externalId || !config.managedPool) throw new Error('invalid_customer_target');
+    || payload.approval !== target.externalId || (aiMode === 'managed' && !config.managedPool)) throw new Error('invalid_customer_target');
   const firmId = target.externalId.slice(0, 15);
   let safe, combined, dir;
   try {
     // Reject invalid UTF-8 rather than allowing the AWS CLI to reinterpret bytes.
     try { new TextDecoder('utf-8', { fatal: true }).decode(bytes); } catch { throw new Error('invalid_env_file'); }
     // Never include the unfiltered operator source, even in a test account.
-    safe = await applicationEnvironment({ ...config, fullEnvAccount: '' }, target.accountId, secrets);
-    const relay = env.NS_MAIL_ROOT ? mail(firmId, env) : '';
-    combined = Buffer.concat([bytes, Buffer.from('\n'), safe, Buffer.from(relay)]);
+    if (aiMode === 'managed') {
+      safe = await applicationEnvironment({ ...config, fullEnvAccount: '' }, target.accountId, secrets);
+      const relay = env.NS_MAIL_ROOT ? mail(firmId, env) : '';
+      combined = Buffer.concat([bytes, Buffer.from('\n'), safe, Buffer.from(relay)]);
+    } else {
+      // Customer configuration is authoritative: do not read or merge any operator secret.
+      combined = Buffer.from(bytes);
+    }
     if (combined.length > 65536) throw new Error('invalid_env_file');
     const signal = AbortSignal.timeout(50000);
     const awsEnv = await credentials(target, config, signal);

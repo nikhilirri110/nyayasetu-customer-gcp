@@ -24,6 +24,14 @@ variable "managed_ai" {
   type    = bool
   default = false
 }
+variable "customer_env" {
+  type    = bool
+  default = false
+}
+variable "voice_enabled" {
+  type    = bool
+  default = true
+}
 variable "approval_id" {
   type    = string
   default = ""

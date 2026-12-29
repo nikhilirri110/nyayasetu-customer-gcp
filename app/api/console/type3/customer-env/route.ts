@@ -1,7 +1,7 @@
 import { createHmac } from 'node:crypto';
 import { z } from 'zod';
 import { adminPb, handle, HttpError } from '@/lib/os/server';
-import { Invitation, connectionFor } from '@/lib/os/aws-approval';
+import { Invitation, connectionFor, approvalMode, type AwsAiMode } from '@/lib/os/aws-approval';
 import { TYPE3_PROJECT_ID } from '@/lib/os/type3-deployment';
 import { requireConsoleAdmin } from '../../_auth';
 
@@ -34,6 +34,7 @@ export const POST = handle(async (req: Request) => {
   const key = process.env.TYPE3_WORKER_KEY || '', url = process.env.TYPE3_WORKER_URL;
   if (!url || key.length < 32) throw new HttpError(503, 'Deployment worker is not configured');
   let target;
+  let aiMode: AwsAiMode | undefined;
   let approvalRecord: { id: string } | undefined;
   if (parsed.data.approval) {
     const pb = await adminPb();
@@ -48,9 +49,10 @@ export const POST = handle(async (req: Request) => {
     if (firms.totalItems > 0) throw new HttpError(409, 'This firm is already registered. Use the approved secret rotation procedure.');
     // Derive the account, region and role from server-side approval, not client input.
     target = connectionFor(details, record.approval);
+    aiMode = approvalMode(record.ai_mode);
     approvalRecord = record;
   }
-  const body = JSON.stringify({ ...parsed.data, ...(target ? { target } : {}) }), timestamp = String(Date.now());
+  const body = JSON.stringify({ ...parsed.data, ...(target ? { target, aiMode } : {}) }), timestamp = String(Date.now());
   // A separate worker endpoint prevents older workers silently storing direct uploads in GCP.
   const workerPath = target ? '/customer-env/aws-direct' : '/customer-env';
   const signature = createHmac('sha256', key).update(`${timestamp}.POST.${workerPath}.${body}`).digest('hex');

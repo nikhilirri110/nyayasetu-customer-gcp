@@ -286,6 +286,7 @@ export async function waitForApplicationHealth(firmUrl, signal, options = {}) {
       if (stage && options.awsStage) appReady = await options.awsStage(stage);
     }
     if (appReady) {
+      if (options.requireVoice === false) return;
       try {
         const response = await fetchImpl(`${firmUrl}/voice/healthz`, { signal: requestSignal });
         if (response.status === 200) {

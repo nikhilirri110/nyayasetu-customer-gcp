@@ -23,7 +23,7 @@ esac
     TYPE3_AWS_AI_EMAIL:'runtime@test.iam.gserviceaccount.com',TYPE3_SOURCE_BASE_ENV_SECRET:'projects/test/secrets/base/versions/latest',
     NS_MAIL_ROOT:'a'.repeat(64),NS_MAIL_DOMAIN:'console.example.com',
   };
-  consoleEnv = {APP_URL:'https://console.example.com',TYPE3_AWS_AI_POOL:worker.TYPE3_AWS_AI_POOL,
+  consoleEnv = {APP_URL:'https://console.example.com',TYPE3_AWS_AI_POOL:worker.TYPE3_AWS_AI_POOL,TYPE3_AWS_AI_EMAIL:worker.TYPE3_AWS_AI_EMAIL,
     TYPE3_AWS_GOOGLE_SUBJECT:'1'.repeat(21),SMTP_HOST:'',SMTP_SENDER_ADDRESS:'',SMTP_PORT:'587'};
 });
 afterEach(() => rmSync(directory,{force:true,recursive:true}));
@@ -42,9 +42,17 @@ it('manual AWS readiness does not require SMTP; email readiness still does',()=>
   expect(email.stderr).toContain('SMTP_SENDER_ADDRESS');
   expect(email.stdout+email.stderr).not.toContain(worker.TYPE3_PB_ADMIN_PASSWORD);
 });
-it('manual AWS still fails without the shared federation configuration',()=>{
-  delete consoleEnv.TYPE3_AWS_GOOGLE_SUBJECT;
+it('allows customer mode with no managed AI configuration or subject override',()=>{
+  for (const key of ['TYPE3_AWS_AI_POOL','TYPE3_AWS_AI_EMAIL','TYPE3_AWS_GOOGLE_SUBJECT','TYPE3_AWS_AI_ENV','TYPE3_SOURCE_BASE_ENV_SECRET','NS_MAIL_ROOT']) {
+    delete worker[key]; delete consoleEnv[key];
+  }
+  expect(run('--aws-manual').status).toBe(0);
+  consoleEnv.SMTP_HOST='smtp.example.com'; consoleEnv.SMTP_SENDER_ADDRESS='mail@example.com';
+  expect(run('--aws').status).toBe(0);
+});
+it('rejects incomplete opt-in managed AI settings',()=>{
+  delete worker.TYPE3_AWS_AI_EMAIL;
   const result=run('--aws-manual');
   expect(result.status).not.toBe(0);
-  expect(result.stderr).toContain('TYPE3_AWS_GOOGLE_SUBJECT');
+  expect(result.stderr).toContain('TYPE3_AWS_AI_EMAIL');
 });

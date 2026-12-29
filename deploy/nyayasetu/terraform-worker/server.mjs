@@ -62,8 +62,8 @@ export function createWorkerApi({ worker, signingKey, verifier = createProjectAc
         if (target?.cloud === 'aws') {
           if (target.discover === true && validAwsConnection(target.target))
             return send(200, await verifier.discoverAws(target.target));
-          if (!validAwsTarget(target.target)) return send(400, { error: 'invalid_customer_target' });
-          return send(200, await verifier.verifyAws(target.target));
+          if (!validAwsTarget(target.target) || (target.aiMode !== undefined && !['managed','customer'].includes(target.aiMode))) return send(400, { error: 'invalid_customer_target' });
+          return send(200, await verifier.verifyAws(target.target, target.aiMode));
         }
         if (!target || !validCustomerTarget(target)) return send(400, { error: 'invalid_customer_target' });
         return send(200, await verifier.verify(target));
@@ -156,8 +156,8 @@ async function start() {
   const verifier = {
     async uploadEnv(payload) { return uploadCustomerEnv(payload, config, secretManager); },
     async discoverAws(target) { return discoverAws(target, config); },
-    async verifyAws(target) {
-      return verifyAwsAccess(target, config, secretManager);
+    async verifyAws(target, aiMode) {
+      return verifyAwsAccess(target, config, secretManager, aiMode);
     },
     async verify(target) {
       return verifyCustomerSource(await access.verify(target), secretManager, target);

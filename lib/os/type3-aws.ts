@@ -1,6 +1,7 @@
 import { EC2_TYPES } from './ec2';
 import { z } from 'zod';
 import { createHmac } from 'node:crypto';
+import type { AwsAiMode } from './aws-approval';
 import { HttpError } from './server';
 
 const connection = z.object({
@@ -17,11 +18,11 @@ export const AwsTarget = connection.extend({
   subnetId: z.string().regex(/^subnet-[a-f0-9]{8,17}$/),
 }).refine(sameAccount, 'Role must belong to the customer account');
 
-export async function verifyAws(target: z.infer<typeof AwsTarget> | z.infer<typeof AwsConnection>, discover = false) {
+export async function verifyAws(target: z.infer<typeof AwsTarget> | z.infer<typeof AwsConnection>, discover = false, aiMode?: AwsAiMode) {
   const key = process.env.TYPE3_WORKER_KEY || '';
   const url = process.env.TYPE3_WORKER_URL;
   if (!url || key.length < 32) throw new HttpError(503, 'Customer deployment worker is not configured');
-  const body = JSON.stringify({ cloud: 'aws', target, ...(discover ? { discover } : {}) });
+  const body = JSON.stringify({ cloud: 'aws', target, ...(discover ? { discover } : {}), ...(aiMode ? { aiMode } : {}) });
   const timestamp = String(Date.now());
   const signature = createHmac('sha256', key).update(`${timestamp}.POST./verify.${body}`).digest('hex');
   try {

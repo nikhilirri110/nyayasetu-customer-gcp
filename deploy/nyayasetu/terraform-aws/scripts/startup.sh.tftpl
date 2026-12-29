@@ -43,9 +43,24 @@ done
 test -s "$NS_HOME/base.env.tmp"
 chmod 600 "$NS_HOME/base.env.tmp"
 mv "$NS_HOME/base.env.tmp" "$NS_HOME/base.env"
-printf '%s' '${google_wif_b64}' | base64 --decode > "$NS_HOME/secrets/google-wif.json"
-chmod 600 "$NS_HOME/secrets/google-wif.json"
-touch "$NS_HOME/.aws-wif"
+if [ '${customer_env}' = 'true' ]; then
+  # Credentials supplied by the customer (if needed) remain only in the AWS secret and VM.
+  # Never source the uploaded dotenv file as shell code.
+  touch "$NS_HOME/.aws-customer"
+  if grep -q '^NS_CUSTOMER_GOOGLE_CREDENTIALS_B64=' "$NS_HOME/base.env"; then
+    sed -n 's/^NS_CUSTOMER_GOOGLE_CREDENTIALS_B64=//p' "$NS_HOME/base.env" | tail -1 | base64 --decode > "$NS_HOME/secrets/gcp.json"
+    jq -e 'type == "object" and (.type == "service_account" or (.type == "external_account" and .credential_source.environment_id == "aws1" and .token_url == "https://sts.googleapis.com/v1/token"))' "$NS_HOME/secrets/gcp.json" >/dev/null
+  else
+    # The original compose mounts a credential file. An empty file cannot authenticate.
+    : > "$NS_HOME/secrets/gcp.json"
+    if [ '${voice_enabled}' = 'true' ]; then echo "Customer voice requires its own Google credentials"; report_stage failed; exit 1; fi
+  fi
+  chmod 600 "$NS_HOME/secrets/gcp.json"
+else
+  printf '%s' '${google_wif_b64}' | base64 --decode > "$NS_HOME/secrets/google-wif.json"
+  chmod 600 "$NS_HOME/secrets/google-wif.json"
+  touch "$NS_HOME/.aws-wif"
+fi
 umask 022
 
 report_stage docker
@@ -161,7 +176,8 @@ LICENSE_JSON="$(jq -cn \
   --arg expires_on "$LICENSE_EXPIRES_ON" \
   --argjson seats ${license_seats} \
   --argjson budget_inr ${monthly_ai_budget_inr} \
-  '{seats: $seats, expires_on: $expires_on, budget_inr: $budget_inr, inr_per_usd: 84, features: {voice: true, causelists: true}}')"
+  --argjson voice ${voice_enabled} \
+  '{seats: $seats, expires_on: $expires_on, budget_inr: $budget_inr, inr_per_usd: 84, features: {voice: $voice, causelists: true}}')"
 
 if ! INVITE_STATUS="$(docker exec -i "ns-$FIRM_SLUG-app" node --input-type=module - "$FIRM_SLUG" "$CONSOLE_KEY" "$FIRM_NAME" "$ADMIN_NAME" "$ADMIN_EMAIL" "$LICENSE_JSON" 2>/dev/null <<'NODE'
 const [sub, key, name, adminName, email, licenseText] = process.argv.slice(2);
@@ -241,6 +257,9 @@ report_stage voice_check
 # unhealthy voice gateway is never reported as a clean deployment.
 VOICE_HEALTH="unknown"
 VOICE_BODY=""
+if [ "${voice_enabled}" = "false" ]; then
+  VOICE_HEALTH="disabled"
+else
 for _ in $(seq 1 60); do
   VOICE_BODY="$(curl -fsS --max-time 10 "https://$FIRM_SLUG.$NS_DOMAIN_ROOT/voice/healthz" 2>/dev/null || true)"
   if printf '%s' "$VOICE_BODY" | jq -e '.ok == true and .credentials == "ok"' >/dev/null 2>&1; then
@@ -253,6 +272,7 @@ if [ "$VOICE_HEALTH" = "healthy" ]; then
   echo "Voice gateway healthy: Application Default Credentials accepted."
 else
   echo "[WARN] Voice gateway credentials or public HTTPS check failed"
+fi
 fi
 
 # Record deployment details without printing secret values.

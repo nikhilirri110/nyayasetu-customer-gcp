@@ -51,132 +51,87 @@ End-user walkthrough: [`docs/user-guide.md`](./docs/user-guide.md).
 
 ## Customer-owned VM environment files
 
-In the Nyaya Setu console, optionally upload a customer-specific `.env` (up to 64 KiB)
-as part of customer-owned VM onboarding. For GCP and legacy AWS broker deployments the upload creates a customer source
-secret in the operator's GCP Secret Manager; it does **not** merge with the live
-console environment. For direct AWS, verify customer authorization and AWS
-access first, then upload to the customer's own AWS Secrets Manager. An existing source is never overwritten by this form. Remove file
-clears the browser selection only; it does not delete a stored secret. After
-a confirmed upload, verify access (the console refreshes an existing check) to
-enable the build.
+Upload a customer-specific `.env` (up to 64 KiB) as part of onboarding. For
+customer-owned GCP and legacy AWS broker deployments, the existing source-secret
+paths are unchanged. For **new direct AWS deployments**, authorize and verify
+AWS access first, then upload the file directly to the customer's AWS Secrets
+Manager. By default the uploaded file is used **unchanged**. It is not merged
+with the central console's production environment or forced to Gemini.
+An approved upload is required before a customer-environment AWS deployment
+can begin. Existing saved secrets are never overwritten; Remove file clears
+the browser selection, not the stored secret.
 
-For customer-owned GCP, an existing enabled `FIRM_ADDRESS-base-env` version is
-used unchanged; otherwise the worker copies the customer source configuration.
-For AWS broker deployments, the worker uses the per-account source secret
-and separate Google federation configuration. The direct AWS managed-Gemini flow optionally uploads the file straight to the
-firm-specific secret in the approved AWS account, retaining filtered managed
-AI settings. The worker reads only metadata during Terraform adoption; no
-customer environment values are stored in GCP, PocketBase or Terraform state.
+The worker imports only AWS secret metadata into Terraform. Customer values
+are not written to PocketBase, GCP Secret Manager or Terraform state. Supply
+the intended provider, models, application credentials and integrations in
+the uploaded file. Missing credentials can prevent startup or break features.
+Customer-provided Google credentials are needed only for Google-backed
+features; disable Voice in the license if no Google credentials are supplied.
 
-Supply the credentials, provider/model settings and integrations needed by
-the intended firm. Missing settings use only application defaults where
-defined; required credentials can prevent startup or break the relevant
-feature. The main console's production credentials are never an implicit
-fallback. See [GCP onboarding](docs/TYPE3-CUSTOMER-OWNED-GCP.md) and
-[AWS onboarding](docs/TYPE3-CUSTOMER-AWS.md).
- 
-## AWS direct authorization: missing configuration
+## AWS authorization (no mandatory managed Gemini settings)
 
-If the console reports **AWS direct authorization is not configured** and lists
-`TYPE3_AWS_AI_POOL`, `TYPE3_AWS_AI_EMAIL` or `TYPE3_AWS_GOOGLE_SUBJECT`, complete
-this one-time operator setup for the **direct AWS managed-Gemini** flow. These
-are Google identity settings, not AWS access keys or per-customer credentials.
+On a clean central GCE console, leave `TYPE3_AWS_AI_POOL`,
+`TYPE3_AWS_AI_EMAIL`, `TYPE3_AWS_GOOGLE_SUBJECT` and `TYPE3_AWS_AI_ENV`
+unset or empty. The console discovers the attached worker service account's
+numeric subject via GCE metadata; it must match
+`TYPE3_WORKER_SERVICE_ACCOUNT_EMAIL`. The deployment role still trusts that
+specific Google identity and the approval-specific audience.
 
-### 1. Find the actual worker identity
+1. Keep the console's existing HTTPS URL, worker HMAC key, state bucket and
+   PocketBase credentials. Configure SMTP for email authorization (manual
+   authorization does not require SMTP).
+2. Build and recreate both console and worker from this release, including the
+   PocketBase migration for the per-approval AI mode.
+3. Select Its own VM → AWS. Send the authorization request, or generate a
+   manual CloudFormation template. The AWS administrator must create the
+   stack and the worker must verify access.
+4. Upload the customer's actual application environment. Verify it and deploy.
+   The worker uses only that approved AWS secret.
+5. For optional customer-owned Google voice or Vertex AI credentials, see
+   [AWS direct approval](docs/AWS-DIRECT-APPROVAL.md).
 
-On the main console GCE VM (not the customer VM), run:
+For a fresh customer-mode console or upgrade with no existing managed AWS
+firms, no managed Google AI pool setup script is required. If existing direct
+AWS firms were created with managed Gemini, retain their existing pool,
+runtime account, and configuration for status/retry/cleanup. Existing
+approvals and firms retain their original mode: do not edit their metadata to
+switch modes. To opt in to operator-managed Gemini for new approvals, configure
+both managed AI variables and the reviewed AI source as described in the
+[managed Gemini setup](docs/AWS-DIRECT-APPROVAL.md#optional-operator-managed-gemini).
+Legacy broker and customer-owned GCP deployments are unchanged.
 
-```bash
-curl -fsS -H 'Metadata-Flavor: Google' \
-  http://metadata.google.internal/computeMetadata/v1/instance/service-accounts/default/email
-```
+### Rebuild and verify
 
-Use the returned service account email as WORKER_EMAIL. It must match the
-identity that obtains the Google identity token for the Terraform worker.
-
-### 2. Generate the configuration values
-
-Review [AWS direct approval](docs/AWS-DIRECT-APPROVAL.md) and
-[setup-managed-aws.sh](deploy/nyayasetu/setup-managed-aws.sh) first. In an
-authorized GCP administrator's Cloud Shell with this release checked out, run
-the following, replacing the two example values with the actual dedicated AI
-test project and the worker email from step 1:
-
-```bash
-export AI_PROJECT="your-operator-ai-project"
-export WORKER_EMAIL="your-worker@your-project.iam.gserviceaccount.com"
-bash deploy/nyayasetu/setup-managed-aws.sh
-```
-
-The script enables the required Google APIs and creates the dedicated pool,
-runtime service account and scoped IAM grants if needed. It prints the actual
-three settings to add to the server. Their format is:
-
-```dotenv
-TYPE3_AWS_AI_POOL=projects/PROJECT_NUMBER/locations/global/workloadIdentityPools/ns-managed-aws
-TYPE3_AWS_AI_EMAIL=ns-aws-runtime@AI_PROJECT.iam.gserviceaccount.com
-TYPE3_AWS_GOOGLE_SUBJECT=NUMERIC_SERVICE_ACCOUNT_UNIQUE_ID
-```
-
-Use the script's output, not these placeholders. The project number is numeric
-and the Google subject is the worker service account's numeric unique ID, not
-its email or the VM's instance ID. Do not grant administrator permissions to the
-worker just to run setup. Keep the pool dedicated to this workflow.
-
-### 3. Update the console environment
-
-On the main console server, edit `/opt/nyayasetu/console/.env` and add or replace
-the three lines with the actual values. Preserve the existing worker signing
-key, state bucket, database credentials, SMTP settings and all other
-configuration.
-
-The managed AI source must be a worker-readable Secret Manager resource
-(`TYPE3_AWS_AI_ENV` or `TYPE3_SOURCE_BASE_ENV_SECRET`) containing the reviewed
-Gemini test configuration. Do not point it to unrelated production secrets.
-Manual authorization uses a private, downloadable CloudFormation template and
-explicit AWS verification, with no SMTP dependency. The optional authorization
-email uses the console's existing PocketBase SMTP settings. The console URL
-must use HTTPS. First-admin and application email still need mail setup if used.
-See the direct approval guide for the full configuration and IAM requirements.
-
-### 4. Apply settings and verify
-
-Back up the console database and wait for active Terraform jobs to finish.
-If the latest code images are already built, changing environment variables
-alone does not require rebuilding them. On the console VM:
+On the central VM, after a verified database backup and with no active jobs:
 
 ```bash
 cd /opt/nyayasetu/src
 export NS_HOME=/opt/nyayasetu
 
+git pull --ff-only origin feature/aws-customer-owned-gcp
+git rev-parse --short=12 HEAD > .ns-version
+./deploy/nyayasetu/ns build
 ./deploy/nyayasetu/ns console-up "$(cat .ns-version)"
 
-docker compose \
-  --env-file /opt/nyayasetu/console/.env \
-  -f deploy/nyayasetu/terraform-worker/compose.yml \
-  up -d --force-recreate
+docker compose --env-file /opt/nyayasetu/console/.env \
+  -f deploy/nyayasetu/terraform-worker/compose.yml up -d --build --force-recreate
 
 bash deploy/nyayasetu/terraform-worker/check-config.sh \
-  /opt/nyayasetu/console/.env --aws-manual
-
-docker ps --format 'table {{.Names}}\t{{.Image}}\t{{.Status}}'
+  /opt/nyayasetu/console/.env --aws
 ```
 
-Use `--aws` instead of `--aws-manual` if you intend to send authorization emails.
+Use `--aws-manual` instead of `--aws` if not sending authorization email.
+Never delete database volumes for an upgrade. Customer VMs clone the configured
+public `TYPE3_GIT_REF` at startup: publish the reviewed release first.
 
-If updating the code as well, first pull the reviewed feature branch, write
-`git rev-parse --short=12 HEAD > .ns-version`, run `./deploy/nyayasetu/ns build`,
-and use `up -d --build --force-recreate` for the worker. Ensure
-`TYPE3_GIT_REF` points to that reviewed branch or release for new customer VMs.
-Never run `docker compose down -v` for an upgrade.
-
-Refresh the browser, fill the required firm and AWS fields, and send the
-authorization request. A readiness check confirms configuration presence, not
-live IAM permissions or email delivery. Customer approval and successful
-access verification are still required before VM creation. This setup does
-not modify the production LLM settings. Direct AWS customer environment uploads
-become available after the customer grants access and AWS verification succeeds.
-See [AWS direct approval](docs/AWS-DIRECT-APPROVAL.md#optional-customer-environment-file).
+If an AWS job fails in the `plan` phase after a customer environment upload,
+inspect `docker logs --tail 150 ns-console-terraform-worker`. The AWS module
+preserves the approval-bound secret description on import so the narrowly
+scoped AWS role does not need `secretsmanager:UpdateSecret`. Rebuild the worker
+and retry the existing firm after updating the code; do not delete its secret
+or Terraform state. The worker logs fixed `aws_terraform_failed` diagnostic
+codes for failed Terraform apply/import/destroy commands, without exposing
+raw provider output or environment values.
 
 ## Architecture at a glance
 

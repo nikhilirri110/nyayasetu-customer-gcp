@@ -1,5 +1,12 @@
 # Customer-owned AWS Type 3
 
+For new direct deployments, the default is now the customer's uploaded
+application environment, not mandatory managed Gemini. See
+[AWS direct approval](AWS-DIRECT-APPROVAL.md) for the email/manual authorization,
+GCE worker identity detection, customer-mode upload and optional managed AI.
+The legacy broker instructions below remain applicable to existing broker firms.
+
+
 For a **new direct Google-to-AWS authorization** follow [AWS direct approval](AWS-DIRECT-APPROVAL.md). The broker steps below are the legacy path for existing stacks.
 
 The console supports GCP as before and can select AWS for a customer-owned dedicated VM. The central console, worker, job database and Terraform state remain on the existing GCP deployment. Gemini and voice use Google APIs through per-customer Workload Identity Federation.

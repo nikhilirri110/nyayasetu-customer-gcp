@@ -44,6 +44,8 @@ compose_firm() {
   # to every command that touches the firm, on the first boot and later.
   if [ -f "$NS_HOME/.aws-wif" ]; then
     files+=(-f "$NS_DIR/firm.aws-wif.compose.yml")
+  elif [ -f "$NS_HOME/.aws-customer" ]; then
+    files+=(-f "$NS_DIR/firm.aws-customer.compose.yml")
   elif [ -f "$NS_HOME/.gcp-adc" ]; then
     [ -f "$NS_DIR/firm.type3.compose.yml" ] || die "$NS_DIR/firm.type3.compose.yml is missing from the source checkout"
     files+=(-f "$NS_DIR/firm.type3.compose.yml")

@@ -106,14 +106,15 @@ it('creates an approval-bound manual template without SMTP or email, and require
   } finally { vi.unstubAllGlobals(); }
 });
 
-it('rejects ambiguous manual requests and keeps the shared federation requirements', async () => {
+it('rejects ambiguous manual requests and requires the actual worker identity', async () => {
   const {email: _email, ...details} = data;
   await expect(post({...details,manual:false})).rejects.toMatchObject({status:400});
   await expect(post({...data,manual:true})).rejects.toMatchObject({status:400});
   mocks.admin.mockRejectedValueOnce(new Error('denied'));
   await expect(post({...details,manual:true})).rejects.toThrow('denied');
   vi.stubEnv('TYPE3_AWS_GOOGLE_SUBJECT','');
-  await expect(post({...details,manual:true})).rejects.toThrow('TYPE3_AWS_GOOGLE_SUBJECT');
+  vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('metadata unavailable')));
+  try { await expect(post({...details,manual:true})).rejects.toThrow('GCE worker identity'); } finally { vi.unstubAllGlobals(); }
   expect(mocks.db.create).not.toHaveBeenCalled();
   expect(mocks.send).not.toHaveBeenCalled();
 });
@@ -139,10 +140,10 @@ it('reports missing direct approval configuration without disclosing values or p
   const response = await GET_CONFIG(new Request('https://example.com'));
   const status = await response.json();
   expect(status.managed).toBe(false);
-  expect(status.invitationIssues).toEqual(['TYPE3_AWS_AI_POOL','TYPE3_AWS_AI_EMAIL','TYPE3_AWS_GOOGLE_SUBJECT']);
+  expect(status.invitationIssues).toEqual(['TYPE3_AWS_GOOGLE_SUBJECT']);
   expect(JSON.stringify(status)).not.toContain('invalid-private-subject');
   expect(response.headers.get('cache-control')).toBe('no-store');
-  await expect(post(data)).rejects.toThrow('TYPE3_AWS_AI_POOL');
+  await expect(post(data)).rejects.toThrow('TYPE3_AWS_GOOGLE_SUBJECT');
   expect(mocks.db.create).not.toHaveBeenCalled();
   expect(mocks.send).not.toHaveBeenCalled();
 });
@@ -200,4 +201,29 @@ it('binds direct uploads to a server-side connected invitation and signs the ded
     await expect(upload(payload)).rejects.toThrow('denied');
     expect(fetchWorker).toHaveBeenCalledTimes(1);
   } finally { vi.unstubAllGlobals(); }
+});
+
+it('uses the GCE subject without any managed AI settings and binds the new approval to customer mode', async () => {
+  for (const k of ['TYPE3_AWS_AI_POOL','TYPE3_AWS_AI_EMAIL','TYPE3_AWS_GOOGLE_SUBJECT','TYPE3_AWS_AI_ENV']) vi.stubEnv(k,'');
+  const email = 'worker@example-project.iam.gserviceaccount.com';
+  vi.stubEnv('TYPE3_WORKER_SERVICE_ACCOUNT_EMAIL', email);
+  const sub = '123456789012345678901';
+  const claims = { sub, email, aud:'https://sts.amazonaws.com/nyayasetu/identity-check', iss:'https://accounts.google.com' };
+  const jwt = 'header.'+Buffer.from(JSON.stringify(claims)).toString('base64url')+'.signature';
+  vi.stubGlobal('fetch', vi.fn(async url => new Response(String(url).endsWith('/email') ? email : jwt)));
+  try {
+    const status = await (await GET_CONFIG(new Request('https://example.com'))).json();
+    expect(status).toMatchObject({managed:false, invitationIssues:[]});
+    const {email: _email,...details} = data;
+    const result = await (await post({...details,manual:true})).json();
+    const saved = mocks.db.create.mock.calls[0][0];
+    expect(saved).toMatchObject({ai_mode:'customer',google_subject:sub});
+    mocks.db.getFirstListItem.mockResolvedValue({...saved,id:'row',connected:false});
+    const template = await (await GET(new Request(result.reviewUrl+'&download=1'))).text();
+    expect(template).toContain('Default: "'+sub+'"');
+    mocks.verify.mockResolvedValueOnce({networks:[{vpcId:'vpc-12345678',subnetId:'subnet-12345678'}]}).mockResolvedValueOnce({ok:true,sourceReady:false,aiMode:'customer'});
+    await post({check:true,approval:result.approval});
+    expect(mocks.verify).toHaveBeenLastCalledWith(expect.objectContaining({externalId:result.approval}),false,'customer');
+    expect(mocks.db.create.mock.calls[0][0]).not.toHaveProperty('token');
+  } finally {vi.unstubAllGlobals();}
 });

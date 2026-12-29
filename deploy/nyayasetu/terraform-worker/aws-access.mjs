@@ -4,6 +4,7 @@ import { mkdtemp, writeFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { modelEnvironment, checkPool } from './managed-ai.mjs';
+import { validateUploadedSecret } from './aws-customer-env.mjs';
 import { validAwsConnection } from './config.mjs';
 
 const execute = promisify(execFile);
@@ -92,21 +93,34 @@ export async function awsGoogleConfig(config, account, secrets) {
   finally { data.fill(0); }
 }
 
-export async function verifyAwsAccess(target, config, secrets) {
+export async function verifyAwsAccess(target, config, secrets, aiMode = 'managed', { credentials = customerCredentials, command = awsCommand } = {}) {
   const checks = [];
   const check = (id, ok, detail) => checks.push({ id, ok, detail });
   let env;
-  try { env = await customerCredentials(target, config); check('role', true, 'Customer role assumed successfully.'); }
+  try { env = await credentials(target, config); check('role', true, 'Customer role assumed successfully.'); }
   catch { check('role', false, 'Check stack completion, Google identity and the deployment role trust policy.'); return { ok: false, checks }; }
   try {
-    const subnets = JSON.parse((await awsCommand(['ec2','describe-subnets','--subnet-ids',target.subnetId], env)).stdout).Subnets;
+    const subnets = JSON.parse((await command(['ec2','describe-subnets','--subnet-ids',target.subnetId], env)).stdout).Subnets;
     const subnet = subnets?.[0];
     check('subnet', !!subnet && subnet.VpcId === target.vpcId && subnet.State === 'available', 'Subnet must be available in the selected VPC.');
-    let routes = JSON.parse((await awsCommand(['ec2','describe-route-tables','--filters','Name=association.subnet-id,Values='+target.subnetId], env)).stdout).RouteTables;
-    if (!routes?.length) routes = JSON.parse((await awsCommand(['ec2','describe-route-tables','--filters','Name=vpc-id,Values='+target.vpcId,'Name=association.main,Values=true'], env)).stdout).RouteTables;
+    let routes = JSON.parse((await command(['ec2','describe-route-tables','--filters','Name=association.subnet-id,Values='+target.subnetId], env)).stdout).RouteTables;
+    if (!routes?.length) routes = JSON.parse((await command(['ec2','describe-route-tables','--filters','Name=vpc-id,Values='+target.vpcId,'Name=association.main,Values=true'], env)).stdout).RouteTables;
     check('route', !!routes?.some(r => r.Routes?.some(v => v.DestinationCidrBlock === '0.0.0.0/0' && v.GatewayId?.startsWith('igw-') && v.State === 'active')), 'Subnet requires an active internet gateway route.');
   } catch { check('network', false, 'Check EC2 subnet and route table read permissions.'); }
   if (directAudience(target)) {
+    if (aiMode === 'customer') {
+      let sourceReady = false;
+      try {
+        const metadata = JSON.parse((await command(['secretsmanager','describe-secret','--secret-id','ns-' + target.externalId.slice(0,15) + '-base-env'], env)).stdout);
+        validateUploadedSecret(metadata, target, target.externalId.slice(0,15));
+        sourceReady = true;
+        check('source', true, 'Customer environment is stored in the approved AWS account.');
+      } catch (e) {
+        if (e.message === 'aws_not_found') check('source', true, 'AWS access is ready. Upload the customer environment before deploying.');
+        else check('source', false, 'Existing AWS environment could not be verified. Check its ownership and permissions.');
+      }
+      return { ok: checks.every(c => c.ok), checks, sourceReady, aiMode };
+    }
     try { await checkPool(config); check('google', true, 'Managed federation pool is active.'); }
     catch { check('google', false, 'Check the managed AI pool and worker permissions.'); }
     try {
@@ -114,7 +128,7 @@ export async function verifyAwsAccess(target, config, secrets) {
       data.fill(0);
       check('source', true, 'Managed application settings are available.');
     } catch { check('source', false, 'Check the managed Gemini environment and worker secret access.'); }
-    return { ok: checks.every(c => c.ok), checks };
+    return { ok: checks.every(c => c.ok), checks, aiMode: 'managed' };
   }
   try { await awsGoogleConfig(config, target.accountId, secrets); check('google', true, 'Customer Google federation configuration is present.'); }
   catch { check('google', false, 'Configure Google AWS workload identity federation on the worker.'); }

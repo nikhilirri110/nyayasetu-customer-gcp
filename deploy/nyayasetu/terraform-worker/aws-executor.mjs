@@ -22,6 +22,18 @@ export function awsTerraformFailure(error, fallback) {
   return new Error(fallback);
 }
 
+// Use only fixed diagnostic codes, never raw Terraform output or AWS error text.
+export function awsApplyDiagnostic(error) {
+  const diagnostic = String(error?.stderr || '');
+  if (/AccessDenied|UnauthorizedOperation|not authorized|permission denied/i.test(diagnostic)) {
+    if (/UpdateSecret/i.test(diagnostic)) return 'aws_secret_update_denied';
+    return 'aws_permission_denied';
+  }
+  if (/InsufficientInstanceCapacity|InsufficientFreeAddressesInSubnet/i.test(diagnostic)) return 'aws_capacity_unavailable';
+  if (/VcpuLimitExceeded|InstanceLimitExceeded|ServiceQuotaExceeded|AddressLimitExceeded/i.test(diagnostic)) return 'aws_quota_exceeded';
+  return awsTerraformFailure(error, 'aws_terraform_operation_failed').message;
+}
+
 export async function checkAwsState(tf, firmId, accountId) {
   let raw;
   try {
@@ -98,16 +110,26 @@ export function createAwsExecutor({ config, secretManager, checkHealth = waitFor
       || prefix !== type3StatePrefix(firmId) || !['apply','destroy','status'].includes(operation))
       throw new Error('firm_job_mismatch');
     const direct = directAudience(target);
-    if (direct && (target.externalId.slice(0, 15) !== firmId || !config.managedPool))
+    const customerMode = direct && firm.aws_ai_mode === 'customer';
+    if (direct && (target.externalId.slice(0, 15) !== firmId || (!customerMode && !config.managedPool)))
       throw new Error('firm_job_mismatch');
-    const identity = direct ? managedIdentity(config, target.accountId, firmId) : null;
+    const identity = direct && !customerMode ? managedIdentity(config, target.accountId, firmId) : null;
     const relay = identity && operation === 'apply' && process.env.NS_MAIL_ROOT
       ? mailSettings(firmId) : '';
-    const wif = identity?.credentials ?? await awsGoogleConfig(config, target.accountId, secretManager);
+    const wif = customerMode ? null : identity?.credentials ?? await awsGoogleConfig(config, target.accountId, secretManager);
+    const voiceEnabled = !customerMode || firm.license?.features?.voice !== false;
     const env = await customerCredentials(target, config, signal);
     const workspace = await mkdtemp(path.join(config.workRoot, firmId + '-aws-'));
     const common = { cwd: workspace, env, signal, timeout: 30 * 60000, maxBuffer: 4 * 1024 * 1024 };
-    const tf = async args => execute('terraform', args, common);
+    const tf = async args => {
+      try { return await execute('terraform', args, common); }
+      catch (error) {
+        if (['apply','import','destroy'].includes(args[0])) console.error(JSON.stringify({
+          event: 'aws_terraform_failed', operation: args[0], error_code: awsApplyDiagnostic(error), firm_id: firmId,
+        }));
+        throw error;
+      }
+    };
     try {
       for (const file of ['main.tf','variables.tf','outputs.tf','versions.tf','.terraform.lock.hcl'])
         await cp(path.join(ROOT, file), path.join(workspace, file));
@@ -121,9 +143,9 @@ export function createAwsExecutor({ config, secretManager, checkHealth = waitFor
         git_repo: 'https://github.com/nikhilirri110/nyayasetu-customer-gcp.git', git_ref: config.gitRef,
         letsencrypt_email: config.letsencryptEmail, license_seats: firm.license?.seats ?? 5,
         license_expires_on: firm.license?.expires_on || '', monthly_ai_budget_inr: firm.license?.budget_inr ?? 0,
-        managed_ai: !!identity,
+        managed_ai: !!identity, customer_env: customerMode, voice_enabled: voiceEnabled,
         approval_id: directAudience(target) ? target.externalId : '',
-        google_wif_b64: Buffer.from(JSON.stringify(wif)).toString('base64'),
+        google_wif_b64: wif ? Buffer.from(JSON.stringify(wif)).toString('base64') : '',
       };
       await writeFile(path.join(workspace, 'worker.auto.tfvars.json'), JSON.stringify(variables), { mode: 0o600 });
       try {
@@ -133,7 +155,7 @@ export function createAwsExecutor({ config, secretManager, checkHealth = waitFor
         throw awsTerraformFailure(error, 'aws_init_failed');
       }
       let exists = await checkAwsState(tf, firmId, target.accountId);
-      if (direct && operation !== 'status' && await adoptDirectUpload(tf, target, firmId, exists, env, signal, awsCommand, operation === 'apply' && firm.aws_env_uploaded === true)) {
+      if (direct && operation !== 'status' && await adoptDirectUpload(tf, target, firmId, exists, env, signal, awsCommand, operation === 'apply' && (customerMode || firm.aws_env_uploaded === true))) {
         exists = await checkAwsState(tf, firmId, target.accountId);
         if (!exists) throw new Error('state_identity_mismatch');
       }
@@ -150,13 +172,15 @@ export function createAwsExecutor({ config, secretManager, checkHealth = waitFor
         return { cleanupVerified: true, outputs: null };
       }
       if (operation === 'apply') {
+        // A customer-mode deployment may only use its verified, approval-bound upload.
+        if (customerMode && !exists) throw new Error('state_identity_mismatch');
         await onPhase('plan');
         await tf(['apply','-auto-approve','-input=false','-no-color','-lock-timeout=5m',
           '-target=aws_secretsmanager_secret.firm','-var=create_firm_vm=false']);
         const secretId = 'ns-' + firmId + '-base-env';
         const metadata = JSON.parse((await awsCommand(['secretsmanager','describe-secret','--secret-id',secretId], env, signal)).stdout);
         if (!Object.values(metadata.VersionIdsToStages || {}).some(stages => stages.includes('AWSCURRENT'))) {
-          if (direct && firm.aws_env_uploaded === true) throw new Error('state_identity_mismatch');
+          if (customerMode || (direct && firm.aws_env_uploaded === true)) throw new Error('state_identity_mismatch');
           await onPhase('secret_upload');
           // A relay deployment always gets only model settings, even for test accounts.
           const source = await applicationEnvironment(relay ? { ...config, fullEnvAccount: '' } : config,
@@ -180,7 +204,7 @@ export function createAwsExecutor({ config, secretManager, checkHealth = waitFor
       if (operation === 'apply') {
         await onPhase('readiness');
         let previous;
-        await checkHealth(url, signal, identity ? { awsStage: async stage => {
+        await checkHealth(url, signal, (identity || customerMode) ? { requireVoice: voiceEnabled, awsStage: async stage => {
           if (stage === 'ai_failed') throw new Error('aws_ai_failed');
           if (stage === 'failed') throw new Error('aws_startup_failed');
           if (stage !== previous && ['provision','admin','ai_check','voice_check','finished'].includes(stage)) {

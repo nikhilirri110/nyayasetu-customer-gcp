@@ -35,6 +35,8 @@ locals {
     secret_id              = aws_secretsmanager_secret.firm.arn
     managed_ai             = tostring(var.managed_ai)
     google_wif_b64         = var.google_wif_b64
+    customer_env           = tostring(var.customer_env)
+    voice_enabled          = tostring(var.voice_enabled)
   })
 }
 
@@ -42,6 +44,8 @@ resource "aws_secretsmanager_secret" "firm" {
   name                    = "${local.name}-base-env"
   recovery_window_in_days = 7
   tags                    = local.tags
+  # An approved upload owns its description. Adopting it must not require UpdateSecret.
+  lifecycle { ignore_changes = [description] }
 }
 
 resource "aws_iam_role" "vm" {

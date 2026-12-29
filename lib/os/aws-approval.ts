@@ -24,12 +24,52 @@ export type InvitationDetails = z.infer<typeof Invitation>;
 const templateUrlPattern = /^https:\/\/[a-z0-9-]+\.s3[.-][a-z0-9-]+\.amazonaws\.com\/[^\s#]+$/;
 export function awsInvitationIssues(env: Readonly<Record<string, string | undefined>> = process.env): string[] {
   const issues: string[] = [];
-  if (!/^projects\/\d+\/locations\/global\/workloadIdentityPools\/[a-z0-9-]{4,32}$/.test(env.TYPE3_AWS_AI_POOL || '')) issues.push('TYPE3_AWS_AI_POOL');
-  if (!/^[a-z0-9-]+@[a-z0-9-]+\.iam\.gserviceaccount\.com$/.test(env.TYPE3_AWS_AI_EMAIL || '')) issues.push('TYPE3_AWS_AI_EMAIL');
-  if (!/^\d{15,25}$/.test(env.TYPE3_AWS_GOOGLE_SUBJECT || '')) issues.push('TYPE3_AWS_GOOGLE_SUBJECT');
+  if ((env.TYPE3_AWS_AI_POOL || env.TYPE3_AWS_AI_EMAIL || env.TYPE3_AWS_AI_ENV) && !/^projects\/\d+\/locations\/global\/workloadIdentityPools\/[a-z0-9-]{4,32}$/.test(env.TYPE3_AWS_AI_POOL || '')) issues.push('TYPE3_AWS_AI_POOL');
+  if ((env.TYPE3_AWS_AI_POOL || env.TYPE3_AWS_AI_EMAIL || env.TYPE3_AWS_AI_ENV) && !/^[a-z0-9-]+@[a-z0-9-]+\.iam\.gserviceaccount\.com$/.test(env.TYPE3_AWS_AI_EMAIL || '')) issues.push('TYPE3_AWS_AI_EMAIL');
+  if (env.TYPE3_AWS_GOOGLE_SUBJECT && !/^\d{15,25}$/.test(env.TYPE3_AWS_GOOGLE_SUBJECT)) issues.push('TYPE3_AWS_GOOGLE_SUBJECT');
   if (!/^https:\/\/[a-zA-Z0-9.-]+$/.test(env.APP_URL || '')) issues.push('APP_URL (CONSOLE_DOMAIN)');
   if (env.TYPE3_AWS_TEMPLATE_URL && !templateUrlPattern.test(env.TYPE3_AWS_TEMPLATE_URL)) issues.push('TYPE3_AWS_TEMPLATE_URL (optional)');
   return issues;
+}
+
+export type AwsAiMode = 'managed' | 'customer';
+export function configuredAwsMode(env: Readonly<Record<string, string | undefined>> = process.env): AwsAiMode {
+  return env.TYPE3_AWS_AI_POOL || env.TYPE3_AWS_AI_EMAIL || env.TYPE3_AWS_AI_ENV ? 'managed' : 'customer';
+}
+// Existing direct approvals/firm records predate this field and used managed Gemini.
+export function approvalMode(mode: unknown): AwsAiMode {
+  return mode === 'customer' ? 'customer' : 'managed';
+}
+export async function awsGoogleSubject(env: Readonly<Record<string, string | undefined>> = process.env): Promise<string> {
+  const override = env.TYPE3_AWS_GOOGLE_SUBJECT;
+  if (override) {
+    if (!/^\d{15,25}$/.test(override)) throw new Error('invalid_google_subject');
+    return override;
+  }
+  // This is Google-to-AWS authorization, independent of the optional AWS-to-Google AI pool.
+  // Obtain the public numeric subject from the trusted local GCE metadata server.
+  const metadata = 'http://metadata.google.internal/computeMetadata/v1/instance/service-accounts/default/';
+  const get = async (path: string) => {
+    const r = await fetch(metadata + path, { headers: { 'Metadata-Flavor': 'Google' }, redirect: 'error', cache: 'no-store', signal: AbortSignal.timeout(5000) });
+    if (!r.ok) throw new Error('worker_identity_unavailable');
+    return (await r.text()).trim();
+  };
+  const audience = 'https://sts.amazonaws.com/nyayasetu/identity-check';
+  const email = await get('email');
+  if (!env.TYPE3_WORKER_SERVICE_ACCOUNT_EMAIL || email !== env.TYPE3_WORKER_SERVICE_ACCOUNT_EMAIL) throw new Error('worker_identity_mismatch');
+  const token = await get('identity?audience=' + encodeURIComponent(audience) + '&format=full');
+  const claims = JSON.parse(Buffer.from(token.split('.')[1] || '', 'base64url').toString('utf8'));
+  if (claims.aud !== audience || !['https://accounts.google.com', 'accounts.google.com'].includes(claims.iss)
+      || typeof claims.sub !== 'string' || !/^\d{15,25}$/.test(claims.sub) || (claims.email && claims.email !== email))
+    throw new Error('worker_identity_unavailable');
+  return claims.sub;
+}
+export async function awsAuthorizationSettings(env: Readonly<Record<string, string | undefined>> = process.env) {
+  const issues = awsInvitationIssues(env);
+  let subject = '';
+  try { subject = await awsGoogleSubject(env); }
+  catch { if (!issues.includes('TYPE3_AWS_GOOGLE_SUBJECT')) issues.push('GCE worker identity (attached service account)'); }
+  return { issues, subject, mode: configuredAwsMode(env) };
 }
 
 export const tokenHash = (token: string) => createHash('sha256').update(token).digest('hex');
