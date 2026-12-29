@@ -155,6 +155,20 @@ backup_one() { # sub kind -> prints the S3 key; returns non-zero if any step fai
   echo "$key"
 }
 
+is_type3_vm() {
+  [ -f "$NS_HOME/.gcp-adc" ] || [ -f "$NS_HOME/.aws-wif" ] || [ -f "$NS_HOME/.aws-customer" ]
+}
+
+backup_type3() { # sub -> prints a backup reference kept in this firm's PocketBase volume
+  local sub="$1" name
+  need_sub "$sub"
+  [ -f "$(firm_env "$sub")" ] || die "no firm '$sub'"
+  name="$sub-$(date -u +%Y%m%d-%H%M%S)-pre-upgrade.zip"
+  docker exec -i "ns-$sub-app" node --input-type=module - create "$name" <"$NS_DIR/pb-admin.mjs" >&2 \
+    || die "PocketBase backup of $sub failed; no upgrade was started"
+  echo "type3-local:$name"
+}
+
 cmd_backup() {
   aws_env
   local target="${1:?sub or all}" kind="${2:-nightly}" failed=0
@@ -182,11 +196,21 @@ cmd_console_backup() {
 }
 
 cmd_restore() {
-  # Offline: stop the firm, swap its pb_data for the backup's, start it again.
-  # The old data is kept beside it until the firm is healthy on the new data.
-  aws_env
+  # Restore a local Type 3 PocketBase archive or a shared-server S3 snapshot.
   local sub="${1:?sub}" key="${2:?s3 key}" name vol
   firm_exists "$sub"
+  if [[ "$key" == type3-local:* ]]; then
+    is_type3_vm || die "local Type 3 backup reference used on a shared VM"
+    name="${key#type3-local:}"
+    [[ "$name" == "$sub-"*"-pre-upgrade.zip" ]] || die "that backup is not $sub's"
+    docker exec -i "ns-$sub-app" node --input-type=module - restore "$name" <"$NS_DIR/pb-admin.mjs" >&2 \
+      || die "PocketBase restore failed; inspect the backup in the firm's PocketBase volume"
+    compose_firm "$sub" up -d >&2 || die "$sub did not start after restoring its Type 3 backup"
+    wait_healthy "ns-$sub-pb" 600 && wait_app "$sub" 600 || die "$sub did not become healthy after restoring its Type 3 backup"
+    echo "restored $sub from local Type 3 backup $name"
+    return 0
+  fi
+  aws_env
   [[ "$key" == "$S3/$sub/"*.zip ]] || die "that backup is not $sub's"
   name="$(basename "$key")"; vol="ns-${sub}_pb_data"
   mkdir -p "$NS_HOME/backups/$sub"
@@ -220,8 +244,12 @@ cmd_upgrade() {
   grep -qx "$v" "$NS_HOME/versions" || die "version '$v' is not built"
   cur="$(env_get "$f" NS_VERSION)"
   [ "$v" != "$cur" ] || die "$sub already runs $v"
-  aws_env
-  key="$(backup_one "$sub" pre-upgrade)" && [ -n "$key" ] || die "no upgrade: the backup before it failed"
+  if is_type3_vm; then
+    key="$(backup_type3 "$sub")" && [ -n "$key" ] || die "no upgrade: the local backup before it failed"
+  else
+    aws_env
+    key="$(backup_one "$sub" pre-upgrade)" && [ -n "$key" ] || die "no upgrade: the backup before it failed"
+  fi
   env_set "$f" PREVIOUS_VERSION "$cur"
   env_set "$f" PRE_UPGRADE_BACKUP "$key"
   env_set "$f" NS_VERSION "$v"

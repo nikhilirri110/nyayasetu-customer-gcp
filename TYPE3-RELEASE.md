@@ -4,6 +4,23 @@ Start with [CUSTOMER-GCP-RECOVERY.md](CUSTOMER-GCP-RECOVERY.md) for the latest w
 
 The current Type 3 suite passed 87 tests, with one skipped. Mocked cases include the customer-specific source secret, status codes, safe diagnostics, the ns-demolaw partial apply and firewall conflict. TypeScript, managed bootstrap local validation, Compose configuration with synthetic inputs, Terraform formatting and offline startup template rendering passed. Provider download failed at registry.terraform.io. Live IAM, Bash execution, a clean production build and a complete real deployment are unverified. Earlier full-suite limitations below still apply.
 
+## Customer-approved Ansible update rollout
+
+The console's **Type 3 GCP updates** panel creates a release request for every active Type 3 GCP firm. It emails the firm admin. The firm admin must open the one-time link and approve that exact 40-character commit SHA. Declined, expired, or undelivered requests are not run. Ansible processes approved firms one at a time through IAP, backs up PocketBase data into that firm's own PocketBase volume, updates the checkout and containers, and checks `/api/version` and `/voice/healthz`.
+
+This first rollout supports **GCP Type 3 only**. AWS Type 3 is excluded because its current security group exposes only web ports and its instance role has no Systems Manager session permissions. Do not open public SSH for AWS as a workaround.
+
+Before enabling this rollout in production:
+
+- Build and start `ansible-update-runner` with the Type 3 worker Compose project. Keep it on `ns-console-type3`; do not publish a host port or run multiple copies. It uses the attached worker identity and existing PocketBase admin credentials.
+- Publish the release as an immutable Git commit and enter the full commit SHA in the console. Do not use a branch name or a tag that can be moved.
+- For each managed GCP VM, grant the attached `ns-type3-worker` identity `roles/iap.tunnelResourceAccessor` on that specific VM. Keep the VM's SSH firewall restricted to Google's IAP TCP range. The runner uses SSH keys that expire after 90 minutes.
+- For each customer-owned VM, the customer administrator must grant `roles/iap.tunnelResourceAccessor` to that project's `ns-deployer` account on that specific VM. The central runner impersonates only that account. This VM-level IAP grant is separate from the firm admin's email approval. Do not grant IAP access at project scope.
+- Confirm metadata-based SSH is permitted on the target VM. This playbook uses a short-lived SSH key and does not support a VM configured to require OS Login.
+- The pre-update PocketBase archive is stored in the firm's existing database volume. It is not copied to the central project or an off-VM backup service. Confirm the firm's existing backup policy meets its recovery requirements before approving an update.
+
+Ansible failures are recorded per firm and can be retried from the console after access or health issues are resolved. Do not scale the runner horizontally without adding an atomic job-claim mechanism. A release approval authorizes one firm and one commit; it does not grant new Google Cloud permissions. The new rollout path has not been tested against live GCP/IAP or a real firm VM; validate it with a disposable firm before production.
+
 # Type 3 deployment update
 
 This update is for the managed and customer-owned dedicated GCP VM paths. Shared Type 1 and Type 2 deployments do not use this deletion workflow. No live infrastructure has been changed.

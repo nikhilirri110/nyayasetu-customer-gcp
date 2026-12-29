@@ -89,6 +89,7 @@ function guide(data: GcpOnboardingDetails, config: ReturnType<typeof setupConfig
       'Send the operator only the project ID, both account email identifiers, firm address, region and zone. The operator will click Verify GCP access. The console and worker re-check access before deploying.',
       'Verification checks the deployment identity, APIs, runtime account and existing secret. It cannot prove the runtime account’s Vertex AI or secret grants; the customer must confirm those separately. Opening this document does not grant access or start deployment.',
       'The project owner can revoke the worker’s Service Account Token Creator grant on ns-deployer to stop future impersonation. Coordinate VM cleanup first. Destroy leaves the client-owned runtime account and secret in place.',
+      'Optional one-click application updates use Ansible through Google IAP. After the VM exists, an authorized customer administrator must grant ns-deployer@PROJECT_ID.iam.gserviceaccount.com roles/iap.tunnelResourceAccessor on that VM only. Do not grant this role project-wide. Approving an update email authorizes only the named app release; it does not create this Google Cloud grant.',
       'Ignore an unexpected request and contact your known Nyaya Setu operator if you have questions.',
     ] },
   ];

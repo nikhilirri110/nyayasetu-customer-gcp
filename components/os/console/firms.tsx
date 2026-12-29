@@ -8,6 +8,7 @@ import { EmptyState, PageHeader, Pill, Progress } from '@/components/os/ui';
 import { DataTable, ErrorNote, TableSkeleton } from '@/components/os/admin/shared';
 import { ago } from '@/components/os/platform/api';
 import { consoleApi, DOMAIN_ROOT, inr, isType3, NeedsCode, type NsFirm } from './api';
+import { Type3UpdateRollouts } from './type3-updates';
 
 export const STATUS: Record<NsFirm['status'], { label: string; tone: 'ok' | 'run' | 'judgment' | 'blocked' | 'muted' }> = {
   provisioning: { label: 'Starting', tone: 'run' }, active: { label: 'Live', tone: 'ok' }, failed: { label: 'Failed', tone: 'blocked' },
@@ -51,6 +52,7 @@ export function ConsoleFirms() {
       />
       {s && s.free_mem_mb < 1600 && <ErrorNote message={`Only ${(s.free_mem_mb / 1024).toFixed(1)} GB of memory is free on this server. A new firm needs about 1.5 GB: add a server before onboarding more.`} />}
       {error && <ErrorNote message={error} />}
+      <Type3UpdateRollouts />
       {!data && loading ? <TableSkeleton rows={3} /> : data && !data.firms.length ? (
         <EmptyState title="No firms yet" body="Onboard a firm and its private instance starts on its own subdomain." action={<Button asChild><Link href="/console/firms/new"><Plus />Onboard a firm</Link></Button>} />
       ) : data && (

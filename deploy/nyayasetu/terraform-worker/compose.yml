@@ -44,6 +44,30 @@ services:
       timeout: 5s
       retries: 3
 
+  ansible-update-runner:
+    build:
+      context: ../../..
+      dockerfile: deploy/nyayasetu/ansible-runner/Dockerfile
+    image: nyayasetu-ansible-update-runner:local
+    container_name: ns-console-ansible-update-runner
+    init: true
+    read_only: true
+    user: "10002:10002"
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    pids_limit: 128
+    mem_limit: 768m
+    tmpfs:
+      - /tmp:rw,nosuid,size=512m
+    environment:
+      TYPE3_PB_URL: http://pocketbase:8090
+      TYPE3_PB_ADMIN_EMAIL: ${PB_ADMIN_EMAIL:?}
+      TYPE3_PB_ADMIN_PASSWORD: ${PB_ADMIN_PASSWORD:?}
+      TYPE3_UPDATE_WORKER_ID: ${TYPE3_UPDATE_WORKER_ID:-ansible-runner-1}
+      TYPE3_UPDATE_POLL_MS: ${TYPE3_UPDATE_POLL_MS:-5000}
+    networks: [ns-console-type3]
+    restart: unless-stopped
+
 networks:
   ns-console-type3:
     name: ns-console-type3

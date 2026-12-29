@@ -1,0 +1,87 @@
+---
+- name: Update one customer-approved Type 3 GCP firm
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  any_errors_fatal: true
+  vars:
+    firm_sub: "{{ firm.sub }}"
+    instance_name: "{{ firm.instance_name }}"
+    project_id: "{{ firm.project_id }}"
+    zone: "{{ firm.zone }}"
+    release_sha: "{{ firm.release_sha }}"
+    deployer: "{{ firm.deployer | default('') }}"
+    firm_url: "{{ firm.firm_url }}"
+  tasks:
+    - name: Validate the release and target identity
+      ansible.builtin.assert:
+        that:
+          - firm_sub is match('^[a-z][a-z0-9-]{1,30}[a-z0-9]$')
+          - instance_name == 'ns-' ~ firm_sub
+          - project_id is match('^[a-z][a-z0-9-]{4,28}[a-z0-9]$')
+          - zone is match('^[a-z][a-z0-9-]+-[a-z]$')
+          - release_sha is match('^[a-f0-9]{40}$')
+          - firm_url is match('^https://[a-z0-9.-]+$')
+          - deployer == '' or deployer is match('^[a-z][a-z0-9-]*@' ~ project_id ~ '\.iam\.gserviceaccount\.com$')
+        fail_msg: invalid_update_target
+
+    - name: Update the VM over IAP, keeping its data and local configuration
+      ansible.builtin.command:
+        argv: "{{ gcloud_argv }}"
+        stdin: |
+          set -Eeuo pipefail
+          NS_HOME=/opt/nyayasetu
+          NS_SRC="$NS_HOME/src"
+          RELEASE_SHA='{{ release_sha }}'
+          FIRM_SUB='{{ firm_sub }}'
+          FIRM_URL='{{ firm_url }}'
+          [[ -f "$NS_HOME/.gcp-adc" ]] || { echo 'target_not_type3_gcp' >&2; exit 20; }
+          [[ -s "$NS_HOME/deployment-result.txt" ]] || { echo 'deployment_record_missing' >&2; exit 21; }
+          test "$(awk -F= '$1=="firm_slug" {print $2}' "$NS_HOME/deployment-result.txt")" = "$FIRM_SUB" || { echo 'firm_identity_mismatch' >&2; exit 22; }
+          test "$(awk -F= '$1=="url" {print $2}' "$NS_HOME/deployment-result.txt")" = "$FIRM_URL" || { echo 'firm_url_mismatch' >&2; exit 23; }
+          [[ -d "$NS_SRC/.git" ]] || { echo 'source_checkout_missing' >&2; exit 24; }
+          [[ -z "$(git -C "$NS_SRC" status --porcelain --untracked-files=no)" ]] || { echo 'source_checkout_dirty' >&2; exit 25; }
+          git -C "$NS_SRC" fetch --force --depth 1 origin "$RELEASE_SHA"
+          [[ "$(git -C "$NS_SRC" rev-parse FETCH_HEAD)" = "$RELEASE_SHA" ]] || { echo 'release_sha_mismatch' >&2; exit 26; }
+          git -C "$NS_SRC" checkout --force --detach "$RELEASE_SHA"
+          printf '%s\n' "$RELEASE_SHA" > "$NS_SRC/.ns-version"
+          chmod +x "$NS_SRC/deploy/nyayasetu/ns"
+          export NS_HOME
+          export NS_DOMAIN_ROOT="${FIRM_URL#https://$FIRM_SUB.}"
+          rollback_if_needed() {
+            rc=$?
+            trap - ERR
+            env_file="$NS_HOME/firms/$FIRM_SUB/.env"
+            current="$(sed -n 's/^NS_VERSION=//p' "$env_file" 2>/dev/null | tail -1 || true)"
+            backup="$(sed -n 's/^PRE_UPGRADE_BACKUP=//p' "$env_file" 2>/dev/null | tail -1 || true)"
+            if [[ "$current" = "$RELEASE_SHA" && "$backup" = type3-local:* ]]; then
+              "$NS_SRC/deploy/nyayasetu/ns" rollback "$FIRM_SUB" || true
+            fi
+            exit "$rc"
+          }
+          trap rollback_if_needed ERR
+          current_version="$(sed -n 's/^NS_VERSION=//p' "$NS_HOME/firms/$FIRM_SUB/.env" 2>/dev/null | tail -1 || true)"
+          if [[ "$current_version" = "$RELEASE_SHA" ]]; then
+            curl -fsS --max-time 30 "$FIRM_URL/api/version" >/dev/null
+            curl -fsS --max-time 30 "$FIRM_URL/voice/healthz" | jq -e '.ok == true and .credentials == "ok"' >/dev/null
+            exit 0
+          fi
+          "$NS_SRC/deploy/nyayasetu/ns" build
+          "$NS_SRC/deploy/nyayasetu/ns" upgrade "$FIRM_SUB" "$RELEASE_SHA"
+          curl -fsS --max-time 30 "$FIRM_URL/api/version" >/dev/null
+          curl -fsS --max-time 30 "$FIRM_URL/voice/healthz" | jq -e '.ok == true and .credentials == "ok"' >/dev/null
+      register: update_result
+      changed_when: update_result.rc == 0
+      failed_when: update_result.rc != 0
+      vars:
+        gcloud_argv: >-
+          {{ ['gcloud']
+             + (['--impersonate-service-account=' ~ deployer] if deployer else [])
+             + ['compute', 'ssh', instance_name, '--project=' ~ project_id,
+                '--zone=' ~ zone, '--tunnel-through-iap', '--ssh-key-expire-after=90m',
+                '--quiet', '--command=sudo bash -s'] }}
+      no_log: true
+
+    - name: Report the approved release as healthy
+      ansible.builtin.debug:
+        msg: "{{ firm_sub }} is healthy on {{ release_sha }}"
