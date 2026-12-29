@@ -153,6 +153,13 @@ def process(target):
         firm = request('/api/collections/ns_firms/records/' + urllib.parse.quote(str(target.get('firm_id', ''))))
         run_ansible(target, firm)
         patch_target(target['id'], {'status': 'succeeded', 'finished_at': now_iso(), 'lease_owner': '', 'lease_expires': '', 'last_error': ''})
+        try:
+            request('/api/collections/ns_firms/records/' + urllib.parse.quote(str(target.get('firm_id', ''))), 'PATCH', {
+                'previous_version': str(target.get('previous_version') or firm.get('version') or ''),
+                'version': str(target.get('release_sha', '')),
+            })
+        except Exception:
+            print(json.dumps({'event': 'type3_update_version_sync_failed', 'target_id': target.get('id')}), flush=True)
     except Exception as error:
         allowed = {'invalid_update_target', 'customer_update_access_not_configured', 'ansible_timeout', 'ansible_runner_unavailable'}
         code = str(error) if str(error) in allowed else 'ansible_update_failed'

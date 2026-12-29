@@ -4,7 +4,7 @@ import { Check, Loader2, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Panel } from '@/components/os/ui';
 
-interface Approval { firm: string; release: string; status: string; expires: string; summary: string }
+interface Approval { firm: string; release: string; previousRelease: string; status: string; expires: string; summary: string }
 
 export function Type3UpdateReview({ token }: { token: string }) {
   const [approval, setApproval] = React.useState<Approval | null>(null);
@@ -44,7 +44,7 @@ export function Type3UpdateReview({ token }: { token: string }) {
         {!approval && !error && <div className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="size-4 animate-spin" />Loading the request…</div>}
         {approval && <div className="space-y-2 rounded-lg bg-muted/50 p-4 text-sm">
           <p><span className="text-muted-foreground">Firm:</span> {approval.firm}</p>
-          <p><span className="text-muted-foreground">Release:</span> <code>{approval.release}</code></p>
+          <p><span className="text-muted-foreground">Release:</span> <code>{approval.previousRelease || 'Current release not recorded'}</code> → <code>{approval.release}</code></p>
           <div><p className="text-muted-foreground">What changes:</p><p className="mt-1 whitespace-pre-wrap">{approval.summary}</p></div>
           <p><span className="text-muted-foreground">Link expires:</span> {new Date(approval.expires).toLocaleString()}</p>
           <p className="text-muted-foreground">Approving allows the Nyaya Setu operator to update this firm’s dedicated GCP VM to this release. The rollout creates a local PocketBase backup first and checks the app and voice health afterward.</p>

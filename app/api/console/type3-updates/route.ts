@@ -1,13 +1,14 @@
 import { z } from 'zod';
 import { handle, HttpError } from '@/lib/os/server';
 import { requireConsoleAdmin } from '../_auth';
-import { createType3UpdateRollout, recentType3UpdateRollouts, validReleaseSha } from '@/lib/os/type3-updates';
+import { createType3UpdateRollout, eligibleType3UpdateFirms, recentType3UpdateRollouts, validReleaseSha } from '@/lib/os/type3-updates';
 
 export const runtime = 'nodejs';
 
 export const GET = handle(async (req: Request) => {
   await requireConsoleAdmin(req);
-  return Response.json({ rollouts: await recentType3UpdateRollouts() }, { headers: { 'Cache-Control': 'no-store' } });
+  const [rollouts, eligible] = await Promise.all([recentType3UpdateRollouts(), eligibleType3UpdateFirms()]);
+  return Response.json({ rollouts, eligible }, { headers: { 'Cache-Control': 'no-store' } });
 });
 
 export const POST = handle(async (req: Request) => {

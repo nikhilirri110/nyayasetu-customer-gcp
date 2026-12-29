@@ -7,8 +7,9 @@ import { Input } from '@/components/ui/input';
 import { Panel } from '@/components/os/ui';
 import { consoleApi } from './api';
 
-interface Target { firm: string; sub: string; status: string; last_error: string }
+interface Target { firm: string; sub: string; status: string; last_error: string; previousRelease: string }
 interface Rollout { id: string; release: string; status: string; created: string; targets: Target[] }
+interface EligibleFirm { firm: string; sub: string; current_release: string }
 const STATUS: Record<string, string> = {
   pending: 'Waiting for firm approval', approved: 'Approved; waiting for Ansible', running: 'Updating',
   succeeded: 'Updated and healthy', failed: 'Update failed', declined: 'Declined', expired: 'Approval expired',
@@ -19,11 +20,16 @@ export function Type3UpdateRollouts() {
   const [release, setRelease] = React.useState('');
   const [summary, setSummary] = React.useState('');
   const [rollouts, setRollouts] = React.useState<Rollout[]>([]);
+  const [eligible, setEligible] = React.useState<EligibleFirm[]>([]);
   const [loading, setLoading] = React.useState(false);
   const [busy, setBusy] = React.useState(false);
   const load = React.useCallback(async () => {
     setLoading(true);
-    try { const data = await consoleApi<{ rollouts: Rollout[] }>('/type3-updates'); setRollouts(data.rollouts); }
+    try {
+      const data = await consoleApi<{ rollouts: Rollout[]; eligible: EligibleFirm[] }>('/type3-updates');
+      setRollouts(data.rollouts);
+      setEligible(data.eligible);
+    }
     catch (e: any) { toast.error(e?.message || 'Could not load update rollouts'); }
     finally { setLoading(false); }
   }, []);
@@ -71,6 +77,19 @@ export function Type3UpdateRollouts() {
         <RefreshCw className={loading ? 'animate-spin' : ''} />
       </Button>
     </div>
+    {eligible.length > 0 && <div className="space-y-2 rounded-lg border p-3 text-sm">
+      <p className="font-medium">Release comparison for {eligible.length} eligible firm{eligible.length === 1 ? '' : 's'}</p>
+      <p className="text-xs text-muted-foreground">The old version is the version currently recorded in the console. The proposed version is the commit SHA above.</p>
+      <ul className="space-y-1.5">
+        {eligible.map((firm) => <li key={firm.sub} className="rounded bg-muted/40 px-2 py-2">
+          <div className="font-medium">{firm.firm}</div>
+          <div className="mt-1 break-all font-mono text-xs text-muted-foreground">
+            {firm.current_release || 'Current release not recorded'} <span className="font-sans">→</span> {release.trim() || 'Enter a release SHA'}
+          </div>
+          {release.trim() && /^[a-f0-9]{40}$/i.test(release.trim()) && /^[a-f0-9]{7,60}$/i.test(firm.current_release) && <a className="mt-1 inline-block text-xs text-primary underline" href={`https://github.com/nikhilirri110/nyayasetu-customer-gcp/compare/${encodeURIComponent(firm.current_release)}...${encodeURIComponent(release.trim())}`} target="_blank" rel="noreferrer">View code changes for this firm</a>}
+        </li>)}
+      </ul>
+    </div>}
     <p className="text-xs text-muted-foreground">Uses a fixed commit, not a moving branch. Customer-owned GCP firms need the approved IAP access for the Ansible runner. AWS Type 3 firms are not included in this GCP rollout.</p>
     {rollouts.length > 0 && <div className="space-y-3 border-t pt-3">
       {rollouts.map((rollout) => <section key={rollout.id} className="space-y-2 text-sm">
@@ -80,7 +99,7 @@ export function Type3UpdateRollouts() {
         </div>
         <ul className="grid gap-1 sm:grid-cols-2">
           {rollout.targets.map((target) => <li key={`${rollout.id}-${target.sub}`} className="flex items-center justify-between gap-3 rounded bg-muted/40 px-2 py-1.5">
-            <span>{target.firm}{target.last_error && <span className="ml-1 text-xs text-destructive">({target.last_error})</span>}</span>
+            <span>{target.firm}<span className="block font-mono text-[10px] text-muted-foreground">{target.previousRelease || 'version unknown'} → {rollout.release.slice(0, 12)}</span>{target.last_error && <span className="ml-1 text-xs text-destructive">({target.last_error})</span>}</span>
             <span className="flex items-center gap-2 text-right text-xs text-muted-foreground">{STATUS[target.status] || target.status}
               {target.status === 'failed' && <Button size="sm" variant="outline" onClick={() => void retry(rollout.id, target.sub)}><RotateCw />Retry</Button>}
             </span>

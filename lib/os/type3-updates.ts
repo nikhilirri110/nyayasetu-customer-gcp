@@ -8,6 +8,8 @@ import { escapeHtml } from './account-email';
 import { adminPb } from './server';
 
 const sha = z.string().regex(/^[a-f0-9]{40}$/);
+const repoCompare = (previous: string, next: string) =>
+  `https://github.com/nikhilirri110/nyayasetu-customer-gcp/compare/${encodeURIComponent(previous)}...${encodeURIComponent(next)}`;
 const tokenHash = (token: string) => createHash('sha256').update(token).digest('hex');
 const validEmail = (value: unknown): value is string => typeof value === 'string' &&
   /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value) && value.length <= 254;
@@ -20,6 +22,19 @@ function appUrl() {
 
 export function validReleaseSha(value: unknown): value is string {
   return sha.safeParse(value).success;
+}
+
+export async function eligibleType3UpdateFirms() {
+  const pb = await adminPb();
+  const firms = await pb.collection('ns_firms').getFullList<any>({
+    filter: 'deployment_type = "type3" && cloud_provider = "gcp" && status = "active"',
+    sort: 'name',
+  });
+  return firms.map((firm) => ({
+    firm: String(firm.name || firm.sub),
+    sub: String(firm.sub || ''),
+    current_release: String(firm.version || ''),
+  }));
 }
 
 export async function createType3UpdateRollout(releaseSha: string, releaseNotes: string, createdBy: string) {
@@ -64,6 +79,7 @@ export async function createType3UpdateRollout(releaseSha: string, releaseNotes:
       firm_sub: firm.sub,
       firm_name: firm.name,
       recipient: firm.admin_email,
+      previous_version: String(firm.version || ''),
       release_sha: releaseSha,
       token_hash: tokenHash(token),
       status: 'pending',
@@ -79,12 +95,16 @@ export async function createType3UpdateRollout(releaseSha: string, releaseNotes:
       subject: `Approve Nyaya Setu update ${short} for ${firm.name}`,
       text: [
         `Nyaya Setu has prepared application release ${short} for ${firm.name}.`,
+        `Installed release: ${firm.version || 'not recorded'}\nProposed release: ${releaseSha}`,
+        ...(firm.version && /^[a-f0-9]{7,60}$/i.test(String(firm.version)) ? [`Code comparison: ${repoCompare(String(firm.version), releaseSha)}`] : []),
         `What changes:\n${notes}`,
         `Review the release and approve or decline it here: ${reviewUrl}`,
         `Approval expires on ${new Date(expires).toUTCString()}.`,
         note,
       ].join('\n\n'),
       html: `<p>Nyaya Setu has prepared application release <code>${short}</code> for ${escapeHtml(firm.name)}.</p>` +
+        `<p>Installed release: <code>${escapeHtml(String(firm.version || 'not recorded'))}</code><br>Proposed release: <code>${escapeHtml(releaseSha)}</code></p>` +
+        (firm.version && /^[a-f0-9]{7,60}$/i.test(String(firm.version)) ? `<p><a href="${escapeHtml(repoCompare(String(firm.version), releaseSha))}">View code changes between these releases</a></p>` : '') +
         `<p><b>What changes:</b></p><p>${escapeHtml(notes).replaceAll('\n', '<br>')}</p>` +
         `<p><a href="${escapeHtml(reviewUrl)}">Review this update</a></p>` +
         `<p>Approval expires on ${escapeHtml(new Date(expires).toUTCString())}.</p>` +
@@ -125,6 +145,7 @@ export async function lookupUpdateApproval(token: string) {
     id: String(target.id),
     firm: String(target.firm_name || ''),
     release: String(target.release_sha || ''),
+    previousRelease: String(target.previous_version || ''),
     status: String(target.status || ''),
     summary: String(rollout.release_notes || ''),
     expires: String(target.expires || ''),
@@ -181,6 +202,7 @@ export async function recentType3UpdateRollouts() {
       created: String(rollout.created), created_by: String(rollout.created_by),
       targets: targets.map((t: any) => ({
         firm: String(t.firm_name), sub: String(t.firm_sub), status: String(t.status),
+        previousRelease: String(t.previous_version || ''),
         approved_at: String(t.approved_at || ''), started_at: String(t.started_at || ''),
         finished_at: String(t.finished_at || ''), last_error: String(t.last_error || ''),
       })),

@@ -6,7 +6,7 @@ The current Type 3 suite passed 87 tests, with one skipped. Mocked cases include
 
 ## Customer-approved Ansible update rollout
 
-The console's **Type 3 GCP updates** panel creates a release request for every active Type 3 GCP firm. It emails the firm admin. The firm admin must open the one-time link and approve that exact 40-character commit SHA. Declined, expired, or undelivered requests are not run. Ansible processes approved firms one at a time through IAP, backs up PocketBase data into that firm's own PocketBase volume, updates the checkout and containers, and checks `/api/version` and `/voice/healthz`.
+The console's **Type 3 GCP updates** panel creates a release request for every active Type 3 GCP firm. Before sending, it shows each firm's console-recorded installed version beside the proposed commit and links to the GitHub comparison where both revisions are available. The operator supplies a plain-language release summary; the email and approval page show that summary and the old-to-new release pair. The firm admin must open the one-time link and approve that exact 40-character commit SHA. Declined, expired, or undelivered requests are not run. Ansible processes approved firms one at a time through IAP, backs up PocketBase data into that firm's own PocketBase volume, updates the checkout and containers, and checks `/api/version` and `/voice/healthz`.
 
 This first rollout supports **GCP Type 3 only**. AWS Type 3 is excluded because its current security group exposes only web ports and its instance role has no Systems Manager session permissions. Do not open public SSH for AWS as a workaround.
 
