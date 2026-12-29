@@ -51,10 +51,11 @@ End-user walkthrough: [`docs/user-guide.md`](./docs/user-guide.md).
 
 ## Customer-owned VM environment files
 
-In the Nyaya Setu console, upload a customer-specific `.env` (up to 64 KiB)
-before verifying cloud access. The upload creates a customer source secret in
-the operator's GCP Secret Manager; it does **not** merge with the live console
-environment. An existing source is never overwritten by this form. Remove file
+In the Nyaya Setu console, optionally upload a customer-specific `.env` (up to 64 KiB)
+as part of customer-owned VM onboarding. For GCP and legacy AWS broker deployments the upload creates a customer source
+secret in the operator's GCP Secret Manager; it does **not** merge with the live
+console environment. For direct AWS, verify customer authorization and AWS
+access first, then upload to the customer's own AWS Secrets Manager. An existing source is never overwritten by this form. Remove file
 clears the browser selection only; it does not delete a stored secret. After
 a confirmed upload, verify access (the console refreshes an existing check) to
 enable the build.
@@ -62,8 +63,10 @@ enable the build.
 For customer-owned GCP, an existing enabled `FIRM_ADDRESS-base-env` version is
 used unchanged; otherwise the worker copies the customer source configuration.
 For AWS broker deployments, the worker uses the per-account source secret
-and separate Google federation configuration. The direct AWS managed-Gemini
-flow instead uses its managed configuration and does not accept this upload.
+and separate Google federation configuration. The direct AWS managed-Gemini flow optionally uploads the file straight to the
+firm-specific secret in the approved AWS account, retaining filtered managed
+AI settings. The worker reads only metadata during Terraform adoption; no
+customer environment values are stored in GCP, PocketBase or Terraform state.
 
 Supply the credentials, provider/model settings and integrations needed by
 the intended firm. Missing settings use only application defaults where
@@ -167,8 +170,9 @@ Refresh the browser, fill the required firm and AWS fields, and send the
 authorization request. A readiness check confirms configuration presence, not
 live IAM permissions or email delivery. Customer approval and successful
 access verification are still required before VM creation. This setup does
-not modify the production LLM settings or enable direct AWS uploads of a
-customer-specific environment.
+not modify the production LLM settings. Direct AWS customer environment uploads
+become available after the customer grants access and AWS verification succeeds.
+See [AWS direct approval](docs/AWS-DIRECT-APPROVAL.md#optional-customer-environment-file).
 
 ## Architecture at a glance
 

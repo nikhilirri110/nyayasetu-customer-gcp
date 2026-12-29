@@ -1,11 +1,13 @@
 import { beforeEach, afterEach, it, expect, vi } from 'vitest';
 import { GET } from '../app/api/aws/authorize/route';
 import { POST } from '../app/api/console/type3/aws-approval/route';
+import { createHmac } from 'node:crypto';
+import { POST as UPLOAD_ENV } from '../app/api/console/type3/customer-env/route';
 import { GET as GET_CONFIG } from '../app/api/console/type3/verify-aws/route';
 
 const mocks = vi.hoisted(() => ({
   admin: vi.fn(), send: vi.fn(), verify: vi.fn(),
-  db: { create:vi.fn(), update:vi.fn(), getFirstListItem:vi.fn(), delete:vi.fn() },
+  db: { create:vi.fn(), update:vi.fn(), getFirstListItem:vi.fn(), getList:vi.fn(), delete:vi.fn() },
 }));
 vi.mock('@/app/api/console/_auth', () => ({requireConsoleAdmin:mocks.admin}));
 vi.mock('@/lib/os/console', () => ({requireConsole:vi.fn()}));
@@ -94,4 +96,43 @@ it('uses PocketBase SMTP and respects suppression without retaining a failed req
     expect(mocks.db.delete).toHaveBeenCalledWith('row');
   }
   expect(mocks.db.update).not.toHaveBeenCalled();
+});
+
+
+it('binds direct uploads to a server-side connected invitation and signs the dedicated worker endpoint', async () => {
+  const approval = 'a'.repeat(24), key = 'unit-test-signing-key-not-a-real-secret';
+  vi.stubEnv('TYPE3_WORKER_KEY', key);
+  vi.stubEnv('TYPE3_WORKER_URL', 'http://worker.example');
+  const payload = { cloud: 'aws', id: data.accountId, approval, data: Buffer.from('KEY=customer-value').toString('base64') };
+  const fetchWorker = vi.fn().mockResolvedValue(new Response(JSON.stringify({ ok: true })));
+  vi.stubGlobal('fetch', fetchWorker);
+  const upload = (body: unknown) => UPLOAD_ENV(new Request('https://example.com', { method: 'POST', body: JSON.stringify(body) }));
+  const record = {id:'row', approval, details:data, connected:true, env_uploaded:false};
+  try {
+    mocks.db.getFirstListItem.mockResolvedValue({...record, connected:false});
+    await expect(upload(payload)).rejects.toMatchObject({status:409});
+    mocks.db.getFirstListItem.mockResolvedValue(record);
+    await expect(upload({...payload,id:'123456789013'})).rejects.toMatchObject({status:409});
+    mocks.db.getList.mockResolvedValueOnce({totalItems:1});
+    await expect(upload(payload)).rejects.toMatchObject({status:409});
+    expect(fetchWorker).not.toHaveBeenCalled();
+    mocks.db.getList.mockResolvedValue({totalItems:0});
+    mocks.db.update.mockResolvedValue({env_uploaded:true});
+    expect(await (await upload(payload)).json()).toEqual({ok:true});
+    const [[url, options]] = fetchWorker.mock.calls;
+    expect(String(url)).toBe('http://worker.example/customer-env/aws-direct');
+    expect(JSON.parse(options.body)).toMatchObject({...payload,target:{
+      accountId:data.accountId,region:data.region,externalId:approval,
+      roleArn:'arn:aws:iam::'+data.accountId+':role/NyayaSetuDirect-'+approval,
+    }});
+    const signature = createHmac('sha256',key).update(options.headers['x-type3-timestamp']+'.POST./customer-env/aws-direct.'+options.body).digest('hex');
+    expect(options.headers['x-type3-signature']).toBe(signature);
+    expect(mocks.db.update).toHaveBeenCalledExactlyOnceWith('row',{env_uploaded:true});
+    expect(JSON.stringify(mocks.db.update.mock.calls)).not.toContain(payload.data);
+    await expect(upload({...payload,cloud:'gcp',id:'example-project'})).rejects.toMatchObject({status:400});
+    await expect(upload({...payload,target:{roleArn:'untrusted'}})).rejects.toMatchObject({status:400});
+    mocks.admin.mockRejectedValueOnce(new Error('denied'));
+    await expect(upload(payload)).rejects.toThrow('denied');
+    expect(fetchWorker).toHaveBeenCalledTimes(1);
+  } finally { vi.unstubAllGlobals(); }
 });

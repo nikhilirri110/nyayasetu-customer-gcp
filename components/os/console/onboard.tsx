@@ -110,12 +110,13 @@ export function ConsoleOnboard() {
   const [uploadedFor, setUploadedFor] = React.useState('');
   const [uploadMessage, setUploadMessage] = React.useState('');
   const customerId = cloud === 'aws' ? aws.accountId : projectId;
-  const customerKey = cloud + ':' + customerId;
-  // A broker role uses customer configuration even if direct managed AI is
-  // configured on the same console. Direct roles use the managed AI source.
-  const customerDeployment = where === 'type3' && (cloud === 'aws'
-    ? aws.roleArn ? !aws.roleArn.includes(':role/NyayaSetuDirect-') : !managed
-    : ownership === 'customer');
+  const awsDirect = cloud === 'aws' && (!aws.roleArn || aws.roleArn.includes(':role/NyayaSetuDirect-'));
+  const customerKey = cloud + ':' + customerId + (awsDirect ? ':' + aws.region + ':' + aws.externalId : '');
+  const customerDeployment = where === 'type3' && (cloud === 'aws' || ownership === 'customer');
+  // An upload to AWS must wait for the customer-authorized role and verification.
+  const directUploadReady = !awsDirect || (verification === 'Access verified' && !request &&
+    /^[a-f0-9]{24}$/.test(aws.externalId) && aws.roleArn === 'arn:aws:iam::' + aws.accountId + ':role/NyayaSetuDirect-' + aws.externalId);
+  const uploadModeReady = cloud !== 'aws' || !!aws.roleArn || (invitationIssues !== null && !invitationConfigError);
   const customerIdValid = cloud === 'aws' ? /^\d{12}$/.test(customerId)
     : /^[a-z][a-z0-9-]{4,28}[a-z0-9]$/.test(customerId) && customerId !== 'main-i59jif';
   const uploadPending = customerDeployment && !!envFile && uploadedFor !== customerKey;
@@ -135,7 +136,7 @@ export function ConsoleOnboard() {
     if (envInput.current) envInput.current.value = '';
   }, [customerKey, customerDeployment]);
   const uploadEnv = async () => {
-    if (!envFile || !customerIdValid || !customerDeployment || locked) return;
+    if (!envFile || !customerIdValid || !customerDeployment || !directUploadReady || !uploadModeReady || locked) return;
     if (envFile.size > 65536 || !envFile.size) { setUploadMessage('Choose a non-empty file up to 64 KB.'); return; }
     const destination = customerKey;
     const recheck = cloud === 'gcp' ? !!currentGcpResult : !!aws.roleArn && !!aws.vpcId && !!aws.subnetId && !request;
@@ -145,7 +146,7 @@ export function ConsoleOnboard() {
       bytes = new Uint8Array(await envFile.arrayBuffer());
       let binary = '';
       for (const byte of bytes) binary += String.fromCharCode(byte);
-      const result = await consoleApi('/type3/customer-env', { json: { cloud, id: customerId, data: btoa(binary) } });
+      const result = await consoleApi('/type3/customer-env', { json: { cloud, id: customerId, ...(awsDirect ? { approval: aws.externalId } : {}), data: btoa(binary) } });
       if (result?.ok !== true) throw new Error('The worker did not confirm the upload.');
       setUploadedFor(destination);
       setUploadMessage('Environment saved securely. ' + (recheck ? 'Access verification has been refreshed below.' : 'Verify cloud access below to enable deployment.'));
@@ -299,14 +300,14 @@ export function ConsoleOnboard() {
     finally { setBusy(false); }
   };
   const environmentUpload = customerDeployment && <div className="space-y-3 rounded-lg border p-3">
-    <Field label="Customer environment file (optional)" hint="Upload a customer-specific .env file (up to 64 KB), or use an existing customer secret. Missing values are not inherited from the main console.">
-      <Input ref={envInput} key={customerKey} disabled={locked} type="file" accept=".env,.txt,text/plain" onChange={e => {
+    <Field label="Customer environment file (optional)" hint={awsDirect ? 'After AWS authorization and access verification, upload directly to the customer’s AWS Secrets Manager. Managed Google AI settings are retained. Leave empty for managed defaults.' : 'Upload a customer-specific .env file (up to 64 KB), or use an existing customer secret. Missing values are not inherited from the main console.'}>
+      <Input ref={envInput} key={customerKey} disabled={locked || !directUploadReady || !uploadModeReady} type="file" accept=".env,.txt,text/plain" onChange={e => {
         setEnvFile(e.target.files?.[0] || null); setUploadedFor(''); setUploadMessage('');
       }} />
     </Field>
     {cloud === 'gcp' && <p className="text-xs text-muted-foreground">If the firm’s secret in the customer project already has an enabled version, it is used instead of the uploaded source.</p>}
     {envFile && <div className="flex flex-wrap gap-2">
-      <Button type="button" disabled={locked || !customerIdValid || uploadedFor === customerKey} onClick={uploadEnv}>
+      <Button type="button" disabled={locked || !directUploadReady || !uploadModeReady || !customerIdValid || uploadedFor === customerKey} onClick={uploadEnv}>
         {busy && <Loader2 className="animate-spin" />}Upload environment
       </Button>
       <Button type="button" variant="outline" disabled={locked} onClick={clearEnvFile}>Remove file</Button>
@@ -384,7 +385,7 @@ export function ConsoleOnboard() {
               <Field label="EBS root volume (GiB)" hint={diskError || 'gp3 · 50–2,000 GiB'}>
                 <Input required type="number" min={50} max={2000} step={10} value={disk} onChange={e => setDisk(Number(e.target.value))} />
               </Field>
-              {managed && <p className="text-sm">Nyaya Setu manages Google AI. No customer Google keys or environment upload required.</p>}
+              {managed && <p className="text-sm">Nyaya Setu manages Google AI. No customer Google keys are required. Optional customer environment files are uploaded directly to AWS after authorization.</p>}
               <div className="space-y-3 rounded-lg border p-3">
                 <Field label="AWS administrator email" hint="Send a secure 24-hour authorization link to the customer AWS administrator, separate from the first firm admin.">
                   <Input type="text" inputMode="email" autoComplete="email" disabled={!!request} value={approvalEmail} onChange={e => setApprovalEmail(e.target.value)} placeholder="cloud-admin@example.com" />
@@ -424,7 +425,7 @@ export function ConsoleOnboard() {
               </details>
             </fieldset>
             {environmentUpload}
-            <Button type="button" disabled={locked || uploadPending || !!request || !aws.accountId || !aws.roleArn || !aws.vpcId || !aws.subnetId} onClick={verifyAwsTarget}>Verify AWS access</Button>
+            <Button type="button" disabled={locked || (uploadPending && !awsDirect) || !!request || !aws.accountId || !aws.roleArn || !aws.vpcId || !aws.subnetId} onClick={verifyAwsTarget}>Verify AWS access</Button>
             <p className="text-sm" role="status">{verification}</p>
           </>}
           {cloud === 'gcp' && ownership === 'customer' && <>

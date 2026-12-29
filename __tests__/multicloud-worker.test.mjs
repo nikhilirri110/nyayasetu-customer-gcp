@@ -18,6 +18,7 @@ const verifier = {
   verify: vi.fn(async () => ({ ok: true, provider: 'gcp' })),
   verifyAws: vi.fn(async () => ({ ok: true, provider: 'aws' })),
   discoverAws: vi.fn(async () => ({ ok: true, networks: [] })),
+  uploadEnv: vi.fn(async () => ({ ok: true })),
 };
 let server, base;
 
@@ -31,15 +32,15 @@ afterAll(async () => {
 });
 beforeEach(() => vi.clearAllMocks());
 
-async function verify(payload, signed = true) {
+async function verify(payload, signed = true, route = '/verify') {
   const body = JSON.stringify(payload);
   const timestamp = String(Date.now());
   const headers = { 'content-type': 'application/json' };
   if (signed) {
     headers['x-type3-timestamp'] = timestamp;
-    headers['x-type3-signature'] = signRequest(signingKey, timestamp, 'POST', '/verify', body);
+    headers['x-type3-signature'] = signRequest(signingKey, timestamp, 'POST', route, body);
   }
-  const response = await fetch(`${base}/verify`, { method: 'POST', headers, body });
+  const response = await fetch(`${base}${route}`, { method: 'POST', headers, body });
   return { status: response.status, body: await response.json() };
 }
 
@@ -76,4 +77,14 @@ describe('combined AWS and GCP verification worker', () => {
     expect(verifier.verify).not.toHaveBeenCalled();
     expect(verifier.verifyAws).not.toHaveBeenCalled();
   });
+});
+
+it('accepts direct uploads only on the dedicated signed worker endpoint', async () => {
+  const payload = { cloud:'aws', id:awsTarget.accountId, approval:'a'.repeat(24), target:awsTarget, data:'S0VZPXZhbHVl' };
+  expect((await verify(payload, false, '/customer-env/aws-direct')).status).toBe(401);
+  expect((await verify(payload, true, '/customer-env')).status).toBe(400);
+  expect((await verify({...payload, approval:undefined}, true, '/customer-env/aws-direct')).status).toBe(400);
+  expect(verifier.uploadEnv).not.toHaveBeenCalled();
+  expect(await verify(payload,true,'/customer-env/aws-direct')).toEqual({status:200, body:{ok:true}});
+  expect(verifier.uploadEnv).toHaveBeenCalledExactlyOnceWith(payload);
 });

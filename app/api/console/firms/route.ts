@@ -57,12 +57,14 @@ export const POST = handle(async (req: Request) => {
     if (why) throw new HttpError(400, why);
     const machine_type = b.machine_type || 'e2-standard-4';
     const boot_disk_gb = b.boot_disk_gb || 50;
+    let awsEnvUploaded = false;
     if (b.cloud === 'aws' && b.aws) {
       if (b.aws.roleArn.includes(':role/NyayaSetuDirect-')) {
         if (!/^[a-f0-9]{24}$/.test(b.aws.externalId)) throw new HttpError(400, 'Invalid approval');
         const approval = await pb.collection('ns_aws_approvals').getFirstListItem('approval = "' + b.aws.externalId + '"');
         if (!matchesDeployment({ connected: approval.connected, details: approval.details, approval: approval.approval }, b.aws, b.sub, b.name, boot_disk_gb))
           throw new HttpError(409, 'Deployment details differ from the AWS authorization request.');
+        awsEnvUploaded = approval.env_uploaded === true;
       }
       const report = await verifyAws(b.aws);
       if (report.ok !== true) throw new HttpError(400, 'Customer AWS access verification failed');
@@ -85,6 +87,7 @@ export const POST = handle(async (req: Request) => {
         ...(b.aws.roleArn.includes(':role/NyayaSetuDirect-') ? { id: b.aws.externalId.slice(0, 15) } : {}),
         deployment_ownership: 'customer', customer_access_status: 'verified',
         customer_access_checked_at: new Date().toISOString(),
+        aws_env_uploaded: awsEnvUploaded,
         aws_account_id: b.aws.accountId, aws_role_arn: b.aws.roleArn,
         aws_external_id: b.aws.externalId, aws_region: b.aws.region,
         aws_vpc_id: b.aws.vpcId, aws_subnet_id: b.aws.subnetId, aws_machine_type: b.aws.machineType,

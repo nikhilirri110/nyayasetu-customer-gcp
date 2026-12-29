@@ -110,7 +110,7 @@ Resources:
                 Action: ['iam:CreateInstanceProfile', 'iam:GetInstanceProfile', 'iam:DeleteInstanceProfile', 'iam:AddRoleToInstanceProfile', 'iam:RemoveRoleFromInstanceProfile', 'iam:TagInstanceProfile', 'iam:UntagInstanceProfile', 'iam:ListInstanceProfileTags']
                 Resource: !Sub 'arn:aws:iam::${AWS::AccountId}:instance-profile/ns-${FirmId}-vm'
               - Effect: Allow
-                Action: ['secretsmanager:CreateSecret', 'secretsmanager:DescribeSecret', 'secretsmanager:GetSecretValue', 'secretsmanager:PutSecretValue', 'secretsmanager:DeleteSecret', 'secretsmanager:TagResource', 'secretsmanager:UntagResource', 'secretsmanager:ListSecretVersionIds', 'secretsmanager:GetResourcePolicy']
+                Action: ['secretsmanager:CreateSecret', 'secretsmanager:DescribeSecret', 'secretsmanager:PutSecretValue', 'secretsmanager:DeleteSecret', 'secretsmanager:TagResource', 'secretsmanager:UntagResource', 'secretsmanager:ListSecretVersionIds', 'secretsmanager:GetResourcePolicy']
                 Resource: !Sub 'arn:aws:secretsmanager:${DeploymentRegion}:${AWS::AccountId}:secret:ns-${FirmId}-base-env-*'
 Outputs:
   DeploymentRoleArn:

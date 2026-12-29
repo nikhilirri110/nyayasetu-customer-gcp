@@ -14,6 +14,7 @@ export async function awsCommand(args, env, signal) {
     });
   } catch (error) {
     if (/\((?:ResourceNotFoundException|NoSuchEntity)\)/.test(error.stderr || '')) throw new Error('aws_not_found');
+    if (/\(ResourceExistsException\)/.test(error.stderr || '')) throw new Error('customer_secret_exists');
     throw new Error('aws_api_failed');
   }
 }
@@ -131,7 +132,7 @@ export async function applicationEnvironment(config, account, secrets, managed =
   try {
     const safe = modelEnvironment(raw);
     // Only an explicitly approved account can receive the unfiltered test environment.
-    if (config.fullEnvAccount === account) return Buffer.from(raw);
+    if (config.fullEnvAccount === account) { safe.fill(0); return Buffer.from(raw); }
     return safe;
   } finally { raw.fill(0); }
 }

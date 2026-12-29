@@ -1,5 +1,6 @@
 import { customerSource } from './preflight.mjs';
 import { awsSourceName } from './aws-access.mjs';
+import { uploadDirectAwsEnv } from './aws-customer-env.mjs';
 
 export function customerEnvDestination(cloud, id, config) {
   const resource = cloud === 'gcp' ? customerSource(id)
@@ -22,6 +23,12 @@ export function decodeCustomerEnv(value) {
 }
 
 export async function uploadCustomerEnv(payload, config, secrets) {
+  if (payload?.approval !== undefined || payload?.target !== undefined) {
+    if (payload.cloud !== 'aws') throw new Error('invalid_customer_target');
+    const bytes = decodeCustomerEnv(payload.data);
+    try { return await uploadDirectAwsEnv(payload, bytes, config, secrets); }
+    finally { bytes.fill(0); }
+  }
   const { project, secret } = customerEnvDestination(payload?.cloud, payload?.id, config);
   const bytes = decodeCustomerEnv(payload?.data);
   try {

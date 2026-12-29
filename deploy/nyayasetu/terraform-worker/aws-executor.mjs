@@ -1,3 +1,4 @@
+import { adoptDirectUpload } from './aws-customer-env.mjs';
 import { mailSettings } from './aws-mail.mjs';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
@@ -131,7 +132,11 @@ export function createAwsExecutor({ config, secretManager, checkHealth = waitFor
       } catch (error) {
         throw awsTerraformFailure(error, 'aws_init_failed');
       }
-      const exists = await checkAwsState(tf, firmId, target.accountId);
+      let exists = await checkAwsState(tf, firmId, target.accountId);
+      if (direct && operation !== 'status' && await adoptDirectUpload(tf, target, firmId, exists, env, signal, awsCommand, operation === 'apply' && firm.aws_env_uploaded === true)) {
+        exists = await checkAwsState(tf, firmId, target.accountId);
+        if (!exists) throw new Error('state_identity_mismatch');
+      }
       if (operation === 'destroy') {
         if (!exists) throw new Error('state_identity_mismatch');
         await onPhase('destroy');
@@ -151,6 +156,7 @@ export function createAwsExecutor({ config, secretManager, checkHealth = waitFor
         const secretId = 'ns-' + firmId + '-base-env';
         const metadata = JSON.parse((await awsCommand(['secretsmanager','describe-secret','--secret-id',secretId], env, signal)).stdout);
         if (!Object.values(metadata.VersionIdsToStages || {}).some(stages => stages.includes('AWSCURRENT'))) {
+          if (direct && firm.aws_env_uploaded === true) throw new Error('state_identity_mismatch');
           await onPhase('secret_upload');
           // A relay deployment always gets only model settings, even for test accounts.
           const source = await applicationEnvironment(relay ? { ...config, fullEnvAccount: '' } : config,

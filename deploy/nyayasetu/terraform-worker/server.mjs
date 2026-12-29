@@ -30,7 +30,7 @@ export function createWorkerApi({ worker, signingKey, verifier = createProjectAc
 
     let body;
     try {
-      body = await readBody(request, request.method === 'POST' && url.pathname === '/customer-env' && !url.search ? 90000 : MAX_BODY_BYTES);
+      body = await readBody(request, request.method === 'POST' && ['/customer-env','/customer-env/aws-direct'].includes(url.pathname) && !url.search ? 90000 : MAX_BODY_BYTES);
     } catch (error) {
       return send(error.message === 'body_too_large' ? 413 : 400, { error: 'invalid_request' });
     }
@@ -40,8 +40,15 @@ export function createWorkerApi({ worker, signingKey, verifier = createProjectAc
       return send(401, { error: 'unauthorized' });
     }
 
-    if (request.method === 'POST' && url.pathname === '/customer-env' && !url.search) {
-      try { return send(200, await verifier.uploadEnv(JSON.parse(body))); }
+    if (request.method === 'POST' && ['/customer-env','/customer-env/aws-direct'].includes(url.pathname) && !url.search) {
+      try {
+        const payload = JSON.parse(body);
+        const direct = url.pathname === '/customer-env/aws-direct';
+        if (direct ? payload?.cloud !== 'aws' || !payload?.approval || !payload?.target
+          : payload?.approval !== undefined || payload?.target !== undefined)
+          throw new Error('invalid_customer_target');
+        return send(200, await verifier.uploadEnv(payload));
+      }
       catch (error) {
         const code = ['customer_secret_exists','invalid_env_file','invalid_customer_target'].includes(error?.message)
           ? error.message : 'customer_secret_upload_failed';
