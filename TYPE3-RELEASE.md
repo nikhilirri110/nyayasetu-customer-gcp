@@ -6,20 +6,20 @@ The current Type 3 suite passed 87 tests, with one skipped. Mocked cases include
 
 ## Customer-approved Ansible update rollout
 
-The console's **Type 3 GCP updates** panel creates a release request for every active Type 3 GCP firm. Before sending, it shows each firm's console-recorded installed version beside the proposed commit and links to the GitHub comparison where both revisions are available. The operator supplies a plain-language release summary; the email and approval page show that summary and the old-to-new release pair. The firm admin must open the one-time link and approve that exact 40-character commit SHA. Declined, expired, or undelivered requests are not run. Ansible processes approved firms one at a time through IAP, backs up PocketBase data into that firm's own PocketBase volume, updates the checkout and containers, and checks `/api/version` and `/voice/healthz`.
+The console's **Type 3 application updates** panel lets the operator select GCP, AWS or both (GCP is the default). It creates a separate approval for each selected active firm. Before sending, it shows the recorded installed version next to the proposed full commit SHA, plus the code comparison and release notes. Opening the email never authorizes the upgrade; the firm admin has to approve it.
 
-This first rollout supports **GCP Type 3 only**. AWS Type 3 is excluded because its current security group exposes only web ports and its instance role has no Systems Manager session permissions. Do not open public SSH for AWS as a workaround.
+GCP uses IAP and temporary SSH keys; AWS uses SSM Run Command and short-lived STS credentials for the existing approved customer role. AWS security groups remain web-only. The runner validates the firm, account/project, instance, and release. On the VM, it locks updates, builds images, creates a local PocketBase backup before changing containers, verifies the **exact** requested SHA via `/api/version`, checks enabled voice, and attempts rollback on supported upgrade failures.
 
 Before enabling this rollout in production:
 
 - Build and start `ansible-update-runner` with the Type 3 worker Compose project. Keep it on `ns-console-type3`; do not publish a host port or run multiple copies. It uses the attached worker identity and existing PocketBase admin credentials.
-- Publish the release as an immutable Git commit and enter the full commit SHA in the console. Do not use a branch name or a tag that can be moved.
-- For each managed GCP VM, grant the attached `ns-type3-worker` identity `roles/iap.tunnelResourceAccessor` on that specific VM. Keep the VM's SSH firewall restricted to Google's IAP TCP range. The runner uses SSH keys that expire after 90 minutes.
-- For each customer-owned VM, the customer administrator must grant `roles/iap.tunnelResourceAccessor` to that project's `ns-deployer` account on that specific VM. The central runner impersonates only that account. This VM-level IAP grant is separate from the firm admin's email approval. Do not grant IAP access at project scope.
-- Confirm metadata-based SSH is permitted on the target VM. This playbook uses a short-lived SSH key and does not support a VM configured to require OS Login.
-- The pre-update PocketBase archive is stored in the firm's existing database volume. It is not copied to the central project or an off-VM backup service. Confirm the firm's existing backup policy meets its recovery requirements before approving an update.
+- Publish the release as an immutable Git commit and enter the full commit SHA. Do not use a moving branch or tag as the approved release.
+- For each managed GCP VM, grant the attached worker identity `roles/iap.tunnelResourceAccessor` on that specific VM. Keep the SSH firewall restricted to Google's IAP TCP range.
+- For each customer-owned GCP VM, grant the authorized customer deployment service account the same VM-specific IAP role. Metadata-based SSH must be permitted; mandatory OS Login is not supported by the current playbook. The runner uses SSH keys that expire after 90 minutes.
+- For AWS, follow [the customer-owned AWS update access and validation guide](docs/TYPE3-AWS-UPDATES.md). The separate customer IAM approval is required, even after the firm admin accepts the email.
+- The local pre-update PocketBase archive stays in the firm's database volume; it is not an off-VM backup. Verify independent recovery and backups before production updates.
 
-Ansible failures are recorded per firm and can be retried from the console after access or health issues are resolved. Do not scale the runner horizontally without adding an atomic job-claim mechanism. A release approval authorizes one firm and one commit; it does not grant new Google Cloud permissions. The new rollout path has not been tested against live GCP/IAP or a real firm VM; validate it with a disposable firm before production.
+Failed updates can be retried after reviewing the VM. Expired running leases become failed rather than silently replaying remote commands. The runner must remain single-instance; do not scale it without atomic job claiming. A successful result requires the release and health checks plus console version recording. The new AWS/GCP rollout requires live testing with disposable firms before production.
 
 # Type 3 deployment update
 

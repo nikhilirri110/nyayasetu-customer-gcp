@@ -1,4 +1,5 @@
 import json
+from datetime import datetime, timezone
 import os
 import re
 import subprocess
@@ -9,9 +10,11 @@ import urllib.parse
 import urllib.request
 import uuid
 
-BASE_URL = os.environ['TYPE3_PB_URL'].rstrip('/')
-EMAIL = os.environ['TYPE3_PB_ADMIN_EMAIL']
-PASSWORD = os.environ['TYPE3_PB_ADMIN_PASSWORD']
+from aws_ssm import validate_aws
+
+BASE_URL = os.environ.get('TYPE3_PB_URL', '').rstrip('/')
+EMAIL = os.environ.get('TYPE3_PB_ADMIN_EMAIL', '')
+PASSWORD = os.environ.get('TYPE3_PB_ADMIN_PASSWORD', '')
 WORKER_ID = os.environ.get('TYPE3_UPDATE_WORKER_ID') or f'ansible-{uuid.uuid4()}'
 POLL_MS = int(os.environ.get('TYPE3_UPDATE_POLL_MS', '5000'))
 LEASE_MS = 2 * 60 * 60 * 1000
@@ -58,6 +61,13 @@ def now_iso():
     return time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())
 
 
+def expired(value):
+    try:
+        return datetime.fromisoformat(str(value).replace('Z', '+00:00')).astimezone(timezone.utc) <= datetime.now(timezone.utc)
+    except (ValueError, TypeError):
+        return True
+
+
 def patch_target(target_id, fields):
     return request('/api/collections/ns_update_targets/records/' + urllib.parse.quote(target_id), 'PATCH', fields)
 
@@ -86,29 +96,54 @@ def update_rollout(rollout_id):
 
 def validate(target, firm):
     sub = str(target.get('firm_sub', ''))
-    project = str(firm.get('gcp_project_id', ''))
-    zone = str(firm.get('gcp_zone', ''))
-    if (not re.fullmatch(r'[a-z0-9]{15}', str(target.get('firm_id', ''))) or
-        not re.fullmatch(r'[a-z][a-z0-9-]{1,30}[a-z0-9]', sub) or
+    provider = firm.get('cloud_provider')
+    firm_id = str(target.get('firm_id', ''))
+    url = str(firm.get('firm_url', '')).rstrip('/')
+    instance = str(firm.get('instance_name', ''))
+    if (not re.fullmatch(r'[a-z0-9]{15}', firm_id) or
+        not re.fullmatch(r'[a-z][a-z0-9-]{1,30}[a-z0-9]', sub) or '--' in sub or
         not re.fullmatch(r'[a-f0-9]{40}', str(target.get('release_sha', ''))) or
-        target.get('firm') != firm.get('id') or target.get('firm_id') != firm.get('id') or
+        target.get('firm') != firm.get('id') or firm_id != firm.get('id') or
         firm.get('sub') != sub or firm.get('deployment_type') != 'type3' or
-        firm.get('cloud_provider') != 'gcp' or firm.get('status') != 'active' or
-        firm.get('instance_name') != 'ns-' + sub or
-        not re.fullmatch(r'[a-z][a-z0-9-]{4,28}[a-z0-9]', project) or
-        not re.fullmatch(r'[a-z]{2,}(?:-[a-z]+)+[0-9]-[a-z]', zone) or
-        not re.fullmatch(r'https://[a-z0-9.-]+', str(firm.get('firm_url', '')).rstrip('/'))):
+        provider not in {'gcp', 'aws'} or firm.get('status') != 'active' or
+        not re.fullmatch(r'https://[a-z0-9.-]+', url)):
         raise RuntimeError('invalid_update_target')
-    deployer = str(firm.get('customer_service_account_email', '')) if firm.get('deployment_ownership') == 'customer' else ''
-    if firm.get('deployment_ownership') == 'customer' and not re.fullmatch(
-        rf'[a-z][a-z0-9-]*@{re.escape(project)}\.iam\.gserviceaccount\.com', deployer):
-        raise RuntimeError('customer_update_access_not_configured')
-    return {'firm': {
-        'sub': sub, 'name': str(firm.get('name', '')),
-        'instance_name': str(firm['instance_name']), 'project_id': project,
-        'zone': zone, 'release_sha': target['release_sha'],
-        'deployer': deployer, 'firm_url': str(firm['firm_url']).rstrip('/'),
-    }}
+    # Old approval records were GCP-only. New approvals bind the target identity
+    # to prevent an approved release from silently moving to a different VM.
+    binding = (target.get('detail') or {}).get('target')
+    if binding is None:
+        if provider != 'gcp':
+            raise RuntimeError('invalid_update_target')
+    elif binding != {
+        'provider': provider, 'instance': instance, 'url': url,
+        'project': str(firm.get('gcp_project_id') or '') if provider == 'gcp' else str(firm.get('aws_account_id') or ''),
+        'location': str(firm.get('gcp_zone') or '') if provider == 'gcp' else str(firm.get('aws_region') or ''),
+    }:
+        raise RuntimeError('invalid_update_target')
+    info = {'sub': sub, 'firm_id': firm_id, 'provider': provider, 'instance_name': instance,
+            'release_sha': target['release_sha'], 'firm_url': url, 'require_voice': True}
+    if provider == 'gcp':
+        project = str(firm.get('gcp_project_id', ''))
+        zone = str(firm.get('gcp_zone', ''))
+        if (instance != 'ns-' + sub or not re.fullmatch(r'[a-z][a-z0-9-]{4,28}[a-z0-9]', project)
+                or not re.fullmatch(r'[a-z]{2,}(?:-[a-z]+)+[0-9]-[a-z]', zone)):
+            raise RuntimeError('invalid_update_target')
+        deployer = str(firm.get('customer_service_account_email', '')) if firm.get('deployment_ownership') == 'customer' else ''
+        if firm.get('deployment_ownership') == 'customer' and not re.fullmatch(
+            rf'[a-z][a-z0-9-]*@{re.escape(project)}\.iam\.gserviceaccount\.com', deployer):
+            raise RuntimeError('customer_update_access_not_configured')
+        info.update(project_id=project, zone=zone, deployer=deployer)
+    else:
+        if firm.get('deployment_ownership') != 'customer':
+            raise RuntimeError('invalid_update_target')
+        info.update(account_id=str(firm.get('aws_account_id', '')), region=str(firm.get('aws_region', '')),
+                    role_arn=str(firm.get('aws_role_arn', '')), external_id=str(firm.get('aws_external_id', '')))
+        validate_aws(info)
+        license_data = firm.get('license') or {}
+        features = license_data.get('features') or {}
+        if firm.get('aws_ai_mode') in {'customer', 'managed_google'} and features.get('voice') is False:
+            info['require_voice'] = False
+    return {'firm': info}
 
 
 def run_ansible(target, firm):
@@ -137,11 +172,20 @@ def run_ansible(target, firm):
 
 
 def process(target):
-    if target.get('status') == 'pending' or (target.get('status') == 'approved' and target.get('expires', '') < now_iso()):
+    if target.get('status') in {'pending', 'approved'} and expired(target.get('expires')):
         patch_target(target['id'], {'status': 'expired'})
         update_rollout(target['rollout'])
         return
-    if target.get('status') == 'running' and target.get('lease_expires') and target['lease_expires'] > now_iso():
+    if target.get('status') == 'running' and not expired(target.get('lease_expires')):
+        return
+    if target.get('status') == 'running':
+        patch_target(target['id'], {'status': 'failed', 'last_error': 'update_lease_expired_review_vm',
+                                    'finished_at': now_iso(), 'lease_owner': '', 'lease_expires': ''})
+        update_rollout(target['rollout'])
+        return
+    if int(target.get('attempt') or 0) >= 3:
+        patch_target(target['id'], {'status': 'failed', 'last_error': 'update_attempt_limit'})
+        update_rollout(target['rollout'])
         return
     started = target.get('started_at') or now_iso()
     patch_target(target['id'], {
@@ -152,16 +196,16 @@ def process(target):
     try:
         firm = request('/api/collections/ns_firms/records/' + urllib.parse.quote(str(target.get('firm_id', ''))))
         run_ansible(target, firm)
-        patch_target(target['id'], {'status': 'succeeded', 'finished_at': now_iso(), 'lease_owner': '', 'lease_expires': '', 'last_error': ''})
         try:
             request('/api/collections/ns_firms/records/' + urllib.parse.quote(str(target.get('firm_id', ''))), 'PATCH', {
                 'previous_version': str(target.get('previous_version') or firm.get('version') or ''),
                 'version': str(target.get('release_sha', '')),
             })
         except Exception:
-            print(json.dumps({'event': 'type3_update_version_sync_failed', 'target_id': target.get('id')}), flush=True)
+            raise RuntimeError('update_version_sync_failed') from None
+        patch_target(target['id'], {'status': 'succeeded', 'finished_at': now_iso(), 'lease_owner': '', 'lease_expires': '', 'last_error': ''})
     except Exception as error:
-        allowed = {'invalid_update_target', 'customer_update_access_not_configured', 'ansible_timeout', 'ansible_runner_unavailable'}
+        allowed = {'invalid_update_target', 'customer_update_access_not_configured', 'ansible_timeout', 'ansible_runner_unavailable', 'update_version_sync_failed'}
         code = str(error) if str(error) in allowed else 'ansible_update_failed'
         try:
             patch_target(target['id'], {'status': 'failed', 'finished_at': now_iso(), 'lease_owner': '', 'lease_expires': '', 'last_error': code})
@@ -176,17 +220,26 @@ def process(target):
 
 def poll():
     query = urllib.parse.urlencode({'perPage': '100', 'sort': 'created',
-        'filter': 'status = "approved" || (status = "approved" && expires < @now) || (status = "running" && lease_expires < @now) || (status = "pending" && expires < @now)'})
+        'filter': 'status = "approved" || (status = "running" && lease_expires < @now) || (status = "pending" && expires < @now)'})
     items = request('/api/collections/ns_update_targets/records?' + query).get('items', [])
     for target in items:
+        if target.get('status') == 'pending' and not expired(target.get('expires')):
+            continue
         process(target)
 
 
-authenticate()
-print(json.dumps({'event': 'type3_ansible_runner_started', 'worker_id': WORKER_ID}), flush=True)
-while True:
-    try:
-        poll()
-    except Exception as error:
-        print(json.dumps({'event': 'type3_update_poll_failed', 'error_code': str(error)}), flush=True)
-    time.sleep(POLL_MS / 1000)
+def main():
+    if not BASE_URL or not EMAIL or not PASSWORD:
+        raise RuntimeError('pocketbase_configuration_missing')
+    authenticate()
+    print(json.dumps({'event': 'type3_ansible_runner_started', 'worker_id': WORKER_ID}), flush=True)
+    while True:
+        try:
+            poll()
+        except Exception:
+            print(json.dumps({'event': 'type3_update_poll_failed', 'error_code': 'poll_failed'}), flush=True)
+        time.sleep(POLL_MS / 1000)
+
+
+if __name__ == '__main__':
+    main()

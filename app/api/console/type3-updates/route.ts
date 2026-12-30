@@ -16,11 +16,12 @@ export const POST = handle(async (req: Request) => {
   const body = z.object({
     release: z.string().trim().toLowerCase().refine(validReleaseSha),
     summary: z.string().trim().min(20).max(1000),
+    provider: z.enum(['gcp', 'aws', 'all']).default('gcp'),
   }).strict()
     .safeParse(await req.json().catch(() => null));
   if (!body.success) throw new HttpError(400, 'Enter the full 40-character release commit SHA.');
   try {
-    const rollout = await createType3UpdateRollout(body.data.release, body.data.summary, user.email);
+    const rollout = await createType3UpdateRollout(body.data.release, body.data.summary, user.email, body.data.provider);
     return Response.json(rollout, { status: 202, headers: { 'Cache-Control': 'no-store' } });
   } catch (error: any) {
     const code = String(error?.message || '');
@@ -28,8 +29,8 @@ export const POST = handle(async (req: Request) => {
       invalid_release: [400, 'Enter a full, lowercase 40-character commit SHA.'],
       invalid_release_notes: [400, 'Add a release summary between 20 and 1,000 characters.'],
       update_email_not_configured: [503, 'The secure console email URL is not configured.'],
-      no_eligible_firms: [409, 'There are no active Type 3 GCP firms to update.'],
-      firm_contact_or_url_missing: [409, 'Every active Type 3 GCP firm needs an admin email and live firm URL before starting this rollout.'],
+      no_eligible_firms: [409, 'There are no active Type 3 firms to update.'],
+      firm_contact_or_url_missing: [409, 'Every selected active Type 3 firm needs an admin email, live URL and VM identity before starting this rollout.'],
       rollout_already_active: [409, 'Finish the current approval rollout before starting another.'],
       all_notifications_failed: [502, 'The release was recorded, but no approval emails could be delivered. Check SMTP and retry after resolving the issue.'],
     };

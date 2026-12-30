@@ -1,6 +1,11 @@
 AWSTemplateFormatVersion: '2010-09-09'
 Description: Nyaya Setu customer deployment role. Review permissions before creating this stack.
 Parameters:
+  EnableApplicationUpdates:
+    Type: String
+    AllowedValues: ['true', 'false']
+    Default: 'false'
+    Description: Allow Systems Manager agent connectivity for separately authorized application updates.
   FirmId:
     Type: String
     AllowedPattern: '[a-f0-9]{15}'
@@ -23,6 +28,8 @@ Rules:
         AssertDescription: Switch to the invited AWS account.
       - Assert: !Equals [!Ref DeploymentRegion, !Ref 'AWS::Region']
         AssertDescription: Switch to the invited region.
+Conditions:
+  ApplicationUpdatesEnabled: !Equals [!Ref EnableApplicationUpdates, 'true']
 Resources:
   VmBoundary:
     Type: AWS::IAM::ManagedPolicy
@@ -34,6 +41,26 @@ Resources:
           - Effect: Allow
             Action: secretsmanager:GetSecretValue
             Resource: !Sub 'arn:aws:secretsmanager:${DeploymentRegion}:${AWS::AccountId}:secret:ns-${FirmId}-base-env-*'
+          - !If
+            - ApplicationUpdatesEnabled
+            - Effect: Allow
+              Action:
+                - ssm:UpdateInstanceInformation
+                - ssmmessages:CreateControlChannel
+                - ssmmessages:CreateDataChannel
+                - ssmmessages:OpenControlChannel
+                - ssmmessages:OpenDataChannel
+                - ec2messages:AcknowledgeMessage
+                - ec2messages:DeleteMessage
+                - ec2messages:FailMessage
+                - ec2messages:GetEndpoint
+                - ec2messages:GetMessages
+                - ec2messages:SendReply
+              Resource: '*'
+              Condition:
+                StringEquals:
+                  aws:RequestedRegion: !Ref DeploymentRegion
+            - !Ref 'AWS::NoValue'
   DeploymentRole:
     Type: AWS::IAM::Role
     Properties:

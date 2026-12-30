@@ -4,7 +4,7 @@ import { Check, Loader2, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Panel } from '@/components/os/ui';
 
-interface Approval { firm: string; release: string; previousRelease: string; status: string; expires: string; summary: string }
+interface Approval { firm: string; provider: string; release: string; previousRelease: string; status: string; expires: string; summary: string }
 
 export function Type3UpdateReview({ token }: { token: string }) {
   const [approval, setApproval] = React.useState<Approval | null>(null);
@@ -47,7 +47,7 @@ export function Type3UpdateReview({ token }: { token: string }) {
           <p><span className="text-muted-foreground">Release:</span> <code>{approval.previousRelease || 'Current release not recorded'}</code> → <code>{approval.release}</code></p>
           <div><p className="text-muted-foreground">What changes:</p><p className="mt-1 whitespace-pre-wrap">{approval.summary}</p></div>
           <p><span className="text-muted-foreground">Link expires:</span> {new Date(approval.expires).toLocaleString()}</p>
-          <p className="text-muted-foreground">Approving allows the Nyaya Setu operator to update this firm’s dedicated GCP VM to this release. The rollout creates a local PocketBase backup first and checks the app and voice health afterward.</p>
+          <p className="text-muted-foreground">Approving allows the Nyaya Setu operator to update this firm’s dedicated {(approval.provider || 'gcp').toUpperCase()} VM to this release. The rollout creates a local PocketBase backup first and checks the installed application release and enabled voice service afterward.</p>
         </div>}
         {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
         {pending && <div className="flex flex-wrap gap-2">

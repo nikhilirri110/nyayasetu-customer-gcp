@@ -1,4 +1,4 @@
-// Customer approval and rollout bookkeeping for dedicated Type 3 GCP firms.
+// Customer approval and rollout bookkeeping for dedicated Type 3 GCP and AWS firms.
 // The Ansible runner consumes approved ns_update_targets records; it never
 // receives approval tokens or customer environment values.
 import { createHash, randomBytes } from 'node:crypto';
@@ -24,31 +24,47 @@ export function validReleaseSha(value: unknown): value is string {
   return sha.safeParse(value).success;
 }
 
+export type UpdateProvider = 'gcp' | 'aws' | 'all';
+const firmFilter = (provider: UpdateProvider) =>
+  'deployment_type = "type3" && status = "active" && ' +
+  (provider === 'all' ? '(cloud_provider = "gcp" || cloud_provider = "aws")' : 'cloud_provider = "' + provider + '"');
+
+function targetBinding(firm: any) {
+  const provider = String(firm.cloud_provider || '');
+  return {
+    provider, instance: String(firm.instance_name || ''), url: String(firm.firm_url || '').replace(/\/$/, ''),
+    project: String((provider === 'gcp' ? firm.gcp_project_id : firm.aws_account_id) || ''),
+    location: String((provider === 'gcp' ? firm.gcp_zone : firm.aws_region) || ''),
+  };
+}
+
 export async function eligibleType3UpdateFirms() {
   const pb = await adminPb();
   const firms = await pb.collection('ns_firms').getFullList<any>({
-    filter: 'deployment_type = "type3" && cloud_provider = "gcp" && status = "active"',
+    filter: firmFilter('all'),
     sort: 'name',
   });
   return firms.map((firm) => ({
     firm: String(firm.name || firm.sub),
     sub: String(firm.sub || ''),
     current_release: String(firm.version || ''),
+    provider: String(firm.cloud_provider),
   }));
 }
 
-export async function createType3UpdateRollout(releaseSha: string, releaseNotes: string, createdBy: string) {
+export async function createType3UpdateRollout(releaseSha: string, releaseNotes: string, createdBy: string, provider: UpdateProvider = 'gcp') {
+  if (!['gcp', 'aws', 'all'].includes(provider)) throw new Error('invalid_provider');
   if (!validReleaseSha(releaseSha)) throw new Error('invalid_release');
   const notes = releaseNotes.trim();
   if (notes.length < 20 || notes.length > 1000 || /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/.test(notes)) throw new Error('invalid_release_notes');
   const baseUrl = appUrl();
   const pb = await adminPb();
   const firms = await pb.collection('ns_firms').getFullList<any>({
-    filter: 'deployment_type = "type3" && cloud_provider = "gcp" && status = "active"',
+    filter: firmFilter(provider),
     sort: 'name',
   });
   if (!firms.length) throw new Error('no_eligible_firms');
-  const invalid = firms.filter((firm) => !validEmail(firm.admin_email) || !firm.firm_url);
+  const invalid = firms.filter((firm) => !validEmail(firm.admin_email) || !firm.firm_url || !firm.instance_name || !targetBinding(firm).project || !targetBinding(firm).location);
   if (invalid.length) throw new Error('firm_contact_or_url_missing');
 
   const running = await pb.collection('ns_update_rollouts').getFullList<any>({
@@ -66,7 +82,7 @@ export async function createType3UpdateRollout(releaseSha: string, releaseNotes:
     created_by: createdBy,
     target_count: firms.length,
     approved_count: 0,
-    detail: { providers: ['gcp'], notification_failures: 0 },
+    detail: { providers: provider === 'all' ? ['gcp', 'aws'] : [provider], notification_failures: 0 },
   });
   let sent = 0;
   let failed = 0;
@@ -85,7 +101,7 @@ export async function createType3UpdateRollout(releaseSha: string, releaseNotes:
       status: 'pending',
       expires,
       attempt: 0,
-      detail: {},
+      detail: { target: targetBinding(firm) },
     });
     const reviewUrl = `${baseUrl}/firm-update-review?token=${token}`;
     const short = releaseSha.slice(0, 12);
@@ -120,7 +136,7 @@ export async function createType3UpdateRollout(releaseSha: string, releaseNotes:
     }
   }
   await pb.collection('ns_update_rollouts').update(rollout.id, {
-    detail: { providers: ['gcp'], notification_failures: failed },
+    detail: { providers: provider === 'all' ? ['gcp', 'aws'] : [provider], notification_failures: failed },
   });
   if (!sent) {
     await pb.collection('ns_update_rollouts').update(rollout.id, { status: 'failed', finished_at: new Date().toISOString() });
@@ -145,6 +161,7 @@ export async function lookupUpdateApproval(token: string) {
     id: String(target.id),
     firm: String(target.firm_name || ''),
     release: String(target.release_sha || ''),
+    provider: String(target.detail?.target?.provider || 'gcp'),
     previousRelease: String(target.previous_version || ''),
     status: String(target.status || ''),
     summary: String(rollout.release_notes || ''),
@@ -202,6 +219,7 @@ export async function recentType3UpdateRollouts() {
       created: String(rollout.created), created_by: String(rollout.created_by),
       targets: targets.map((t: any) => ({
         firm: String(t.firm_name), sub: String(t.firm_sub), status: String(t.status),
+        provider: String(t.detail?.target?.provider || 'gcp'),
         previousRelease: String(t.previous_version || ''),
         approved_at: String(t.approved_at || ''), started_at: String(t.started_at || ''),
         finished_at: String(t.finished_at || ''), last_error: String(t.last_error || ''),

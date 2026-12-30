@@ -74,3 +74,16 @@ jobs:
       # backend disabled. This job neither authenticates nor provisions VMs.
       - name: Validate AWS and GCP worker image
         run: docker build --file deploy/nyayasetu/terraform-worker/Dockerfile --tag nyayasetu-terraform-worker:ci .
+
+
+  ansible-updates:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test update targets and mocked AWS transport
+        run: python3 -m unittest discover -s deploy/nyayasetu/ansible-runner/tests -v
+      - name: Build Ansible runner
+        run: docker build -f deploy/nyayasetu/ansible-runner/Dockerfile -t nyayasetu-ansible-test .
+      - name: Validate Ansible syntax
+        run: docker run --rm --entrypoint ansible-playbook nyayasetu-ansible-test -i localhost, /srv/ansible/update-type3-gcp.yml --syntax-check
