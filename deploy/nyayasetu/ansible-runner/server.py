@@ -16,9 +16,8 @@ from aws_ssm import validate_aws
 BASE_URL = os.environ.get('TYPE3_PB_URL', '').rstrip('/')
 EMAIL = os.environ.get('TYPE3_PB_ADMIN_EMAIL', '')
 PASSWORD = os.environ.get('TYPE3_PB_ADMIN_PASSWORD', '')
-WORKER_ID = os.environ.get('TYPE3_UPDATE_WORKER_ID') or f'ansible-{uuid.uuid4()}'
+WORKER_ID = f'ansible-{uuid.uuid4()}'
 POLL_MS = int(os.environ.get('TYPE3_UPDATE_POLL_MS', '5000'))
-LEASE_MS = 2 * 60 * 60 * 1000
 PLAYBOOK = '/srv/ansible/update-type3-gcp.yml'
 TOKEN = ''
 
@@ -69,8 +68,15 @@ def expired(value):
         return True
 
 
+def lease(target_id, action, owner, error=''):
+    return request('/api/nyayasetu/update-lease', 'POST', {
+        'id': target_id, 'action': action, 'owner': owner, 'error': error,
+    })
+
+
 def patch_target(target_id, fields):
-    return request('/api/collections/ns_update_targets/records/' + urllib.parse.quote(target_id), 'PATCH', fields)
+    # The database clock decides expiry, even for a stale queue snapshot.
+    return lease(target_id, 'reap', uuid.uuid4().hex)
 
 
 def update_rollout(rollout_id):
@@ -150,12 +156,39 @@ def validate(target, firm):
 OUTCOMES = {'update_failed_rollback_incomplete', 'update_failed_rolled_back', 'update_version_changed'}
 
 
+COMPONENTS = ('app', 'engine', 'voice', 'pocketbase', 'provisioner')
+
+
+def release_images(sha):
+    directory = os.getenv('TYPE3_IMAGE_MANIFEST_DIR')
+    if not directory:
+        return ''
+    try:
+        if not re.fullmatch('[a-f0-9]{40}', sha):
+            raise ValueError()
+        with open(os.path.join(directory, sha + '.json'), encoding='utf-8') as source:
+            data = json.load(source)
+        if data['release'] != sha or set(data['images']) != set(COMPONENTS):
+            raise ValueError()
+        refs = []
+        for component in COMPONENTS:
+            ref = data['images'][component]
+            pattern = r'[a-z0-9][a-z0-9.-]+(?::[0-9]{1,5})?/(?:[a-z0-9][a-z0-9._-]*/)*nyayasetu-' + component + r'@sha256:[a-f0-9]{64}'
+            if not re.fullmatch(pattern, ref):
+                raise ValueError()
+            refs.append(ref)
+        return ' '.join(refs)
+    except (KeyError, TypeError, ValueError, OSError):
+        raise RuntimeError('invalid_release_manifest') from None
+
+
 def run_ansible(target, firm):
     extra_vars = validate(target, firm)
     previous = str(target.get('previous_version') or '')
     if not re.fullmatch(r'[a-f0-9]{7,40}', previous) or firm.get('version') not in (previous, target['release_sha']):
         raise RuntimeError('update_version_changed')
     extra_vars['firm']['previous_version'] = previous
+    extra_vars['firm']['images'] = release_images(target['release_sha'])
     with tempfile.NamedTemporaryFile('w', suffix='.json', prefix='ns-update-', delete=False) as file:
         os.chmod(file.name, 0o600)
         json.dump(extra_vars, file)
@@ -194,32 +227,30 @@ def process(target):
                                     'finished_at': now_iso(), 'lease_owner': '', 'lease_expires': ''})
         update_rollout(target['rollout'])
         return
-    if int(target.get('attempt') or 0) >= 3:
-        patch_target(target['id'], {'status': 'failed', 'last_error': 'update_attempt_limit'})
+    if target.get('status') != 'approved':
+        return
+    owner = uuid.uuid4().hex
+    claimed = lease(target['id'], 'claim', owner)
+    if not claimed.get('changed'):
+        return
+    if claimed.get('status') != 'running':
         update_rollout(target['rollout'])
         return
-    started = target.get('started_at') or now_iso()
-    patch_target(target['id'], {
-        'status': 'running', 'lease_owner': WORKER_ID,
-        'lease_expires': time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime(time.time() + LEASE_MS / 1000)),
-        'started_at': started, 'attempt': int(target.get('attempt') or 0) + 1, 'last_error': '',
-    })
     try:
-        firm = request('/api/collections/ns_firms/records/' + urllib.parse.quote(str(target.get('firm_id', ''))))
+        # Refresh after claiming. PocketBase can omit hidden firm_id in list responses.
+        target = request('/api/collections/ns_update_targets/records/' + target['id'])
+        target['firm_id'] = claimed['firm_id']
+        firm = request('/api/collections/ns_firms/records/' + urllib.parse.quote(target['firm_id']))
         run_ansible(target, firm)
         try:
-            request('/api/collections/ns_firms/records/' + urllib.parse.quote(str(target.get('firm_id', ''))), 'PATCH', {
-                'previous_version': str(target.get('previous_version') or firm.get('version') or ''),
-                'version': str(target.get('release_sha', '')),
-            })
+            lease(target['id'], 'complete', owner)
         except Exception:
             raise RuntimeError('update_version_sync_failed') from None
-        patch_target(target['id'], {'status': 'succeeded', 'finished_at': now_iso(), 'lease_owner': '', 'lease_expires': '', 'last_error': ''})
     except Exception as error:
-        allowed = {'invalid_update_target', 'customer_update_access_not_configured', 'ansible_timeout', 'ansible_runner_unavailable', 'update_version_sync_failed'}
+        allowed = {'invalid_release_manifest', 'invalid_update_target', 'customer_update_access_not_configured', 'ansible_timeout', 'ansible_runner_unavailable', 'update_version_sync_failed'}
         code = str(error) if str(error) in allowed | OUTCOMES else 'ansible_update_failed'
         try:
-            patch_target(target['id'], {'status': 'failed', 'finished_at': now_iso(), 'lease_owner': '', 'lease_expires': '', 'last_error': code})
+            lease(target['id'], 'fail', owner, code)
         except Exception:
             pass
         print(json.dumps({'event': 'type3_update_failed', 'target_id': target.get('id'), 'error_code': code}), flush=True)
@@ -233,16 +264,16 @@ def poll():
     query = urllib.parse.urlencode({'perPage': '100', 'sort': 'created',
         'filter': 'status = "approved" || (status = "running" && lease_expires < @now) || (status = "pending" && expires < @now)'})
     items = request('/api/collections/ns_update_targets/records?' + query).get('items', [])
-    # One dispatcher only. Never queue two jobs for the same firm in a batch.
+    # Reduce contention before the database checks exclusive ownership.
     # GCP shares SSH configuration. Only independent AWS jobs may overlap.
-    setting = os.getenv('TYPE3_AWS_UPDATE_CONCURRENCY', '1')
+    setting = os.getenv('TYPE3_AWS_UPDATE_CONCURRENCY', '2')
     limit = int(setting) if setting in {'2', '3', '4'} else 1
     seen = set()
     jobs = []
     for target in items:
         if target.get('status') == 'pending' and not expired(target.get('expires')):
             continue
-        key = target.get('firm_id')
+        key = target.get('firm_id') or target.get('firm')
         if key in seen:
             continue
         binding = (target.get('detail') or {}).get('target') or {}

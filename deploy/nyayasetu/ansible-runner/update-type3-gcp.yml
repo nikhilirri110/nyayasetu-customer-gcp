@@ -18,6 +18,7 @@
     - name: Bind the VM check to the approved source version
       ansible.builtin.set_fact:
         update_script: |
+          RELEASE_IMAGES='{{ firm.images | default("") }}'
           APPROVED_FROM='{{ firm.previous_version }}'
           {{ lookup('ansible.builtin.template', 'update-firm.sh.j2') }}
       no_log: true

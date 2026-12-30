@@ -85,7 +85,21 @@ else
       docker image inspect "nyayasetu-$component:$RELEASE_SHA" | jq -er '.[0].Id | select(test("^sha256:[a-f0-9]{64}$"))' || return 1
     done
   }
-  if [[ ! -s "$manifest" ]] || ! ids="$(image_ids)" || [[ "$ids" != "$(cat "$manifest")" ]]; then
+  if [[ -n "${RELEASE_IMAGES:-}" ]]; then
+    read -ra refs <<< "$RELEASE_IMAGES"
+    components=(app engine voice pocketbase provisioner)
+    test -n "${refs[4]:-}" && test -z "${refs[5]:-}" || exit 29
+    for ref in "${refs[@]}"; do
+      docker pull "$ref"
+      test "$(docker image inspect "$ref" | jq -er '.[0].Config.Labels["org.opencontainers.image.revision"]')" = "$RELEASE_SHA"
+    done
+    for i in "${!components[@]}"; do
+      docker tag "${refs[$i]}" "nyayasetu-${components[$i]}:$RELEASE_SHA"
+    done
+    image_ids > "$manifest.tmp"
+    mv "$manifest.tmp" "$manifest"
+    grep -Fxq "$RELEASE_SHA" "$NS_HOME/versions" || echo "$RELEASE_SHA" >> "$NS_HOME/versions"
+  elif [[ ! -s "$manifest" ]] || ! ids="$(image_ids)" || [[ "$ids" != "$(cat "$manifest")" ]]; then
     bash "$NS_SRC/deploy/nyayasetu/ns" build
     image_ids > "$manifest.tmp"
     mv "$manifest.tmp" "$manifest"
