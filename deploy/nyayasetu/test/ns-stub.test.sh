@@ -142,4 +142,23 @@ STUB
   : >"$f"; sed -i '/^ENGINE_KEY=/d' "$T/original"
   if "$NS" recover-env demo "$rec" >/dev/null 2>&1 || [ -s "$f" ]; then bad 'partial credentials published'; else ok 'incomplete recovery rejected'; fi
 fi
+setup
+rm "$NS_HOME/secrets/gcp.json"
+mkdir "$NS_HOME/console"
+runtime=voice-runtime@test-project.iam.gserviceaccount.com
+echo "$runtime" >"$NS_HOME/.shared-gcp-adc"
+printf '#!/bin/sh\ncase "$*" in *metadata*|*computeMetadata*) echo "$TEST_IDENTITY";; *) echo 200;; esac\n' >"$T/bin/curl"
+printf '#!/bin/sh\necho header\necho disk 0 0 99999999\n' >"$T/bin/df"
+chmod +x "$T/bin/df"
+export TEST_IDENTITY=wrong@test-project.iam.gserviceaccount.com
+if "$NS" provision demo v2 "$rec" >/dev/null 2>&1 || [ -d "$NS_HOME/firms/demo" ]; then bad 'wrong ADC identity allowed'; else ok 'ADC mismatch fails before provisioning'; fi
+export TEST_IDENTITY="$runtime"
+echo "TYPE3_WORKER_SERVICE_ACCOUNT_EMAIL=$runtime" >"$NS_HOME/console/.env"
+if "$NS" check-google >/dev/null 2>&1; then bad 'worker ADC allowed'; else ok 'rejects configured worker'; fi
+echo "TYPE3_WORKER_SERVICE_ACCOUNT_EMAIL=worker@test-project.iam.gserviceaccount.com" >"$NS_HOME/console/.env"
+if "$NS" provision demo v2 "$rec" >/dev/null 2>&1 && grep -q 'firm.type3.compose.yml' "$STUB_LOG" && [ ! -e "$NS_HOME/secrets/gcp.json" ]; then ok 'shared ADC provisions without key file'; else bad 'shared ADC provisioning'; fi
+if "$NS" refresh-google demo >/dev/null 2>&1 && grep -q 'firm.type3.compose.yml.*--force-recreate engine voice app' "$STUB_LOG"; then ok 'refresh only Google consumers'; else bad 'refresh ADC'; fi
+touch "$NS_HOME/.aws-wif"
+: >"$STUB_LOG"
+if "$NS" resume demo >/dev/null 2>&1 && grep -q firm.aws-wif "$STUB_LOG" && ! grep -q firm.type3 "$STUB_LOG"; then ok 'AWS overlay takes priority'; else bad 'AWS priority'; fi
 exit $fail

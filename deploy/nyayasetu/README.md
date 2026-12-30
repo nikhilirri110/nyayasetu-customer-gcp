@@ -108,3 +108,31 @@ If the path is an empty directory, use rmdir on that directory only before
 installing the file. After replacing a credential, recreate the affected firm's
 app, engine and voice containers to refresh their bind mounts. Check
 `/voice/healthz` for `ready: true` and test a voice session.
+
+### Keyless Type 2 on Compute Engine
+
+Use a dedicated shared runtime VM with a narrowly scoped Vertex AI service
+account. Keep Terraform and infrastructure credentials on separate compute.
+All workloads with metadata access can use the VM identity. This is not
+per-firm IAM isolation. Do not enable on a VM attached to the worker account.
+Do not reuse the Type 3 marker. Check DNS/static IP and downtime before
+changing the attached identity. Keep GCP_PROJECT in base.env.
+
+After attaching the intended identity, as root on the shared server:
+
+```sh
+cd /opt/nyayasetu
+printf '%s\n' "$RUNTIME_SERVICE_ACCOUNT" > .shared-gcp-adc
+docker exec ns-console-provisioner ns check-google
+# Once per existing firm. Briefly interrupts app, engine and voice.
+docker exec ns-console-provisioner ns refresh-google "$SUB"
+```
+
+Set RUNTIME_SERVICE_ACCOUNT to the runtime service account email and SUB to
+the firm subdomain first. The check compares metadata with that email and
+rejects the configured worker. It cannot audit IAM roles or future changes to
+the VM identity. New shared provisions select ADC automatically. Check each
+firm's /voice/healthz and a real session. For rollback, restore a valid shared
+credential file, remove .shared-gcp-adc and refresh each firm. No key is
+deleted or revoked automatically. Always use ns for lifecycle changes, since
+raw base Compose commands omit overlays.

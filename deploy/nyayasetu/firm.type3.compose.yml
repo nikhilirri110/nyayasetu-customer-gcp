@@ -1,8 +1,8 @@
 # Nyaya Setu: Type 3 (dedicated VM) overlay for firm.compose.yml.
 #
-# Type 1 and Type 2 keep using a service-account key file at
-# $NS_HOME/secrets/gcp.json, so the shared file keeps its existing defaults and
-# this file is not used there. A Type 3 VM has its own attached Google service
+# Type 2 also uses this overlay when .shared-gcp-adc pins a runtime identity.
+# The default shared configuration still uses secrets/gcp.json.
+# A Type 3 VM has its own attached Google service
 # account and must use Application Default Credentials through the metadata
 # server. No key file exists on the VM, and none should.
 #

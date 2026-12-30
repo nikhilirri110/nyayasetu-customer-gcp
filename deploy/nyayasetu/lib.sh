@@ -36,6 +36,22 @@ env_set() {
 
 free_kb() { df -Pk "$NS_HOME" | awk 'NR==2{print $4}'; }
 
+# Shared ADC is opt-in. Never use the Type 3 marker on a shared host:
+# it also switches backup and restore behavior.
+check_shared_adc() {
+  local expected worker actual
+  expected="$(cat "$NS_HOME/.shared-gcp-adc")" || die "Cannot read the shared ADC runtime identity"
+  [[ "$expected" =~ ^[a-z][a-z0-9-]+@[a-z0-9-]+[.]iam[.]gserviceaccount[.]com$ ]] ||
+    die "Set the dedicated runtime service account email in .shared-gcp-adc"
+  worker="$(env_get "$NS_HOME/console/.env" TYPE3_WORKER_SERVICE_ACCOUNT_EMAIL)"
+  [[ "$expected" != "$worker" && "$expected" != ns-type3-worker@* ]] ||
+    die "Shared ADC must not use the Terraform worker identity"
+  actual="$(curl --noproxy '*' -fsS --connect-timeout 2 --max-time 5 \
+    -H 'Metadata-Flavor: Google' http://169.254.169.254/computeMetadata/v1/instance/service-accounts/default/email)" ||
+    die "Cannot verify the attached Google service account"
+  [ "$actual" = "$expected" ] || die "VM identity differs from .shared-gcp-adc; refusing shared ADC"
+}
+
 compose_firm() {
   local sub="$1"; shift
   local files=(-f "$NS_DIR/firm.compose.yml")
@@ -49,6 +65,9 @@ compose_firm() {
     files+=(-f "$NS_DIR/firm.aws-customer.compose.yml")
   elif [ -f "$NS_HOME/.gcp-adc" ]; then
     [ -f "$NS_DIR/firm.type3.compose.yml" ] || die "$NS_DIR/firm.type3.compose.yml is missing from the source checkout"
+    files+=(-f "$NS_DIR/firm.type3.compose.yml")
+  elif [ -e "$NS_HOME/.shared-gcp-adc" ]; then
+    case "${1:-}" in up|start|restart|run) check_shared_adc ;; esac
     files+=(-f "$NS_DIR/firm.type3.compose.yml")
   fi
   if [ -f "$NS_HOME/.aws-customer" ] && [ -f "$NS_HOME/managed-google.env" ]; then

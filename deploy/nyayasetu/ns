@@ -113,6 +113,10 @@ ENV
 
 check_shared_google() {
   is_type3_vm && return 0
+  if [ -e "$NS_HOME/.shared-gcp-adc" ]; then
+    check_shared_adc
+    return 0
+  fi
   local file="$NS_HOME/secrets/gcp.json"
   [ ! -d "$file" ] || die "$file is a directory. Replace it with the shared Google service account JSON file."
   [ -f "$file" ] && [ -s "$file" ] && [ -r "$file" ] || die "Install a readable, non-empty service account file at $file before provisioning."
@@ -436,7 +440,15 @@ c="${1:-}"; shift || true
 case "$c" in
   build) cmd_build "$@" ;;
   console-up) cmd_console_up "$@" ;;
-  check-google) check_shared_google; log "Google credential file check passed (Type 3 uses its own configuration)" ;;
+  check-google) check_shared_google; log "Google configuration check passed (Type 3 uses its own configuration)" ;;
+  refresh-google)
+    firm_exists "${1:?sub}"
+    if is_type3_vm; then die "refresh-google is for shared firms only"; fi
+    check_shared_google
+    compose_firm "$1" up -d --no-deps --force-recreate engine voice app
+    cmd_attach >/dev/null
+    wait_app "$1" 180 || die "Firm app did not respond after refresh"
+    ;;
   provision) cmd_provision "$@" ;;
   recover-env)
     need_sub "${1:?sub}"
