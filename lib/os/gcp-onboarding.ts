@@ -8,6 +8,8 @@ import { FirmSubdomainSchema, GcpMachineTypeSchema } from './type3-deployment';
 import type { OutgoingEmail } from './mailer';
 import { PERMISSION_GROUPS } from '../../deploy/nyayasetu/terraform-worker/gcp-permissions.mjs';
 
+import { iapSetupCommand } from './gcp-iap-setup';
+
 const fields = {
   name: z.string().trim().min(2).max(200).regex(/^[^\u0000-\u001f\u007f]+$/),
   sub: FirmSubdomainSchema,
@@ -89,8 +91,12 @@ function guide(data: GcpOnboardingDetails, config: ReturnType<typeof setupConfig
       'Send the operator only the project ID, both account email identifiers, firm address, region and zone. The operator will click Verify GCP access. The console and worker re-check access before deploying.',
       'Verification checks the deployment identity, APIs, runtime account and existing secret. It cannot prove the runtime account’s Vertex AI or secret grants; the customer must confirm those separately. Opening this document does not grant access or start deployment.',
       'The project owner can revoke the worker’s Service Account Token Creator grant on ns-deployer to stop future impersonation. Coordinate VM cleanup first. Destroy leaves the client-owned runtime account and secret in place.',
-      'Optional one-click application updates use Ansible through Google IAP. After the VM exists, an authorized customer administrator must grant ns-deployer@PROJECT_ID.iam.gserviceaccount.com roles/iap.tunnelResourceAccessor on that VM only. Do not grant this role project-wide. Approving an update email authorizes only the named app release; it does not create this Google Cloud grant.',
       'Ignore an unexpected request and contact your known Nyaya Setu operator if you have questions.',
+    ] },
+    { title: '7. Optional Ansible updates after deployment', lines: [
+      `After ns-${data.sub} exists, a customer administrator can enable IAP and grant ${c.serviceAccountEmail} SSH tunnel access to this VM on port 22. Review the block and paste it into Cloud Shell from bash through NYAYASETU_IAP. Run it again if the VM is replaced.`,
+      'This adds a VM-level grant and preserves existing access. Never grant this role project-wide. Each release still requires firm approval. To revoke this grant, remove the conditional binding in IAP under SSH and TCP Resources.',
+      iapSetupCommand(c.projectId, c.zone, data.sub),
     ] },
   ];
   return { projectDetails, steps };
@@ -98,7 +104,11 @@ function guide(data: GcpOnboardingDetails, config: ReturnType<typeof setupConfig
 
 export async function buildGcpOnboardingDocument(data: GcpOnboardingDetails, config = setupConfiguration()) {
   const { projectDetails, steps } = guide(data, config);
-  const paragraph = (line: string) => new Paragraph({
+  const paragraph = (line: string) => line.startsWith("bash <<") ? new Paragraph({
+    children: line.split('\n').map((text, index) => new TextRun({
+      text, break: index ? 1 : 0, font: 'Consolas', size: 17,
+    })),
+  }) : new Paragraph({
     spacing: { after: 120 },
     children: [new TextRun({
       text: line, font: /^(git |cd |gcloud |bash )/.test(line) ? 'Consolas' : 'Calibri',
@@ -130,6 +140,7 @@ export function renderGcpOnboardingEmail(data: Extract<GcpOnboardingDetails, { a
     `Please review the proposed customer-owned Google Cloud deployment for ${data.name}.`,
     `Project: ${c.projectId}; region/zone: ${c.region}/${c.zone}; VM: ${data.machine_type}; disk: ${data.boot_disk_gb} GB.`,
     'The attached Word guide includes the required APIs, the deployment and client-managed runtime accounts, scoped IAM permissions and the client-owned secret. Your project pays for cloud resources. Review and approve the permissions before setup.',
+    'For optional Ansible updates, the guide includes a one-time Cloud Shell command to run after the VM exists. Only your administrator should run it.',
     'When setup is complete, notify your Nyaya Setu operator so they can verify GCP access. Opening this email or attachment does not grant access or start deployment. Never send credentials. Ignore unexpected requests.',
   ];
   return {

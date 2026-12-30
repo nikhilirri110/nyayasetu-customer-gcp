@@ -49,6 +49,12 @@ describe('customer GCP setup guide', () => {
     expect(xml).toContain(details.customer.serviceAccountEmail);
     expect(xml).toContain(details.customer.runtimeServiceAccountEmail);
     expect(xml).toContain('ab-law-base-env');
+    expect(xml).toContain('destination.port == 22');
+    expect(xml).toContain('ns-ab-law');
+    expect(xml).toContain('roles/iap.tunnelResourceAccessor');
+    expect(xml).toContain('iap_tunnel/zones/$zone/instances/$id');
+    expect(xml).toContain('requestedPolicyVersion');
+    expect(xml).not.toContain('resource.name.startsWith');
     expect(xml).toContain('authorised region asia-south1, zone asia-south1-a');
     for (const api of [...REQUIRED_APIS, ...RECOMMENDED_APIS]) expect(xml).toContain(api);
     for (const group of PERMISSION_GROUPS.filter(g => ['services', 'compute', 'lookup'].includes(g.id))) {
