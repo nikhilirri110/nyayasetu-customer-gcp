@@ -49,7 +49,6 @@ services:
       context: ../../..
       dockerfile: deploy/nyayasetu/ansible-runner/Dockerfile
     image: nyayasetu-ansible-update-runner:local
-    container_name: ns-console-ansible-update-runner
     init: true
     read_only: true
     user: "10002:10002"
@@ -63,9 +62,12 @@ services:
       TYPE3_PB_URL: http://pocketbase:8090
       TYPE3_PB_ADMIN_EMAIL: ${PB_ADMIN_EMAIL:?}
       TYPE3_PB_ADMIN_PASSWORD: ${PB_ADMIN_PASSWORD:?}
-      TYPE3_UPDATE_WORKER_ID: ${TYPE3_UPDATE_WORKER_ID:-ansible-runner-1}
+      TYPE3_AWS_UPDATE_CONCURRENCY: ${TYPE3_AWS_UPDATE_CONCURRENCY:-2}
+      TYPE3_IMAGE_MANIFEST_DIR: ${TYPE3_IMAGE_MANIFEST_DIR:-}
       TYPE3_AWS_BROKER_ROLE_ARN: ${TYPE3_AWS_BROKER_ROLE_ARN:-}
       TYPE3_UPDATE_POLL_MS: ${TYPE3_UPDATE_POLL_MS:-5000}
+    volumes:
+      - ${TYPE3_MANIFEST_HOST_DIR:-./release-manifests}:/releases:ro
     networks: [ns-console-type3]
     restart: unless-stopped
 
