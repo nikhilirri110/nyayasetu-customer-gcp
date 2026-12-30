@@ -26,13 +26,13 @@ export function GcpPermissionReadiness({ groups }: { groups?: GcpPermissionGroup
         return (
           <details key={group.id} className="text-sm">
             <summary className="cursor-pointer">
-              {group.label} — <span className={allGranted ? 'text-green-600' : 'text-muted-foreground'}>
+              {group.label} â€” <span className={allGranted ? 'text-green-600' : 'text-muted-foreground'}>
                 {allGranted ? 'Granted' : unknown ? 'Unknown' : 'Not confirmed'}
               </span>
             </summary>
             <ul className="ml-4 mt-1 space-y-1">
               {group.permissions.map(p => <li key={p.permission} className="break-all text-xs">
-                <code>{p.permission}</code> — {p.status === 'granted' ? 'Granted' : p.status === 'unknown' ? 'Unknown' : 'Not confirmed'}
+                <code>{p.permission}</code> â€” {p.status === 'granted' ? 'Granted' : p.status === 'unknown' ? 'Unknown' : 'Not confirmed'}
               </li>)}
             </ul>
           </details>
@@ -42,7 +42,7 @@ export function GcpPermissionReadiness({ groups }: { groups?: GcpPermissionGroup
   );
 }
 
-const APIS = [
+export const CUSTOMER_GCP_APIS = [
   { api: 'compute.googleapis.com', label: 'Compute Engine', required: true },
   { api: 'secretmanager.googleapis.com', label: 'Secret Manager', required: true },
   { api: 'iam.googleapis.com', label: 'Identity and Access Management', required: true },
@@ -58,7 +58,7 @@ export function GcpApiReadiness({ projectId, statuses }: { projectId: string; st
       <h3 className="text-sm font-medium">GCP API readiness</h3>
       <p className="text-xs text-muted-foreground">Verify GCP access to check the customer project before building. Ask the client administrator to enable any disabled required APIs, then verify again. Unknown means the check could not confirm the status.</p>
       <ul className="space-y-2">
-        {APIS.map(({ api, label, required }) => {
+        {CUSTOMER_GCP_APIS.map(({ api, label, required }) => {
           const status = statuses?.find(s => s.api === api)?.status;
           const text = status === 'enabled' ? 'Enabled' : status === 'disabled' ? 'Disabled' : statuses ? 'Unknown' : 'Not checked';
           return (

@@ -13,7 +13,7 @@ import { PageHeader, Panel, SectionTitle } from '@/components/os/ui';
 import { ErrorNote } from '@/components/os/admin/shared';
 import { Field, Toggle, selectCls } from '@/components/os/platform/fields';
 import { consoleApi, DOMAIN_ROOT } from './api';
-import { GcpApiReadiness, GcpPermissionReadiness, type GcpApiStatus, type GcpPermissionGroup } from './gcp-api-readiness';
+import { CUSTOMER_GCP_APIS, GcpApiReadiness, GcpPermissionReadiness, type GcpApiStatus, type GcpPermissionGroup } from './gcp-api-readiness';
 
 const SUB_RE = /^[a-z][a-z0-9-]{1,30}[a-z0-9]$/;
 const suggest = (name: string) => name.toLowerCase().replace(/[^a-z0-9]/g, '').replace(/^[0-9]+/, '').slice(0, 24);
@@ -137,16 +137,19 @@ export function ConsoleOnboard() {
   // Never carry a selected file or its upload status into another customer.
   React.useEffect(() => {
     setEnvFile(null);
+    setGcpResult(null);
     setUploadedFor('');
     setUploadMessage('');
     if (envInput.current) envInput.current.value = '';
   }, [customerKey, customerDeployment]);
+  const [envPhase, setEnvPhase] = React.useState<'upload' | 'verify' | null>(null);
   const uploadEnv = async () => {
     if (!envFile || !customerIdValid || !customerDeployment || !directUploadReady || !uploadModeReady || locked) return;
     if (envFile.size > 65536 || !envFile.size) { setUploadMessage('Choose a non-empty file up to 64 KB.'); return; }
     const destination = customerKey;
-    const recheck = cloud === 'gcp' ? !!currentGcpResult : !!aws.roleArn && !!aws.vpcId && !!aws.subnetId && !request;
-    setBusy(true); setUploadMessage('');
+    const recheck = cloud === 'gcp' ? !gcpInputIssue : !!aws.roleArn && !!aws.vpcId && !!aws.subnetId && !request;
+    setBusy(true); setEnvPhase('upload'); setUploadMessage('');
+    if (cloud === 'gcp') setGcpResult(null);
     let bytes: Uint8Array | undefined;
     try {
       bytes = new Uint8Array(await envFile.arrayBuffer());
@@ -155,27 +158,24 @@ export function ConsoleOnboard() {
       const result = await consoleApi('/type3/customer-env', { json: { cloud, id: customerId, ...(awsDirect ? { approval: aws.externalId } : {}), data: btoa(binary) } });
       if (result?.ok !== true) throw new Error('The worker did not confirm the upload.');
       setUploadedFor(destination);
-      setUploadMessage('Environment saved securely. ' + (recheck ? 'Access verification has been refreshed below.' : 'Verify cloud access below to enable deployment.'));
+      setUploadMessage('Environment saved securely.');
       setVerification('');
       setGcpResult(null);
       // Preserve the requirement for fresh verification, but do not leave the
       // operator stuck on a disabled build button after a successful upload.
       if (recheck) {
+        setEnvPhase('verify');
         if (cloud === 'gcp') await verifyGcpAccess();
         else await verifyAwsTarget();
       }
     } catch (e: any) { setUploadMessage(e.message || 'Upload failed'); }
-    finally { bytes?.fill(0); setBusy(false); }
+    finally { bytes?.fill(0); setEnvPhase(null); setBusy(false); }
   };
   const customer = { projectId, serviceAccountEmail: `ns-deployer@${projectId}.iam.gserviceaccount.com`, region, zone,
     runtimeServiceAccountEmail: runtimeEmail, firmSlug: sub };
   const gcpKey = JSON.stringify(customer);
   const currentGcpResult = gcpResult?.key === gcpKey ? gcpResult : null;
-  const gcpReady = !!currentGcpResult?.ok && !!currentGcpResult.statuses &&
-    currentGcpResult.statuses.filter(s => s.required).length === 7 &&
-    currentGcpResult.statuses.filter(s => s.required).every(s => s.status === 'enabled') &&
-    !!currentGcpResult.permissions && currentGcpResult.permissions.length === 5 &&
-    currentGcpResult.permissions.every(g => g.permissions.length > 0 && g.permissions.every(p => p.status === 'granted'));
+  const gcpReady = currentGcpResult?.ok === true;
   const [machine, setMachine] = React.useState('e2-standard-4');
   const [disk, setDisk] = React.useState(50);
   const [admin, setAdmin] = React.useState({ name: '', email: '' });
@@ -194,7 +194,7 @@ export function ConsoleOnboard() {
   React.useEffect(() => { if (!subTouched) setSub(suggest(name)); }, [name, subTouched]);
   const subError = sub && (!SUB_RE.test(sub) || sub.includes('--')) ? 'Use 3 to 32 lowercase letters, digits or single dashes, starting with a letter' : '';
   const diskError = where === 'type3' && (!Number.isInteger(disk) || disk < 50 || disk > 2000 || disk % 10 !== 0)
-    ? 'Choose 50–2,000 ' + (cloud === 'aws' ? 'GiB' : 'GB') + ' in increments of 10.' : '';
+    ? 'Choose 50Ã¢â‚¬â€œ2,000 ' + (cloud === 'aws' ? 'GiB' : 'GB') + ' in increments of 10.' : '';
 
   const approvalKey = JSON.stringify([aws.accountId, aws.region, aws.machineType, disk, name, sub]);
   const invitationReady = invitationIssues?.length === 0 && !invitationConfigError;
@@ -286,12 +286,14 @@ export function ConsoleOnboard() {
   const customerOwned = where === 'type3' && cloud === 'gcp' && ownership === 'customer';
   const guideDetails = { name, sub, customer, machine_type: machine, boot_disk_gb: disk };
   const guideKey = JSON.stringify({ ...guideDetails, email: cloudAdminEmail.trim(), cloud, ownership });
-  const guideReady = customerOwned && name.trim().length >= 2 && !!sub && !subError && !diskError &&
-    Number.isInteger(disk) && disk <= 2000 && /^[a-z][a-z0-9-]{4,28}[a-z0-9]$/.test(projectId) &&
-    projectId !== 'main-i59jif' && runtimeEmail !== customer.serviceAccountEmail &&
-    /^[a-z][a-z0-9-]{4,29}@[a-z][a-z0-9-]{4,28}[a-z0-9]\.iam\.gserviceaccount\.com$/.test(runtimeEmail) &&
-    runtimeEmail.endsWith(`@${projectId}.iam.gserviceaccount.com`) &&
-    /^[a-z]{2,}(?:-[a-z]+)+[0-9]$/.test(region) && zone.startsWith(region + '-') && /^[a-z]$/.test(zone.slice(region.length + 1));
+  const gcpInputIssue = !customerIdValid ? 'Enter a valid customer project ID.'
+    : !sub || subError ? 'Enter a valid firm address.'
+    : !/^[a-z][a-z0-9-]{4,29}@[a-z][a-z0-9-]{4,28}[a-z0-9]\.iam\.gserviceaccount\.com$/.test(runtimeEmail) ||
+      !runtimeEmail.endsWith(`@${projectId}.iam.gserviceaccount.com`) || runtimeEmail === customer.serviceAccountEmail
+      ? 'Enter a separate VM service account for this customer project.'
+    : !/^[a-z]{2,}(?:-[a-z]+)+[0-9]$/.test(region) || !zone.startsWith(region + '-') || !/^[a-z]$/.test(zone.slice(region.length + 1))
+      ? 'Enter a valid GCP region and a zone in that region.' : '';
+  const guideReady = customerOwned && name.trim().length >= 2 && !diskError && !gcpInputIssue;
   const emailReady = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cloudAdminEmail.trim());
   const locked = busy || !!guideBusy;
 
@@ -324,9 +326,26 @@ export function ConsoleOnboard() {
     setBusy(true); setGcpResult(null);
     try {
       const report = await consoleApi('/type3/verify', { json: customer });
-      const message = report.ok ? 'Access verified' : 'Verification failed: ' + (report.checks || []).filter((c: any) => !c.ok).map((c: any) => c.detail).join('; ');
-      setGcpResult({ key, ok: report.ok === true, message, statuses: report.api_status, permissions: report.permission_status,
-        sourceDetail: report.checks?.find((c: any) => c.id === 'source' && c.ok)?.detail });
+      const checks = Array.isArray(report?.checks) ? report.checks : [];
+      const statuses: GcpApiStatus[] = Array.isArray(report?.api_status)
+        ? report.api_status.filter((s: GcpApiStatus) => typeof s?.api === 'string') : [];
+      const permissions: GcpPermissionGroup[] = Array.isArray(report?.permission_status)
+        ? report.permission_status.filter((g: GcpPermissionGroup) => typeof g?.id === 'string' &&
+          Array.isArray(g.permissions) && g.permissions.every(p => typeof p?.permission === 'string')) : [];
+      const required = statuses.filter(s => s.required);
+      const groups = ['services', 'accounts', 'secrets', 'compute', 'lookup'];
+      const complete = required.length === CUSTOMER_GCP_APIS.length &&
+        CUSTOMER_GCP_APIS.every(({ api }) => required.some(s => s.api === api)) &&
+        permissions.length === groups.length && groups.every(id =>
+          permissions.some(g => g.id === id && g.permissions.length > 0));
+      const failures = checks.filter((c: any) => !c?.ok);
+      const ok = report?.ok === true && complete && !failures.length &&
+        required.every(s => s.status === 'enabled') &&
+        permissions.every(g => g.permissions.every(p => p.status === 'granted'));
+      const message = ok ? 'Access verified' : failures.map((c: any) => c?.detail).filter(Boolean).join('; ') ||
+        (!complete ? 'Incomplete GCP verification. Retry Verify GCP access.' : 'Check the GCP APIs and permissions above, then verify again.');
+      setGcpResult({ key, ok, message, statuses, permissions,
+        sourceDetail: checks.find((c: any) => c?.id === 'source' && c.ok)?.detail });
     } catch (e: any) {
       setGcpResult({ key, ok: false, message: e.message || 'Verification failed' });
     } finally { setBusy(false); }
@@ -343,24 +362,25 @@ export function ConsoleOnboard() {
   };
   const directCustomerMode = awsDirect && effectiveMode !== "managed";
   const environmentUpload = customerDeployment && <div className="space-y-3 rounded-lg border p-3">
-    <Field label={directCustomerMode ? "Customer environment file (required)" : "Customer environment file (optional)"} hint={directCustomerMode ? (effectiveMode === 'managed_google' ? 'Upload your own complete application .env. Voice uses managed Google authentication; you do not need to upload a Google credential or change your text-model provider.' : 'After AWS access verification, upload your approved .env directly to AWS. Your model and integration settings are used unchanged. No operator settings are inherited.') : awsDirect ? 'After AWS authorization and access verification, upload directly to the customer’s AWS Secrets Manager. Managed Google AI settings are retained. Leave empty for managed defaults.' : 'Upload a customer-specific .env file (up to 64 KB), or use an existing customer secret. Missing values are not inherited from the main console.'}>
+    <Field label={directCustomerMode ? "Customer environment file (required)" : "Customer environment file (optional)"} hint={directCustomerMode ? (effectiveMode === 'managed_google' ? 'Upload your own complete application .env. Voice uses managed Google authentication; you do not need to upload a Google credential or change your text-model provider.' : 'After AWS access verification, upload your approved .env directly to AWS. Your model and integration settings are used unchanged. No operator settings are inherited.') : awsDirect ? 'After AWS authorization and access verification, upload directly to the customerÃ¢â‚¬â„¢s AWS Secrets Manager. Managed Google AI settings are retained. Leave empty for managed defaults.' : 'Upload a customer-specific .env file (up to 64 KB), or use an existing customer secret. Missing values are not inherited from the main console.'}>
       <Input ref={envInput} key={customerKey} disabled={locked || !directUploadReady || !uploadModeReady} type="file" accept=".env,.txt,text/plain" onChange={e => {
         setEnvFile(e.target.files?.[0] || null); setUploadedFor(''); setUploadMessage('');
       }} />
     </Field>
-    {cloud === 'gcp' && <p className="text-xs text-muted-foreground">If the firm’s secret in the customer project already has an enabled version, it is used instead of the uploaded source.</p>}
+    {cloud === 'gcp' && <p className="text-xs text-muted-foreground">If the firmÃ¢â‚¬â„¢s secret in the customer project already has an enabled version, it is used instead of the uploaded source.</p>}
     {envFile && <div className="flex flex-wrap gap-2">
       <Button type="button" disabled={locked || !directUploadReady || !uploadModeReady || !customerIdValid || uploadedFor === customerKey} onClick={uploadEnv}>
         {busy && <Loader2 className="animate-spin" />}Upload environment
       </Button>
       <Button type="button" variant="outline" disabled={locked} onClick={clearEnvFile}>Remove file</Button>
     </div>}
+    {envPhase && <p role="status">{envPhase === 'upload' ? 'Uploading environment...' : 'Verifying cloud access...'}</p>}
     {uploadMessage && <p className="text-sm" role="status">{uploadMessage}</p>}
   </div>;
-  const deploymentBlockReason = uploadPending ? 'Upload the selected environment file or remove it to use the existing configuration.'
+  const deploymentBlockReason = envPhase ? 'Wait for the environment check to finish.' : uploadPending ? 'Upload the selected environment file or remove it to use the existing configuration.'
     : where === 'type3' && cloud === 'aws' && verification !== 'Access verified' ? 'Verify AWS access before deploying.'
     : where === 'type3' && cloud === 'aws' && directCustomerMode && !awsEnvReady ? 'Upload your customer environment and verify access before deploying.'
-    : customerOwned && !gcpReady ? 'Verify GCP access before building the VM.' : '';
+    : customerOwned && !gcpReady ? gcpInputIssue || currentGcpResult?.message || 'Verify GCP access before building the VM.' : '';
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -426,7 +446,7 @@ export function ConsoleOnboard() {
                   {EC2_TYPES.map(type => <option key={type} value={type}>{ec2Label(type)}</option>)}
                 </select>
               </Field>
-              <Field label="EBS root volume (GiB)" hint={diskError || 'gp3 · 50–2,000 GiB'}>
+              <Field label="EBS root volume (GiB)" hint={diskError || 'gp3 Ã‚Â· 50Ã¢â‚¬â€œ2,000 GiB'}>
                 <Input required type="number" min={50} max={2000} step={10} value={disk} onChange={e => setDisk(Number(e.target.value))} />
               </Field>
               {effectiveMode === "managed" ? <p className="text-sm">Nyaya Setu manages Google AI. Optional customer environment files are uploaded after authorization.</p> : effectiveMode === "managed_google" ? <p className="text-sm">Managed Google authentication for Voice. Upload your own application environment; your text-model provider is not changed.</p> : <p className="text-sm">Use your own application environment and AI provider. Upload the approved .env after AWS authorization. Google credentials are only needed for Google-backed features such as voice.</p>}
@@ -499,9 +519,9 @@ export function ConsoleOnboard() {
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label="Machine size" hint="4 vCPU is the test size; 8 suits a busy firm.">
               <select disabled={locked} className={selectCls} value={machine} onChange={(e) => setMachine(e.target.value)} aria-label="Machine size">
-                <option value="e2-standard-4">e2-standard-4 · 4 vCPU, 16 GB</option>
-                <option value="e2-standard-8">e2-standard-8 · 8 vCPU, 32 GB</option>
-                <option value="e2-highmem-4">e2-highmem-4 · 4 vCPU, 32 GB</option>
+                <option value="e2-standard-4">e2-standard-4 Ã‚Â· 4 vCPU, 16 GB</option>
+                <option value="e2-standard-8">e2-standard-8 Ã‚Â· 8 vCPU, 32 GB</option>
+                <option value="e2-highmem-4">e2-highmem-4 Ã‚Â· 4 vCPU, 32 GB</option>
               </select>
             </Field>
             <Field label="Disk (GB)" hint={diskError || '50 GB is the minimum; Docker images take about 20 GB.'}>
@@ -527,7 +547,7 @@ export function ConsoleOnboard() {
             <GcpApiReadiness projectId={projectId} statuses={currentGcpResult?.statuses} />
             <GcpPermissionReadiness groups={currentGcpResult?.permissions} />
             {environmentUpload}
-            <Button type="button" disabled={locked || uploadPending || !projectId || !runtimeEmail || !sub || !SUB_RE.test(sub) || sub.includes('--')} onClick={verifyGcpAccess}>Verify GCP access</Button>
+            <Button type="button" disabled={locked || uploadPending || !!gcpInputIssue} onClick={verifyGcpAccess}>Verify GCP access</Button>
             <p className="text-sm" role="status">{currentGcpResult?.message}</p>
             {currentGcpResult?.sourceDetail && <p className="text-xs text-muted-foreground">{currentGcpResult.sourceDetail}</p>}
         </>}
@@ -545,7 +565,7 @@ export function ConsoleOnboard() {
         <div className="grid gap-4 sm:grid-cols-3">
           <Field label="Seats"><Input required type="number" min={1} max={500} value={seats} onChange={(e) => setSeats(Number(e.target.value))} /></Field>
           <Field label="Valid until"><Input type="date" value={expires} onChange={(e) => setExpires(e.target.value)} /></Field>
-          <Field label="AI budget a month (₹)" hint="0 for no cap"><Input type="number" min={0} step={500} value={budget} onChange={(e) => setBudget(Number(e.target.value))} /></Field>
+          <Field label="AI budget a month (Ã¢â€šÂ¹)" hint="0 for no cap"><Input type="number" min={0} step={500} value={budget} onChange={(e) => setBudget(Number(e.target.value))} /></Field>
         </div>
         <Toggle checked={voice} onChange={value => { setVoiceTouched(true); setVoice(value); }} title="Voice" body={where === "type3" && cloud === "aws" && awsDirect && effectiveMode === "managed_google" ? "Google authentication is provided automatically by Nyaya Setu." : where === "type3" && cloud === "aws" && awsDirect && effectiveMode === "customer" ? "Requires customer-owned Google credentials in the uploaded environment." : "Talk to Nyaya Setu in English, Telugu or Hindi."} />
         <Toggle checked={causelists} onChange={setCauselists} title="Cause lists" body="Telangana and Andhra Pradesh High Court lists each evening and at 7:00, with the 6:30 morning summary." />
