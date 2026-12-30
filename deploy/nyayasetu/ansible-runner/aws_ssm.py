@@ -130,6 +130,7 @@ def run(firm, script):
         raise UpdateError('aws_command_identity_invalid')
     # Never resend after submission. A timed-out or interrupted worker must wait
     # for the VM lock/SSM execution to finish before a later approved retry.
+    delay = 5
     deadline = time.monotonic() + 4800
     while time.monotonic() < deadline:
         if time.monotonic() - refreshed > 2400:
@@ -148,8 +149,13 @@ def run(firm, script):
                     return
                 raise UpdateError('aws_update_health_unconfirmed')
             if status not in {'Pending', 'InProgress', 'Delayed', 'Cancelling'}:
+                lines = (invocation.get('StandardOutputContent') or '').splitlines()
+                for marker in ('update_failed_rollback_incomplete', 'update_failed_rolled_back', 'update_version_changed'):
+                    if marker in lines:
+                        raise UpdateError(marker)
                 raise UpdateError('aws_update_failed')
-        time.sleep(10)
+        time.sleep(min(delay, max(0, deadline - time.monotonic())))
+        delay = min(30, delay * 2)
     raise UpdateError('aws_update_timeout')
 
 
@@ -157,6 +163,10 @@ if __name__ == '__main__':
     try:
         payload = json.load(sys.stdin)
         run(payload['firm'], payload['script'])
+    except UpdateError as error:
+        if str(error) in {'update_failed_rollback_incomplete', 'update_failed_rolled_back', 'update_version_changed'}:
+            print(str(error))
+        sys.exit(1)
     except Exception:
         # Ansible uses no_log and the runner records a fixed error code.
         sys.exit(1)

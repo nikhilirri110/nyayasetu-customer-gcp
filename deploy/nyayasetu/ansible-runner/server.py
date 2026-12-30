@@ -1,4 +1,5 @@
 import json
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 import os
 import re
@@ -146,8 +147,15 @@ def validate(target, firm):
     return {'firm': info}
 
 
+OUTCOMES = {'update_failed_rollback_incomplete', 'update_failed_rolled_back', 'update_version_changed'}
+
+
 def run_ansible(target, firm):
     extra_vars = validate(target, firm)
+    previous = str(target.get('previous_version') or '')
+    if not re.fullmatch(r'[a-f0-9]{7,40}', previous) or firm.get('version') not in (previous, target['release_sha']):
+        raise RuntimeError('update_version_changed')
+    extra_vars['firm']['previous_version'] = previous
     with tempfile.NamedTemporaryFile('w', suffix='.json', prefix='ns-update-', delete=False) as file:
         os.chmod(file.name, 0o600)
         json.dump(extra_vars, file)
@@ -155,7 +163,7 @@ def run_ansible(target, firm):
     try:
         subprocess.run(
             ['ansible-playbook', '-i', 'localhost,', PLAYBOOK, '--extra-vars', '@' + vars_path, '--timeout', '3600'],
-            stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+            stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, text=True, errors="replace", stderr=subprocess.DEVNULL,
             timeout=90 * 60, check=True,
             env={**os.environ, 'ANSIBLE_NOCOLOR': '1', 'ANSIBLE_HOST_KEY_CHECKING': 'False'})
     except subprocess.TimeoutExpired as error:
@@ -163,7 +171,10 @@ def run_ansible(target, firm):
     except FileNotFoundError as error:
         raise RuntimeError('ansible_runner_unavailable') from error
     except subprocess.CalledProcessError as error:
-        raise RuntimeError('ansible_update_failed') from error
+        for outcome in sorted(OUTCOMES):
+            if 'NS_RESULT_' + outcome in (error.stdout or ''):
+                raise RuntimeError(outcome) from None
+        raise RuntimeError('ansible_update_failed') from None
     finally:
         try:
             os.unlink(vars_path)
@@ -206,7 +217,7 @@ def process(target):
         patch_target(target['id'], {'status': 'succeeded', 'finished_at': now_iso(), 'lease_owner': '', 'lease_expires': '', 'last_error': ''})
     except Exception as error:
         allowed = {'invalid_update_target', 'customer_update_access_not_configured', 'ansible_timeout', 'ansible_runner_unavailable', 'update_version_sync_failed'}
-        code = str(error) if str(error) in allowed else 'ansible_update_failed'
+        code = str(error) if str(error) in allowed | OUTCOMES else 'ansible_update_failed'
         try:
             patch_target(target['id'], {'status': 'failed', 'finished_at': now_iso(), 'lease_owner': '', 'lease_expires': '', 'last_error': code})
         except Exception:
@@ -222,10 +233,30 @@ def poll():
     query = urllib.parse.urlencode({'perPage': '100', 'sort': 'created',
         'filter': 'status = "approved" || (status = "running" && lease_expires < @now) || (status = "pending" && expires < @now)'})
     items = request('/api/collections/ns_update_targets/records?' + query).get('items', [])
+    # One dispatcher only. Never queue two jobs for the same firm in a batch.
+    # GCP shares SSH configuration. Only independent AWS jobs may overlap.
+    setting = os.getenv('TYPE3_AWS_UPDATE_CONCURRENCY', '1')
+    limit = int(setting) if setting in {'2', '3', '4'} else 1
+    seen = set()
+    jobs = []
     for target in items:
         if target.get('status') == 'pending' and not expired(target.get('expires')):
             continue
-        process(target)
+        key = target.get('firm_id')
+        if key in seen:
+            continue
+        binding = (target.get('detail') or {}).get('target') or {}
+        if jobs and binding.get('provider') != 'aws':
+            break
+        seen.add(key)
+        jobs.append(target)
+        if binding.get('provider') != 'aws' or len(jobs) >= limit:
+            break
+    if len(jobs) == 1:
+        process(jobs[0])
+    elif jobs:
+        with ThreadPoolExecutor(max_workers=limit) as pool:
+            list(pool.map(process, jobs))
 
 
 def main():

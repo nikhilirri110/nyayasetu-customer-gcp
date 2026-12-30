@@ -13,6 +13,14 @@
           - firm.release_sha is match('^[a-f0-9]{40}$')
           - firm.firm_url is match('^https://[a-z0-9.-]+$')
           - firm.require_voice is boolean
+          - firm.previous_version is match('^[a-f0-9]{7,40}$')
+
+    - name: Bind the VM check to the approved source version
+      ansible.builtin.set_fact:
+        update_script: |
+          APPROVED_FROM='{{ firm.previous_version }}'
+          {{ lookup('ansible.builtin.template', 'update-firm.sh.j2') }}
+      no_log: true
 
     - name: Validate GCP identity
       ansible.builtin.assert:
@@ -31,16 +39,36 @@
              + ['compute', 'ssh', firm.instance_name, '--project=' ~ firm.project_id,
                 '--zone=' ~ firm.zone, '--tunnel-through-iap', '--ssh-key-expire-after=90m',
                 '--quiet', '--command=sudo bash -s'] }}
-        stdin: "{{ lookup('ansible.builtin.template', 'update-firm.sh.j2') }}"
+        stdin: "{{ update_script }}"
       when: firm.provider == 'gcp'
+      register: gcp_result
+      failed_when: false
       no_log: true
 
     - name: Update the AWS VM over Systems Manager
       ansible.builtin.command:
         argv: ['python3', '/srv/ansible/aws_ssm.py']
-        stdin: "{{ {'firm': firm, 'script': lookup('ansible.builtin.template', 'update-firm.sh.j2')} | to_json }}"
+        stdin: "{{ {'firm': firm, 'script': update_script} | to_json }}"
       when: firm.provider == 'aws'
+      register: aws_result
+      failed_when: false
       no_log: true
+
+    - name: Select the active transport result
+      ansible.builtin.set_fact:
+        transport: "{{ aws_result if firm.provider == 'aws' else gcp_result }}"
+      no_log: true
+
+    - name: Return only a fixed failure marker
+      ansible.builtin.fail:
+        msg: >-
+          NS_RESULT_{{ 'update_failed_rollback_incomplete' if 'update_failed_rollback_incomplete' in output
+          else 'update_failed_rolled_back' if 'update_failed_rolled_back' in output
+          else 'update_version_changed' if 'update_version_changed' in output
+          else 'ansible_update_failed' }}
+      vars:
+        output: "{{ transport.stdout_lines | default([]) }}"
+      when: (transport.rc | default(1) | int) != 0 or (firm.provider == 'gcp' and 'update_healthy' not in output)
 
     - name: Report approved release as healthy
       ansible.builtin.debug:

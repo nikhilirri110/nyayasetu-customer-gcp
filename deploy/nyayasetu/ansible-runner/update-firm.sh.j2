@@ -31,6 +31,10 @@ env_file="$NS_HOME/firms/$FIRM_SUB/.env"
 get_env() { sed -n "s/^$1=//p" "$env_file" | tail -1; }
 current_version="$(get_env NS_VERSION)"
 [[ "$current_version" =~ ^[a-f0-9]{7,40}$ ]] || exit 27
+if [[ "$current_version" != "$RELEASE_SHA" && "$current_version" != "${APPROVED_FROM:-}" ]]; then
+  echo update_version_changed >&3
+  exit 28
+fi
 original_checkout="$(git -C "$NS_SRC" rev-parse HEAD)"
 [[ "$original_checkout" =~ ^[a-f0-9]{40}$ ]] || exit 27
 upgrade_started=false
@@ -73,7 +77,19 @@ printf '%s\n' "$RELEASE_SHA" > "$NS_SRC/.ns-version"
 if [[ "$current_version" == "$RELEASE_SHA" ]]; then
   health "$RELEASE_SHA"
 else
-  bash "$NS_SRC/deploy/nyayasetu/ns" build
+  # Reuse a complete local build only if all five immutable IDs still match.
+  manifest="$NS_HOME/.type3-images-$RELEASE_SHA"
+  image_ids() {
+    local component
+    for component in app engine voice pocketbase provisioner; do
+      docker image inspect "nyayasetu-$component:$RELEASE_SHA" | jq -er '.[0].Id | select(test("^sha256:[a-f0-9]{64}$"))' || return 1
+    done
+  }
+  if [[ ! -s "$manifest" ]] || ! ids="$(image_ids)" || [[ "$ids" != "$(cat "$manifest")" ]]; then
+    bash "$NS_SRC/deploy/nyayasetu/ns" build
+    image_ids > "$manifest.tmp"
+    mv "$manifest.tmp" "$manifest"
+  fi
   upgrade_started=true
   bash "$NS_SRC/deploy/nyayasetu/ns" upgrade "$FIRM_SUB" "$RELEASE_SHA"
   health "$RELEASE_SHA"
