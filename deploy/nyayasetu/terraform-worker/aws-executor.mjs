@@ -211,14 +211,15 @@ export function createAwsExecutor({ config, secretManager, checkHealth = waitFor
       const instance = values.instance_name?.value, ip = values.external_ip?.value, url = values.firm_url?.value;
       if (!/^i-[a-f0-9]+$/.test(instance || '') || !/^\d+\.\d+\.\d+\.\d+$/.test(ip || '')
         || url !== 'https://' + firm.sub + '.' + ip.replaceAll('.','-') + '.sslip.io') throw new Error('terraform_outputs_invalid');
+      let version;
       if (operation === 'apply') {
         await onPhase('readiness');
-        await checkHealth(url, signal, {
+        version = await checkHealth(url, signal, {
           requireVoice: voiceEnabled,
           ...awsProgress(url, signal, onPhase, !!identity || customerMode),
         });
       }
-      return { outputs: { instance_name: instance, external_ip: ip, firm_url: url } };
+      return { version, outputs: { instance_name: instance, external_ip: ip, firm_url: url } };
     } catch (e) {
       // Provider output may contain credentials or configuration. Keep it out of logs and jobs.
       if (['aws_ai_failed', 'aws_provider_checksum', 'aws_state_invalid', 'aws_state_read_failed', 'aws_init_failed',

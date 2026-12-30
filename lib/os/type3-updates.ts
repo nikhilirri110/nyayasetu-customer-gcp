@@ -64,6 +64,9 @@ export async function createType3UpdateRollout(releaseSha: string, releaseNotes:
     sort: 'name',
   });
   if (!firms.length) throw new Error('no_eligible_firms');
+  if (firms.some(firm => !/^[a-f0-9]{7,40}$/.test(String(firm.version || '')))) {
+    throw new Error('firm_version_missing');
+  }
   const invalid = firms.filter((firm) => !validEmail(firm.admin_email) || !firm.firm_url || !firm.instance_name || !targetBinding(firm).project || !targetBinding(firm).location);
   if (invalid.length) throw new Error('firm_contact_or_url_missing');
 

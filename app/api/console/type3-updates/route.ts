@@ -29,6 +29,7 @@ export const POST = handle(async (req: Request) => {
       invalid_release: [400, 'Enter a full, lowercase 40-character commit SHA.'],
       invalid_release_notes: [400, 'Add a release summary between 20 and 1,000 characters.'],
       update_email_not_configured: [503, 'The secure console email URL is not configured.'],
+      firm_version_missing: [409, 'Verify and record the installed release for each selected firm before requesting approval.'],
       no_eligible_firms: [409, 'There are no active Type 3 firms to update.'],
       firm_contact_or_url_missing: [409, 'Every selected active Type 3 firm needs an admin email, live URL and VM identity before starting this rollout.'],
       rollout_already_active: [409, 'Finish the current approval rollout before starting another.'],

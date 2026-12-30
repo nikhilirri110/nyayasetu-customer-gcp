@@ -223,8 +223,8 @@ export function createTerraformExecutor({
           const { stdout } = await runCommand('terraform', ['output', '-json'], common);
           const outputs = safeOutputs(JSON.parse(stdout), firm.sub);
           await onPhase('readiness');
-          await checkHealth(outputs.firm_url, signal, { progress: stageReader(target, firm.sub, signal, onPhase) });
-          return { outputs };
+          const version = await checkHealth(outputs.firm_url, signal, { progress: stageReader(target, firm.sub, signal, onPhase) });
+          return { outputs, version };
         }
         throw new Error('unsupported_operation');
       } catch (error) {
@@ -267,6 +267,7 @@ export async function waitForApplicationHealth(firmUrl, signal, options = {}) {
   } = options;
   const deadline = Date.now() + timeoutMs;
   let appReady = false;
+  let version;
   let voice = 'unknown';
   while (Date.now() < deadline) {
     if (signal?.aborted) throw new Error('lease_lost');
@@ -277,21 +278,26 @@ export async function waitForApplicationHealth(firmUrl, signal, options = {}) {
     if (!appReady) {
       let stage;
       try {
-        const response = await fetchImpl(`${firmUrl}/api/version`, { signal: requestSignal });
+        const response = await fetchImpl(`${firmUrl}/api/version`, { signal: requestSignal, redirect: 'error' });
         appReady = response.status === 200 && !options.awsStage;
-        if (options.awsStage && response.status === 200) stage = (await response.json()).awsStage;
+        if (response.status === 200) {
+          const body = await response.json();
+          stage = body?.awsStage;
+          version = typeof body?.commit === 'string' && /^[a-f0-9]{7,40}$/.test(body.commit)
+            ? body.commit : undefined;
+        }
       } catch {
         if (signal?.aborted) throw new Error('lease_lost');
       }
       if (stage && options.awsStage) appReady = await options.awsStage(stage);
     }
     if (appReady) {
-      if (options.requireVoice === false) return;
+      if (options.requireVoice === false) return version;
       try {
         const response = await fetchImpl(`${firmUrl}/voice/healthz`, { signal: requestSignal });
         if (response.status === 200) {
           const body = await response.json().catch(() => ({}));
-          if (body?.credentials === 'ok' && body.ok !== false && body.ready !== false) return;
+          if (body?.credentials === 'ok' && body.ok !== false && body.ready !== false) return version;
           voice = 'missing';
         }
       } catch {

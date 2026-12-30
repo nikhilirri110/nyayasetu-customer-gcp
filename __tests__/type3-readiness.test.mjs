@@ -20,6 +20,15 @@ const options = (fetchImpl) => ({
 });
 
 describe('Type 3 readiness', () => {
+  it('returns the installed commit after readiness and ignores invalid releases', async () => {
+    for (const commit of ['7792aab8b0e8', 'main']) {
+      const version = await waitForApplicationHealth('https://acme.example.test', undefined,
+        options(async url => url.endsWith('/api/version')
+          ? response(200, { commit }) : response(200, { credentials: 'ok' })));
+      expect(version).toBe(commit === 'main' ? undefined : commit);
+    }
+  });
+
   it('passes when the app answers and voice credentials work', async () => {
     const seen = [];
     await waitForApplicationHealth('https://acme.example.test', undefined, options(async (url) => {

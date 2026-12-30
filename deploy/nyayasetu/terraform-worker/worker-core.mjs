@@ -105,6 +105,7 @@ export function createWorkerCore({ pocketbase, locks, terraform, config, logger 
         const outputs = result?.outputs;
         if (!outputs) throw new Error('terraform_outputs_missing');
         await pocketbase.updateFirm(context.firm.id, {
+          ...(context.verified.operation === 'apply' && result.version ? { version: result.version } : {}),
           instance_name: outputs.instance_name,
           external_ip: outputs.external_ip,
           firm_url: outputs.firm_url,
