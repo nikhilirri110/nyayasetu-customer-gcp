@@ -20,6 +20,11 @@ echo "docker $* AWS=${AWS_ACCESS_KEY_ID:-}" >>"$STUB_LOG"
 if [ -f "$(dirname "$STUB_LOG")/docker-fail" ] && grep -qw -- "$(cat "$(dirname "$STUB_LOG")/docker-fail")" <<<"$*"; then exit 1; fi
 case "$1 ${2:-}" in
   "inspect -f") echo healthy ;;
+  "compose -p")
+    if [ "${3:-}" = ns-truncated ]; then
+      cp "$NS_HOME/firms/truncated/.env" "$NS_HOME/before"
+      : >"$NS_HOME/firms/truncated/.env"
+    fi ;;
   "exec -i") cat >/dev/null ;;
 esac
 exit 0
@@ -74,4 +79,37 @@ if "$NS" destroy acme --only-if other >/dev/null 2>&1; then bad "destroy --only-
 setup
 "$NS" destroy acme --only-if rec1 >/dev/null 2>&1 && [ ! -d "$NS_HOME/firms/acme" ] && ok "destroy --only-if removes its own record's firm" || bad "destroy --only-if refused its own firm"
 
+# Console form provisions a new shared firm with a PocketBase record ID.
+setup
+printf '#!/bin/sh\necho 200\n' >"$T/bin/curl"
+printf '#!/bin/sh\necho header\necho disk 0 0 99999999\n' >"$T/bin/df"
+chmod +x "$T/bin/df"
+rec=abcdefghijklmno
+f="$NS_HOME/firms/demo/.env"
+if "$NS" provision demo v2 "$rec" >"$T/out" 2>"$T/err" &&
+   [ "$(stat -c %a "$f")" = 600 ] && grep -qx "NS_FIRM_ID=$rec" "$f" &&
+   grep -qx 'NS_VERSION=v2' "$f" && grep -q '^NS_CONSOLE_KEY=.' "$f" &&
+   ! grep -q 'BACKUP_S3' "$f"; then ok 'form writes private firm env'; else bad 'form provisioning'; fi
+if "$NS" provision truncated v2 "$rec" >"$T/out" 2>"$T/err" &&
+   cmp -s "$NS_HOME/before" "$NS_HOME/firms/truncated/.env"; then ok 'restores exact env after startup truncation'; else bad 'lost env at startup'; fi
+cp "$f" "$T/original"
+if "$NS" provision demo v2 "$rec" >/dev/null 2>&1 || ! cmp -s "$f" "$T/original"; then bad 'duplicate provision overwrote credentials'; else ok 'preserves existing credentials'; fi
+if command -v node >/dev/null; then
+  cat >"$T/bin/docker" <<'STUB'
+#!/usr/bin/env bash
+[ "$*" = "inspect --type container ns-demo-app" ] || exit 1
+node -e '
+const lines = require("fs").readFileSync(process.argv[1], "utf8").trim().split("\n");
+const env = lines.map(l => l.replace(/^PB_ADMIN_/, "OS_PB_ADMIN_").replace(/^NS_VERSION=/, "GIT_COMMIT=").replace(/^DOMAIN=/, "APP_URL=https://")).filter(l => !/^NS_(HOME|FIRM_ID)=/.test(l));
+env.push("NS_ROLE=instance", "UNRELATED=private");
+console.log(JSON.stringify([{State:{Running:true},Config:{Labels:{"com.docker.compose.project":"ns-demo","com.docker.compose.service":"app"},Env:env}}]));
+' "$(dirname "$STUB_LOG")/original"
+STUB
+  if "$NS" recover-env demo "$rec" >/dev/null 2>&1; then bad 'recovery overwrote valid file'; else ok 'recovery refuses populated file'; fi
+  : >"$f"
+  if "$NS" recover-env demo "$rec" >"$T/out" 2>&1 && cmp -s "$f" "$T/original" &&
+     [ "$(stat -c %a "$f")" = 600 ] && ! grep -q 'KEY=' "$T/out"; then ok 'recovers original keys and version only'; else bad 'recover empty env'; fi
+  : >"$f"; sed -i '/^ENGINE_KEY=/d' "$T/original"
+  if "$NS" recover-env demo "$rec" >/dev/null 2>&1 || [ -s "$f" ]; then bad 'partial credentials published'; else ok 'incomplete recovery rejected'; fi
+fi
 exit $fail
