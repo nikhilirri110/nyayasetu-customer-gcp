@@ -47,7 +47,7 @@ cmd_build() {
   log "building $v"
   local nb="nice -n 10 docker build --pull=false"
   if declare -F report_stage >/dev/null; then report_stage image_app; fi
-  (cd "$NS_SRC" && $nb -f Dockerfile.os -t "nyayasetu-app:$v" --build-arg NEXT_PUBLIC_OS_PB_URL=/pb --build-arg VOICE_UPSTREAM=http://voice:8790 --build-arg COUNTRY_CODE=IN .)
+  (cd "$NS_SRC" && $nb -f Dockerfile.os -t "nyayasetu-app:$v" --build-arg NEXT_PUBLIC_NS_DOMAIN_ROOT="$NS_DOMAIN_ROOT" --build-arg NEXT_PUBLIC_OS_PB_URL=/pb --build-arg VOICE_UPSTREAM=http://voice:8790 --build-arg COUNTRY_CODE=IN .)
   if declare -F report_stage >/dev/null; then report_stage image_engine; fi
   (cd "$NS_SRC" && $nb -f engine/Dockerfile -t "nyayasetu-engine:$v" .)
   if declare -F report_stage >/dev/null; then report_stage image_voice; fi

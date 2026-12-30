@@ -34,5 +34,5 @@ export interface NsFirm {
 }
 export interface Type3Job { id: string; kind: string; status: string; phase: string; stage?: string; attempt: number; max_attempts: number; last_error: string; updated: string }
 export const isType3 = (f: Pick<NsFirm, 'deployment_type'>) => f.deployment_type === 'type3';
-export const DOMAIN_ROOT = 'nyayasetu.councilgpt.com';
+export const DOMAIN_ROOT = process.env.NEXT_PUBLIC_NS_DOMAIN_ROOT || 'nyayasetu.councilgpt.com';
 export const inr = (n: number) => new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(n || 0);

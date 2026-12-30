@@ -5,6 +5,8 @@ COPY package.json package-lock.json ./
 RUN npm install --legacy-peer-deps --no-audit --no-fund
 COPY . .
 # /pb: PocketBase through this site, so one image serves any hostname (Nyaya Setu).
+ARG NEXT_PUBLIC_NS_DOMAIN_ROOT=
+ENV NEXT_PUBLIC_NS_DOMAIN_ROOT=$NEXT_PUBLIC_NS_DOMAIN_ROOT
 ARG NEXT_PUBLIC_OS_PB_URL=/pb
 ARG NEXT_PUBLIC_DEMO_MODE=0
 # Static pages (titles, metadata) take the country at build time: Nyaya Setu builds with IN.
