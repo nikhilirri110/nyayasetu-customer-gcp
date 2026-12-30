@@ -92,3 +92,19 @@ size and permissions without printing secrets:
 ```sh
 stat -c '%a %s %n' /opt/nyayasetu/firms/SUBDOMAIN/.env
 ```
+
+## Shared firm Google credentials
+
+Before provisioning or upgrading a shared firm, install the authorized testing
+or production service account JSON at `$NS_HOME/secrets/gcp.json` on the host
+(root-owned, mode 600). This file is shared by the app, engine and voice
+containers. Keep it outside Git. Do not use the infrastructure worker key.
+Check it with `docker exec ns-console-provisioner ns check-google`. This checks
+the local file and RSA key structure only. It cannot detect revoked keys, IAM
+permissions or model availability. The provisioner includes Node.js for this
+check. Type 3 retains its own credential setup.
+
+If the path is an empty directory, use rmdir on that directory only before
+installing the file. After replacing a credential, recreate the affected firm's
+app, engine and voice containers to refresh their bind mounts. Check
+`/voice/healthz` for `ready: true` and test a voice session.

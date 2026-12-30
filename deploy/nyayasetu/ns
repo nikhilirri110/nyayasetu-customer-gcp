@@ -111,9 +111,27 @@ ENV
   chmod 600 "$tmp" && mv "$tmp" "$f" || die "cannot publish firm .env"
 )
 
+check_shared_google() {
+  is_type3_vm && return 0
+  local file="$NS_HOME/secrets/gcp.json"
+  [ ! -d "$file" ] || die "$file is a directory. Replace it with the shared Google service account JSON file."
+  [ -f "$file" ] && [ -s "$file" ] && [ -r "$file" ] || die "Install a readable, non-empty service account file at $file before provisioning."
+  command -v node >/dev/null || die "Run ns in ns-console-provisioner or install Node.js to validate the Google key."
+  # The provisioner includes Node. Parse locally without logging JSON or OpenSSL errors.
+  node - "$file" <<'JS' || die "Invalid Google service account JSON or private key at $file"
+try {
+  const key = JSON.parse(require('node:fs').readFileSync(process.argv[2], 'utf8'));
+  if (key.type !== 'service_account' || typeof key.client_email !== 'string' || !/^[^@\s]+@[^@\s]+$/.test(key.client_email) ||
+      typeof key.private_key !== 'string' || !key.private_key.includes('BEGIN PRIVATE KEY') ||
+      require('node:crypto').createPrivateKey(key.private_key).asymmetricKeyType !== 'rsa') process.exit(1);
+} catch { process.exit(1); }
+JS
+}
+
 cmd_provision() {
   local sub="${1:?sub}" v="${2:-$(latest_version)}" rec="${3:-}"
   validate_sub "$sub"
+  check_shared_google
   [ -n "$v" ] && grep -qx "$v" "$NS_HOME/versions" || die "version '$v' is not built"
   [ "$(free_kb)" -ge $((8 * 1024 * 1024)) ] || die "less than 8 GB free on this server"
   log "provisioning $sub ($v)"
@@ -281,6 +299,7 @@ cmd_upgrade() {
   grep -qx "$v" "$NS_HOME/versions" || die "version '$v' is not built"
   cur="$(env_get "$f" NS_VERSION)"
   [ "$v" != "$cur" ] || die "$sub already runs $v"
+  check_shared_google
   if is_type3_vm; then
     key="$(backup_type3 "$sub")" && [ -n "$key" ] || die "no upgrade: the local backup before it failed"
   else
@@ -417,6 +436,7 @@ c="${1:-}"; shift || true
 case "$c" in
   build) cmd_build "$@" ;;
   console-up) cmd_console_up "$@" ;;
+  check-google) check_shared_google; log "Google credential file check passed (Type 3 uses its own configuration)" ;;
   provision) cmd_provision "$@" ;;
   recover-env)
     need_sub "${1:?sub}"

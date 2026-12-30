@@ -86,7 +86,12 @@ services:
       CAUSELIST_SOURCE_URL: http://ns-causelist:8797
     volumes:
       - engine_state:/app/engine/state
-      - "${NS_HOME}/secrets/gcp.json:/secrets/gcp.json:ro"
+      - type: bind
+        source: "${NS_HOME}/secrets/gcp.json"
+        target: /secrets/gcp.json
+        read_only: true
+        bind:
+          create_host_path: false
     networks: [int]
     depends_on: { pocketbase: { condition: service_healthy } }
     restart: unless-stopped
@@ -113,7 +118,13 @@ services:
       VOICE_LIVE_MODEL: ${VOICE_LIVE_MODEL:-gemini-3.8-live}
       GOOGLE_APPLICATION_CREDENTIALS: /secrets/gcp.json
       PHONE_APP_URL: http://app:3000
-    volumes: ["${NS_HOME}/secrets/gcp.json:/secrets/gcp.json:ro"]
+    volumes:
+      - type: bind
+        source: "${NS_HOME}/secrets/gcp.json"
+        target: /secrets/gcp.json
+        read_only: true
+        bind:
+          create_host_path: false
     networks: [int, edge]
     labels:
       - traefik.enable=true
@@ -157,7 +168,13 @@ services:
       VOICE_WS_URL: wss://${DOMAIN}/voice/ws
       VOICE_SECRET: ${VOICE_SECRET}
       CONNECTOR_ENC_KEY: ${CONNECTOR_ENC_KEY}
-    volumes: ["${NS_HOME}/secrets/gcp.json:/secrets/gcp.json:ro"]
+    volumes:
+      - type: bind
+        source: "${NS_HOME}/secrets/gcp.json"
+        target: /secrets/gcp.json
+        read_only: true
+        bind:
+          create_host_path: false
     networks: [int, edge]
     depends_on: { pocketbase: { condition: service_healthy } }
     labels:

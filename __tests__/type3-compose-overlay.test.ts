@@ -30,7 +30,7 @@ describe('Type 1 and Type 2 keep the key-file Compose setup', () => {
   it('still mounts the service-account key and points every Google service at it', () => {
     // engine, voice and app: one environment value and one mount each.
     expect(count(base, /GOOGLE_APPLICATION_CREDENTIALS: \/secrets\/gcp\.json/g)).toBe(3);
-    expect(count(base, /\$\{NS_HOME\}\/secrets\/gcp\.json:\/secrets\/gcp\.json:ro/g)).toBe(3);
+    expect(count(base, /source: "\$\{NS_HOME\}\/secrets\/gcp\.json"\s+target: \/secrets\/gcp\.json\s+read_only: true\s+bind:\s+create_host_path: false/g)).toBe(3);
   });
 });
 

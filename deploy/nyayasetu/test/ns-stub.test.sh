@@ -7,8 +7,16 @@ fail=0
 ok() { echo "ok   $*"; }
 bad() { echo "FAIL $*"; fail=1; }
 
+# Ephemeral test key only. Never read a real host credential.
+fixture="$(node -e '
+const {privateKey}=require("node:crypto").generateKeyPairSync("rsa",{modulusLength:2048});
+console.log(JSON.stringify({type:"service_account",client_email:"test@example.invalid",private_key:privateKey.export({type:"pkcs8",format:"pem"})}));
+')" || exit 1
+
 setup() {
   T="$(mktemp -d)"; export NS_HOME="$T/home"; mkdir -p "$NS_HOME/firms/acme" "$T/bin"
+  mkdir "$NS_HOME/secrets"
+  printf '%s' "$fixture" >"$NS_HOME/secrets/gcp.json"
   printf 'BACKUP_S3_BUCKET=bkt\nBACKUP_S3_REGION=ap-south-1\nBACKUP_S3_ACCESS_KEY=AKIA_BACKUP\nBACKUP_S3_SECRET=s3cret\n' >"$NS_HOME/base.env"
   printf 'SUB=acme\nNS_VERSION=v1\nNS_FIRM_ID=rec1\nPB_ADMIN_EMAIL=a@b\n' >"$NS_HOME/firms/acme/.env"
   printf 'v2\nv1\n' >"$NS_HOME/versions"
@@ -86,6 +94,28 @@ printf '#!/bin/sh\necho header\necho disk 0 0 99999999\n' >"$T/bin/df"
 chmod +x "$T/bin/df"
 rec=abcdefghijklmno
 f="$NS_HOME/firms/demo/.env"
+key="$NS_HOME/secrets/gcp.json"
+for kind in missing directory empty malformed invalid_key; do
+  rm -f "$key"
+  case "$kind" in
+    directory) mkdir "$key" ;;
+    empty) : >"$key" ;;
+    malformed) echo 'PRIVATE_TEST_MARKER' >"$key" ;;
+    invalid_key) echo '{"type":"service_account","client_email":"test@example.invalid","private_key":"BEGIN PRIVATE KEY PRIVATE_TEST_MARKER"}' >"$key" ;;
+  esac
+  if "$NS" provision demo v2 "$rec" >"$T/out" 2>"$T/err" ||
+     [ -e "$NS_HOME/firms/demo" ] || [ -s "$STUB_LOG" ] ||
+     grep -q PRIVATE_TEST_MARKER "$T/out" "$T/err"; then
+    bad "unsafe handling of $kind Google key"
+  else ok "rejects $kind Google key before provisioning"; fi
+  if [ "$kind" = directory ]; then rmdir "$key"; fi
+done
+for marker in .gcp-adc .aws-wif .aws-customer; do
+  touch "$NS_HOME/$marker"
+  "$NS" check-google >/dev/null 2>&1 && ok "skips shared key for $marker" || bad "$marker requires shared key"
+  rm "$NS_HOME/$marker"
+done
+printf '%s' "$fixture" >"$key"
 if "$NS" provision demo v2 "$rec" >"$T/out" 2>"$T/err" &&
    [ "$(stat -c %a "$f")" = 600 ] && grep -qx "NS_FIRM_ID=$rec" "$f" &&
    grep -qx 'NS_VERSION=v2' "$f" && grep -q '^NS_CONSOLE_KEY=.' "$f" &&
