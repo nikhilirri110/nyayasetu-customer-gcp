@@ -76,6 +76,72 @@ describe('customer GCP guide controls', () => {
     expect(mount.textContent).not.toContain('Setup guide sent');
   });
 
+  async function prepareFirstUpload() {
+    await click(button('Its own VM'));
+    await change(field('Infrastructure ownership').querySelector('select')!, 'customer');
+    await change(field('Firm name').querySelector('input')!, 'Example Law');
+    await change(field('Customer project ID').querySelector('input')!, 'example-law-prod');
+    await change(field('Client-managed VM service account').querySelector('input')!, 'ns-runtime@example-law-prod.iam.gserviceaccount.com');
+    const report = {
+      ok: true,
+      api_status: [...REQUIRED_APIS, ...RECOMMENDED_APIS].map(api => ({ api, required: true, status: 'enabled' })),
+      permission_status: ['services', 'accounts', 'secrets', 'compute', 'lookup'].map(id => ({ id, label: id, permissions: [{ permission: id, status: 'granted' }] })),
+      checks: [{ id: 'source', ok: true, detail: 'Customer source is available.' }],
+    };
+    const selectFile = async () => {
+      const input = mount.querySelector<HTMLInputElement>('input[type=file]')!;
+      const file = new File(['LLM_PROVIDER=anthropic'], 'base.env');
+      Object.defineProperty(file, 'arrayBuffer', { value: async () => new TextEncoder().encode('LLM_PROVIDER=anthropic').buffer });
+      Object.defineProperty(input, 'files', { configurable: true, value: [file] });
+      await act(async () => input.dispatchEvent(new Event('change', { bubbles: true })));
+    };
+    await selectFile();
+    return report;
+  }
+
+  it('verifies a first GCP upload automatically and waits for the checks before enabling deployment', async () => {
+    const report = await prepareFirstUpload();
+    let finish!: (value: typeof report) => void;
+    const pending = new Promise<typeof report>(resolve => { finish = resolve; });
+    api.mockResolvedValueOnce({ ok: true }).mockReturnValueOnce(pending);
+    await click(button('Upload environment'));
+    expect(api).toHaveBeenLastCalledWith('/type3/verify', { json: expect.objectContaining({ projectId: 'example-law-prod' }) });
+    expect(button('Build its VM').disabled).toBe(true);
+    await act(async () => { finish(report); await pending; });
+    expect(button('Build its VM').disabled).toBe(false);
+  });
+
+  it('allows verification retry without another upload and rejects incomplete checks', async () => {
+    const report = await prepareFirstUpload();
+    api.mockResolvedValueOnce({ ok: true }).mockResolvedValueOnce({ ok: true });
+    await click(button('Upload environment'));
+    expect(button('Build its VM').disabled).toBe(true);
+    expect(mount.textContent).toContain('Incomplete GCP verification');
+    expect(mount.textContent).not.toContain('Access verified');
+    api.mockResolvedValueOnce(report);
+    await click(button('Verify GCP access'));
+    expect(button('Build its VM').disabled).toBe(false);
+    expect(api.mock.calls.filter(call => call[0] === '/type3/customer-env')).toHaveLength(1);
+  });
+
+  it('rejects a response that replaces a required API with an unrelated enabled API', async () => {
+    const report = await prepareFirstUpload();
+    report.api_status[0].api = 'unrelated.googleapis.com';
+    api.mockResolvedValueOnce({ ok: true }).mockResolvedValueOnce(report);
+    await click(button('Upload environment'));
+    expect(button('Build its VM').disabled).toBe(true);
+    expect(mount.textContent).toContain('Incomplete GCP verification');
+  });
+
+  it('keeps deployment blocked when the initial upload fails', async () => {
+    await prepareFirstUpload();
+    api.mockRejectedValueOnce(new Error('Storage unavailable'));
+    await click(button('Upload environment'));
+    expect(mount.textContent).toContain('Storage unavailable');
+    expect(button('Build its VM').disabled).toBe(true);
+    expect(api.mock.calls.some(call => call[0] === '/type3/verify')).toBe(false);
+  });
+
   it('clears a pending file and re-verifies GCP after a confirmed upload', async () => {
     await click(button('Its own VM'));
     await change(field('Infrastructure ownership').querySelector('select')!, 'customer');
