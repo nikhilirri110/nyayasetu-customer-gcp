@@ -3,6 +3,7 @@
 #   ns build                       build images from $NS_HOME/src (version: src/.ns-version)
 #   ns console-up                  start or update the console, provisioner and cause-list reader
 #   ns provision <sub> <version>   new firm at https://<sub>.nyayasetu.councilgpt.com (prints JSON)
+#   ns recover-env <sub> <record-id>   restore an empty shared firm env from the running app
 #   ns upgrade <sub> [version]     backup, then move to version (default: newest)
 #   ns rollback <sub>              previous version + the backup taken before the upgrade
 #   ns backup <sub>|all [kind]     to s3://$BACKUP_S3_BUCKET/nyayasetu/<sub>/<kind>/ (nightly keeps 14)
@@ -72,10 +73,27 @@ cmd_console_up() {
   log "console $v up"
 }
 
-new_firm_env() {
+check_firm_env() {
+  local file="$1" sub="$2" version="$3" record="$4" key
+  [ -s "$file" ] && [ "$(env_get "$file" SUB)" = "$sub" ] &&
+    [ "$(env_get "$file" NS_VERSION)" = "$version" ] ||
+    die "$sub: firm .env missing, empty or mismatched"
+  if [ -n "$record" ]; then
+    [ "$(env_get "$file" NS_FIRM_ID)" = "$record" ] || die "$sub: firm record mismatch"
+  fi
+  for key in DOMAIN NS_HOME PB_ADMIN_EMAIL PB_ADMIN_PASSWORD ENGINE_KEY VOICE_SECRET PLATFORM_SECRET CONNECTOR_ENC_KEY NS_CONSOLE_KEY; do
+    [ -n "$(env_get "$file" "$key")" ] || die "$sub: missing $key in firm .env"
+  done
+}
+
+new_firm_env() (
   local sub="$1" v="$2" f; f="$(firm_env "$sub")"
-  mkdir -p "$NS_HOME/firms/$sub"
-  cat >"$f" <<ENV
+  local rec="${3:-}" tmp
+  mkdir -p "$NS_HOME/firms" || die "cannot create firms directory"
+  mkdir "$NS_HOME/firms/$sub" || die "$sub already exists"
+  tmp="$(mktemp "$f.tmp.XXXXXX")" || { rmdir "$NS_HOME/firms/$sub"; die "cannot stage .env"; }
+  trap 'rm -f "$tmp"; rmdir "$NS_HOME/firms/$sub" 2>/dev/null || true' EXIT
+  cat >"$tmp" <<ENV || die "cannot write firm .env"
 SUB=$sub
 DOMAIN=$sub.$NS_DOMAIN_ROOT
 NS_HOME=$NS_HOME
@@ -88,8 +106,10 @@ PLATFORM_SECRET=$(gen_secret)
 CONNECTOR_ENC_KEY=$(head -c 32 /dev/urandom | base64)
 NS_CONSOLE_KEY=$(gen_secret)
 ENV
-  chmod 600 "$f"
-}
+  if [ -n "$rec" ]; then printf 'NS_FIRM_ID=%s\n' "$rec" >>"$tmp" || die "cannot write record"; fi
+  check_firm_env "$tmp" "$sub" "$v" "$rec"
+  chmod 600 "$tmp" && mv "$tmp" "$f" || die "cannot publish firm .env"
+)
 
 cmd_provision() {
   local sub="${1:?sub}" v="${2:-$(latest_version)}" rec="${3:-}"
@@ -97,16 +117,24 @@ cmd_provision() {
   [ -n "$v" ] && grep -qx "$v" "$NS_HOME/versions" || die "version '$v' is not built"
   [ "$(free_kb)" -ge $((8 * 1024 * 1024)) ] || die "less than 8 GB free on this server"
   log "provisioning $sub ($v)"
-  if [ -f "$NS_HOME/.gcp-adc" ] && [ -s "$(firm_env "$sub")" ]; then
+  if { [ -f "$NS_HOME/.gcp-adc" ] || [ -f "$NS_HOME/.aws-wif" ] || [ -f "$NS_HOME/.aws-customer" ]; } && [ -s "$(firm_env "$sub")" ]; then
     # Startup retries must retain the existing database password and encryption keys.
     env_set "$(firm_env "$sub")" NS_VERSION "$v"
     env_set "$(firm_env "$sub")" DOMAIN "$sub.$NS_DOMAIN_ROOT"
+    if [ -n "$rec" ]; then env_set "$(firm_env "$sub")" NS_FIRM_ID "$rec"; fi
   else
-    new_firm_env "$sub" "$v"
+    new_firm_env "$sub" "$v" "$rec" || return 1
   fi
-  [ -n "$rec" ] && env_set "$(firm_env "$sub")" NS_FIRM_ID "$rec"
+  check_firm_env "$(firm_env "$sub")" "$sub" "$v" "$rec"
+  # Keep the validated settings in this process until startup has completed.
+  local firm_file saved_env restore_tmp
+  firm_file="$(firm_env "$sub")"
+  saved_env="$(cat "$firm_file")" || die "cannot read firm .env"
   for n in "ns-$sub-int" "ns-$sub-edge"; do docker network inspect "$n" >/dev/null 2>&1 || docker network create "$n" >/dev/null; done
   compose_firm "$sub" up -d || { echo "{\"sub\":\"$sub\",\"error\":\"containers did not start\"}"; return 1; }
+  if [ -f "$NS_HOME/.aws-wif" ] || [ -f "$NS_HOME/.aws-customer" ]; then
+    if declare -F report_stage >/dev/null; then report_stage containers; fi
+  fi
   cmd_attach >/dev/null
   wait_healthy "ns-$sub-pb" 600 || { echo "{\"sub\":\"$sub\",\"error\":\"database did not start\"}"; return 1; }
   wait_app "$sub" 600 || { echo "{\"sub\":\"$sub\",\"error\":\"app did not start\"}"; return 1; }
@@ -115,6 +143,15 @@ cmd_provision() {
     [ "$(curl -s -o /dev/null -w '%{http_code}' --max-time 10 "https://$sub.$NS_DOMAIN_ROOT/api/version" 2>/dev/null)" = 200 ] && break
     sleep 5
   done
+  if [ -f "$firm_file" ] && [ ! -L "$firm_file" ] && [ ! -s "$firm_file" ]; then
+    restore_tmp="$(mktemp "$firm_file.restore.XXXXXX")" || die "cannot stage recovery"
+    if ! { printf '%s\n' "$saved_env" >"$restore_tmp" && [ ! -s "$firm_file" ] && mv "$restore_tmp" "$firm_file"; }; then
+      rm -f "$restore_tmp"
+      die "could not restore empty firm .env"
+    fi
+    log "$sub: restored firm .env after it was emptied during startup"
+  fi
+  check_firm_env "$firm_file" "$sub" "$v" "$rec"
   log "$sub is up"
   printf '{"sub":"%s","version":"%s","console_key":"%s","domain":"%s"}\n' "$sub" "$v" "$(env_get "$(firm_env "$sub")" NS_CONSOLE_KEY)" "$sub.$NS_DOMAIN_ROOT"
 }
@@ -155,6 +192,20 @@ backup_one() { # sub kind -> prints the S3 key; returns non-zero if any step fai
   echo "$key"
 }
 
+is_type3_vm() {
+  [ -f "$NS_HOME/.gcp-adc" ] || [ -f "$NS_HOME/.aws-wif" ] || [ -f "$NS_HOME/.aws-customer" ]
+}
+
+backup_type3() { # sub -> prints a backup reference kept in this firm's PocketBase volume
+  local sub="$1" name
+  need_sub "$sub"
+  [ -f "$(firm_env "$sub")" ] || die "no firm '$sub'"
+  name="$sub-$(date -u +%Y%m%d-%H%M%S)-pre-upgrade.zip"
+  docker exec -i "ns-$sub-app" node --input-type=module - create "$name" <"$NS_DIR/pb-admin.mjs" >&2 \
+    || die "PocketBase backup of $sub failed; no upgrade was started"
+  echo "type3-local:$name"
+}
+
 cmd_backup() {
   aws_env
   local target="${1:?sub or all}" kind="${2:-nightly}" failed=0
@@ -182,11 +233,21 @@ cmd_console_backup() {
 }
 
 cmd_restore() {
-  # Offline: stop the firm, swap its pb_data for the backup's, start it again.
-  # The old data is kept beside it until the firm is healthy on the new data.
-  aws_env
+  # Restore a local Type 3 PocketBase archive or a shared-server S3 snapshot.
   local sub="${1:?sub}" key="${2:?s3 key}" name vol
   firm_exists "$sub"
+  if [[ "$key" == type3-local:* ]]; then
+    is_type3_vm || die "local Type 3 backup reference used on a shared VM"
+    name="${key#type3-local:}"
+    [[ "$name" == "$sub-"*"-pre-upgrade.zip" ]] || die "that backup is not $sub's"
+    docker exec -i "ns-$sub-app" node --input-type=module - restore "$name" <"$NS_DIR/pb-admin.mjs" >&2 \
+      || die "PocketBase restore failed; inspect the backup in the firm's PocketBase volume"
+    compose_firm "$sub" up -d >&2 || die "$sub did not start after restoring its Type 3 backup"
+    wait_healthy "ns-$sub-pb" 600 && wait_app "$sub" 600 || die "$sub did not become healthy after restoring its Type 3 backup"
+    echo "restored $sub from local Type 3 backup $name"
+    return 0
+  fi
+  aws_env
   [[ "$key" == "$S3/$sub/"*.zip ]] || die "that backup is not $sub's"
   name="$(basename "$key")"; vol="ns-${sub}_pb_data"
   mkdir -p "$NS_HOME/backups/$sub"
@@ -220,8 +281,12 @@ cmd_upgrade() {
   grep -qx "$v" "$NS_HOME/versions" || die "version '$v' is not built"
   cur="$(env_get "$f" NS_VERSION)"
   [ "$v" != "$cur" ] || die "$sub already runs $v"
-  aws_env
-  key="$(backup_one "$sub" pre-upgrade)" && [ -n "$key" ] || die "no upgrade: the backup before it failed"
+  if is_type3_vm; then
+    key="$(backup_type3 "$sub")" && [ -n "$key" ] || die "no upgrade: the local backup before it failed"
+  else
+    aws_env
+    key="$(backup_one "$sub" pre-upgrade)" && [ -n "$key" ] || die "no upgrade: the backup before it failed"
+  fi
   env_set "$f" PREVIOUS_VERSION "$cur"
   env_set "$f" PRE_UPGRADE_BACKUP "$key"
   env_set "$f" NS_VERSION "$v"
@@ -353,6 +418,9 @@ case "$c" in
   build) cmd_build "$@" ;;
   console-up) cmd_console_up "$@" ;;
   provision) cmd_provision "$@" ;;
+  recover-env)
+    need_sub "${1:?sub}"
+    node "$NS_DIR/recover-env.mjs" "$NS_HOME" "$1" "${2:?console record id}" ;;
   upgrade) cmd_upgrade "$@" ;;
   rollback) cmd_rollback "$@" ;;
   backup) cmd_backup "$@" ;;

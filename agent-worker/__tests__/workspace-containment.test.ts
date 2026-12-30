@@ -21,7 +21,7 @@ beforeAll(async () => {
   await writeFile(join(outside, 'privileged.txt'), 'another client’s file');
   await writeFile(join(cwd, 'mine.txt'), 'this run’s file');
   // The escape route the lexical check alone cannot see.
-  await symlink(outside, join(cwd, 'escape'));
+  await symlink(outside, join(cwd, 'escape'), process.platform === 'win32' ? 'junction' : 'dir');
   vi.spyOn(console, 'warn').mockImplementation(() => {});
   vi.spyOn(console, 'log').mockImplementation(() => {});
 });

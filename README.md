@@ -49,6 +49,135 @@ End-user walkthrough: [`docs/user-guide.md`](./docs/user-guide.md).
 
 ---
 
+## Customer-owned VM environment files
+
+Upload a customer-specific `.env` (up to 64 KiB) as part of onboarding. For
+customer-owned GCP and legacy AWS broker deployments, the existing source-secret
+paths are unchanged. For **new direct AWS deployments**, authorize and verify
+AWS access first, then upload the file directly to the customer's AWS Secrets
+Manager. By default the uploaded file is used **unchanged**. It is not merged
+with the central console's production environment or forced to Gemini.
+An approved upload is required before a customer-environment AWS deployment
+can begin. Existing saved secrets are never overwritten; Remove file clears
+the browser selection, not the stored secret.
+
+The worker imports only AWS secret metadata into Terraform. Customer values
+are not written to PocketBase, GCP Secret Manager or Terraform state. Supply
+the intended provider, models, application credentials and integrations in
+the uploaded file. Missing credentials can prevent startup or break features.
+Customer-provided Google credentials are needed only for Google-backed
+features; disable Voice in the license if no Google credentials are supplied.
+
+## AWS authorization (no mandatory managed Gemini settings)
+
+On a clean central GCE console, leave `TYPE3_AWS_AI_POOL`,
+`TYPE3_AWS_AI_EMAIL`, `TYPE3_AWS_GOOGLE_SUBJECT` and `TYPE3_AWS_AI_ENV`
+unset or empty. The console discovers the attached worker service account's
+numeric subject via GCE metadata; it must match
+`TYPE3_WORKER_SERVICE_ACCOUNT_EMAIL`. The deployment role still trusts that
+specific Google identity and the approval-specific audience.
+
+1. Keep the console's existing HTTPS URL, worker HMAC key, state bucket and
+   PocketBase credentials. Configure SMTP for email authorization (manual
+   authorization does not require SMTP).
+2. Build and recreate both console and worker from this release, including the
+   PocketBase migration for the per-approval AI mode.
+3. Select Its own VM → AWS. Send the authorization request, or generate a
+   manual CloudFormation template. The AWS administrator must create the
+   stack and the worker must verify access.
+4. Upload the customer's actual application environment. Verify it and deploy.
+   The worker uses only that approved AWS secret.
+5. For optional customer-owned Google voice or Vertex AI credentials, see
+   [AWS direct approval](docs/AWS-DIRECT-APPROVAL.md).
+
+For a fresh customer-mode console or upgrade with no existing managed AWS
+firms, no managed Google AI pool setup script is required. If existing direct
+AWS firms were created with managed Gemini, retain their existing pool,
+runtime account, and configuration for status/retry/cleanup. Existing
+approvals and firms retain their original mode: do not edit their metadata to
+switch modes. To opt in to operator-managed Gemini for new approvals, configure
+both managed AI variables and the reviewed AI source as described in the
+[managed Gemini setup](docs/AWS-DIRECT-APPROVAL.md#optional-operator-managed-gemini).
+Legacy broker and customer-owned GCP deployments are unchanged.
+
+### Managed Google authentication with customer-owned application settings
+
+If Voice should work automatically on customer-owned AWS VMs while the uploaded
+file still selects the text LLM provider, configure a dedicated operator Google
+project once with `deploy/nyayasetu/setup-managed-aws.sh`. Run that script as an
+authorized GCP administrator with `AI_PROJECT` (the project billed for Google
+models) and `WORKER_EMAIL` (the central VM service account) set. It enables the
+required APIs and creates/reuses a restricted federation pool and prediction
+service account. Use a reviewed dedicated project; its operator is responsible
+for Google AI charges, quotas and monitoring.
+
+On the central VM, add the returned pool and runtime email plus the explicit
+mode to `/opt/nyayasetu/console/.env`:
+
+```dotenv
+TYPE3_AWS_AI_MODE=managed_google
+TYPE3_AWS_AI_POOL=projects/PROJECT_NUMBER/locations/global/workloadIdentityPools/ns-managed-aws
+TYPE3_AWS_AI_EMAIL=ns-aws-runtime@AI_PROJECT.iam.gserviceaccount.com
+```
+
+Replace both example project placeholders with the script output. The Google
+subject is still discovered automatically; `TYPE3_AWS_AI_ENV` is unnecessary
+in this mode. Rebuild the console and worker, and publish the reviewed Git ref
+before starting new authorizations. New AWS approvals pin `managed_google`.
+Upload the customer's complete `.env` after AWS access verification; its bytes
+are retained unchanged, its text model and SMTP are not overridden, and Voice
+is enabled by default. The worker creates a provider for the specific approved
+AWS runtime role and passes only keyless WIF configuration (not a service
+account key or token) to the VM. The Voice gateway and application Google
+transcription use the managed runtime project. Set `VOICE_GCP_LOCATION` and
+`VOICE_LIVE_MODEL` to a supported configuration for that project. If using
+Gemini for text as well, set `GEMINI_PROJECT` to a project the managed runtime
+can access. The worker verifies startup and Voice ADC when Voice is enabled.
+
+To retain customer-provided Google credentials explicitly, select
+`TYPE3_AWS_AI_MODE=customer` (keep any needed legacy federation variables for
+existing managed firms). Full operator-managed Gemini remains available with
+`TYPE3_AWS_AI_MODE=managed` and the existing source configuration.
+Existing approvals/firm records keep their original mode. A VM whose previous
+customer-mode first boot failed before Docker requires the original customer
+credentials, or a new managed-Google approval and deployment. Do not change
+its mode in the database or assume a retry will rerun EC2 user data. Remove a
+failed disposable test firm through the console only after confirming its
+resources/data can be deleted; preserve the uploaded file for the new approval.
+
+### Rebuild and verify
+
+On the central VM, after a verified database backup and with no active jobs:
+
+```bash
+cd /opt/nyayasetu/src
+export NS_HOME=/opt/nyayasetu
+
+git pull --ff-only origin feature/aws-customer-owned-gcp
+git rev-parse --short=12 HEAD > .ns-version
+./deploy/nyayasetu/ns build
+./deploy/nyayasetu/ns console-up "$(cat .ns-version)"
+
+docker compose --env-file /opt/nyayasetu/console/.env \
+  -f deploy/nyayasetu/terraform-worker/compose.yml up -d --build --force-recreate
+
+bash deploy/nyayasetu/terraform-worker/check-config.sh \
+  /opt/nyayasetu/console/.env --aws
+```
+
+Use `--aws-manual` instead of `--aws` if not sending authorization email.
+Never delete database volumes for an upgrade. Customer VMs clone the configured
+public `TYPE3_GIT_REF` at startup: publish the reviewed release first.
+
+If an AWS job fails in the `plan` phase after a customer environment upload,
+inspect `docker logs --tail 150 ns-console-terraform-worker`. The AWS module
+preserves the approval-bound secret description on import so the narrowly
+scoped AWS role does not need `secretsmanager:UpdateSecret`. Rebuild the worker
+and retry the existing firm after updating the code; do not delete its secret
+or Terraform state. The worker logs fixed `aws_terraform_failed` diagnostic
+codes for failed Terraform apply/import/destroy commands, without exposing
+raw provider output or environment values.
+
 ## Architecture at a glance
 
 CouncilGPT is **three runtime pieces** plus PocketBase, all in GCP project

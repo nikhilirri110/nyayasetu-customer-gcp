@@ -4,6 +4,23 @@ Start with [CUSTOMER-GCP-RECOVERY.md](CUSTOMER-GCP-RECOVERY.md) for the latest w
 
 The current Type 3 suite passed 87 tests, with one skipped. Mocked cases include the customer-specific source secret, status codes, safe diagnostics, the ns-demolaw partial apply and firewall conflict. TypeScript, managed bootstrap local validation, Compose configuration with synthetic inputs, Terraform formatting and offline startup template rendering passed. Provider download failed at registry.terraform.io. Live IAM, Bash execution, a clean production build and a complete real deployment are unverified. Earlier full-suite limitations below still apply.
 
+## Customer-approved Ansible update rollout
+
+The console's **Type 3 application updates** panel lets the operator select GCP, AWS or both (GCP is the default). It creates a separate approval for each selected active firm. Before sending, it shows the recorded installed version next to the proposed full commit SHA, plus the code comparison and release notes. Opening the email never authorizes the upgrade; the firm admin has to approve it.
+
+GCP uses IAP and temporary SSH keys; AWS uses SSM Run Command and short-lived STS credentials for the existing approved customer role. AWS security groups remain web-only. The runner validates the firm, account/project, instance, and release. On the VM, it locks updates, builds images, creates a local PocketBase backup before changing containers, verifies the **exact** requested SHA via `/api/version`, checks enabled voice, and attempts rollback on supported upgrade failures.
+
+Before enabling this rollout in production:
+
+- Build and start `ansible-update-runner` with the Type 3 worker Compose project. Keep it on `ns-console-type3`; do not publish a host port or run multiple copies. It uses the attached worker identity and existing PocketBase admin credentials.
+- Publish the release as an immutable Git commit and enter the full commit SHA. Do not use a moving branch or tag as the approved release.
+- For each managed GCP VM, grant the attached worker identity `roles/iap.tunnelResourceAccessor` on that specific VM. Keep the SSH firewall restricted to Google's IAP TCP range.
+- For each customer-owned GCP VM, grant the authorized customer deployment service account the same VM-specific IAP role. Metadata-based SSH must be permitted; mandatory OS Login is not supported by the current playbook. The runner uses SSH keys that expire after 90 minutes.
+- For AWS, follow [the customer-owned AWS update access and validation guide](docs/TYPE3-AWS-UPDATES.md). The separate customer IAM approval is required, even after the firm admin accepts the email.
+- The local pre-update PocketBase archive stays in the firm's database volume; it is not an off-VM backup. Verify independent recovery and backups before production updates.
+
+Failed updates can be retried after reviewing the VM. Expired running leases become failed rather than silently replaying remote commands. The runner must remain single-instance; do not scale it without atomic job claiming. A successful result requires the release and health checks plus console version recording. The new AWS/GCP rollout requires live testing with disposable firms before production.
+
 # Type 3 deployment update
 
 This update is for the managed and customer-owned dedicated GCP VM paths. Shared Type 1 and Type 2 deployments do not use this deletion workflow. No live infrastructure has been changed.

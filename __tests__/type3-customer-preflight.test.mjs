@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { createTerraformExecutor } from '../deploy/nyayasetu/terraform-worker/terraform.mjs';
-import { checkResources, checkSource, customerSource, diagnostic, verifyCustomerSource } from '../deploy/nyayasetu/terraform-worker/preflight.mjs';
+import { checkResources, checkCustomerEnvironment, checkSource, customerSource, diagnostic, verifyCustomerSource } from '../deploy/nyayasetu/terraform-worker/preflight.mjs';
 import { isRetryable } from '../deploy/nyayasetu/terraform-worker/worker-core.mjs';
 
 const projectId = 'noted-will-518014-m0';
@@ -49,10 +49,30 @@ describe('customer project provisioning', () => {
     await expect(executor.run('apply',firm,firm.id,'nyayasetu/type3/'+firm.id)).rejects.toThrow(code);
     expect(runCommand).not.toHaveBeenCalled();
     expect(manager.readSource).toHaveBeenCalledTimes(1);
-    const report=await verifyCustomerSource({ok:true,checks:[]},manager,projectId);
+    const report=await verifyCustomerSource({ok:true,checks:[]},manager,{projectId});
     expect(report.ok).toBe(false);
     expect(report.checks[0].detail).toContain(code);
     expect(isRetryable(code)).toBe(false);
+  });
+  it('uses a customer-owned enabled VM secret unchanged, even without a central source', async () => {
+    const target = { projectId, firmSlug: 'demolaw', serviceAccountEmail: 'ns-deployer@' + projectId + '.iam.gserviceaccount.com',
+      runtimeServiceAccountEmail: 'ns-runtime@' + projectId + '.iam.gserviceaccount.com' };
+    const hasEnabledVersion = vi.fn(async () => true);
+    const manager = { withTokenProvider: vi.fn(() => ({ hasEnabledVersion })), readSource: vi.fn() };
+    expect(await checkCustomerEnvironment(manager, target)).toBe('target');
+    const report = await verifyCustomerSource({ ok: true, checks: [] }, manager, target);
+    expect(report.ok).toBe(true);
+    expect(report.checks[0].detail).toContain('used unchanged');
+    expect(hasEnabledVersion).toHaveBeenCalledWith(projectId, 'demolaw-base-env');
+    expect(manager.readSource).not.toHaveBeenCalled();
+    hasEnabledVersion.mockResolvedValue(false);
+    manager.readSource.mockResolvedValue(Buffer.from('API_KEY=sample'));
+    expect(await checkCustomerEnvironment(manager, target)).toBe('source');
+    expect(manager.readSource).toHaveBeenCalledWith(customerSource(projectId));
+    hasEnabledVersion.mockRejectedValue(new Error('secret_version_http_403'));
+    manager.readSource.mockClear();
+    await expect(checkCustomerEnvironment(manager, target)).rejects.toThrow('customer_target_secret_unavailable');
+    expect(manager.readSource).not.toHaveBeenCalled();
   });
   it('uses only fixed codes for Terraform stdout and stderr',()=>{
     const info=diagnostic({stdout:'Password=never-log compute.instances.setLabels',stderr:'Error 403 secret=abcdef'});

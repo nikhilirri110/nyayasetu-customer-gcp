@@ -56,6 +56,9 @@ export function validateDestroyState(raw, target, slug) {
   }
   for (const resource of state.resources) {
     if (resource.mode === 'data') continue;
+    if (target.runtimeServiceAccountEmail && ![
+      'google_compute_instance.firm', 'google_compute_firewall.firm_web', 'google_compute_firewall.firm_ssh_iap',
+    ].includes(resource.type + '.' + resource.name)) throw new Error('state_identity_mismatch');
     const matches = resources[resource.type + '.' + resource.name];
     for (const instance of resource.instances) {
       const a = instance.attributes;
@@ -73,8 +76,10 @@ export async function verifyAbsent(target, slug, signal, token = targetToken(tar
   const urls = [
     zone + '/instances/ns-' + slug, zone + '/disks/ns-' + slug,
     compute + '/global/firewalls/' + slug + '-web', compute + '/global/firewalls/' + slug + '-ssh-iap',
-    'https://secretmanager.googleapis.com/v1/projects/' + project + '/secrets/' + slug + '-base-env',
-    'https://iam.googleapis.com/v1/projects/' + project + '/serviceAccounts/' + sa,
+    ...(!target.runtimeServiceAccountEmail ? [
+      'https://secretmanager.googleapis.com/v1/projects/' + project + '/secrets/' + slug + '-base-env',
+      'https://iam.googleapis.com/v1/projects/' + project + '/serviceAccounts/' + sa,
+    ] : []),
   ];
   for (const url of urls) {
     const response = await request(url, token, signal);

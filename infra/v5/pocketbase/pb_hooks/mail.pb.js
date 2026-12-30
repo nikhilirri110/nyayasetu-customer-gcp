@@ -34,7 +34,9 @@ onBootstrap((e) => {
     port: parseInt($os.getenv("SMTP_PORT") || "587", 10) || 587,
     username: $os.getenv("SMTP_USERNAME") || "",
     password: $os.getenv("SMTP_PASSWORD") || "",
-    tls: $os.getenv("SMTP_TLS") === "true",
+    // Gmail 587 negotiates STARTTLS, 465 uses implicit TLS.
+    tls: host.toLowerCase() === "smtp.gmail.com"
+      ? $os.getenv("SMTP_PORT") === "465" : $os.getenv("SMTP_TLS") === "true",
     senderAddress: $os.getenv("SMTP_SENDER_ADDRESS") || "",
     senderName: $os.getenv("SMTP_SENDER_NAME") || "Nyaya Setu",
   };

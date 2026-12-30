@@ -69,3 +69,26 @@ The live site's deploys can recreate its Traefik. `ns-attach.timer` re-attaches 
 
 2. Delete the `nyayasetu` and `*.nyayasetu` DNS records in Cloudflare.
 3. Delete `s3://<bucket>/nyayasetu/` if the backups are no longer wanted.
+
+## Recover a zero-byte Type 2 firm file
+
+Keep the app running. Do not retry onboarding, destroy the firm or rotate its keys.
+First verify the subdomain and its 15-character PocketBase record ID in the
+console. With the updated checkout mounted in the provisioner, run as an operator
+(replace both placeholders with the matching values):
+
+```sh
+docker exec ns-console-provisioner ns recover-env SUBDOMAIN RECORD_ID
+```
+
+The command only replaces an existing zero-byte regular firm file. It checks
+the running app's Compose project, service and URL, then restores the current
+version, domain and original credentials with mode 600. The supplied record ID
+is operator-verified because older containers do not carry it. Backup history,
+rollback metadata and custom overrides require an independent backup. Shared
+settings remain in base.env. No container is restarted. Check the host file
+size and permissions without printing secrets:
+
+```sh
+stat -c '%a %s %n' /opt/nyayasetu/firms/SUBDOMAIN/.env
+```

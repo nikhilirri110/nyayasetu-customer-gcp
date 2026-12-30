@@ -27,14 +27,28 @@ describe('Nyaya Setu rename', () => {
     expect(code).toBe(0);
   });
 
-  it('keeps the vendor where the vendor is meant', async () => {
-    const { rename } = await import('../scripts/nyayasetu-rename.mjs');
-    expect(rename('Ask CouncilGPT to raise it.')).toBe('Ask CouncilGPT to raise it.');
-    expect(rename('Prepared by Lisa (CouncilGPT) for review')).toBe('Prepared by Nyaya Setu for review');
-    expect(rename("Lisa's answer, in the Lisa tab")).toBe("Nyaya Setu's answer, in the Nyaya Setu tab");
-    expect(rename('[CouncilGPT note] done')).toBe('[Nyaya Setu note] done');
-    expect(rename('<LisaMark /> ask_lisa lisa_state CouncilGPTMark')).toBe('<LisaMark /> ask_lisa lisa_state CouncilGPTMark');
-    expect(rename('Welcome to CouncilGPT')).toBe('Welcome to Nyaya Setu');
-    expect(rename('CouncilGPT-CauseList/1.0')).toBe('CouncilGPT-CauseList/1.0');
+  it('keeps the vendor where the vendor is meant', () => {
+    const inputs = [
+      'Ask CouncilGPT to raise it.',
+      'Prepared by Lisa (CouncilGPT) for review',
+      "Lisa's answer, in the Lisa tab",
+      '[CouncilGPT note] done',
+      '<LisaMark /> ask_lisa lisa_state CouncilGPTMark',
+      'Welcome to CouncilGPT',
+      'CouncilGPT-CauseList/1.0',
+    ];
+    const expected = [
+      'Ask CouncilGPT to raise it.',
+      'Prepared by Nyaya Setu for review',
+      "Nyaya Setu's answer, in the Nyaya Setu tab",
+      '[Nyaya Setu note] done',
+      '<LisaMark /> ask_lisa lisa_state CouncilGPTMark',
+      'Welcome to Nyaya Setu',
+      'CouncilGPT-CauseList/1.0',
+    ];
+    const moduleUrl = JSON.stringify(new URL('../scripts/nyayasetu-rename.mjs', import.meta.url).href);
+    const source = `import { rename } from ${moduleUrl}; console.log(JSON.stringify(${JSON.stringify(inputs)}.map(rename)));`;
+    const actual = JSON.parse(execFileSync(process.execPath, ['--input-type=module', '-e', source], { encoding: 'utf8' }));
+    expect(actual).toEqual(expected);
   });
 });

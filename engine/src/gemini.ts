@@ -1,10 +1,4 @@
-// LLM_PROVIDER=gemini: Google Gemini on Vertex AI, called over REST so the
-// engine needs no Google SDK. Structured output uses Gemini's responseSchema
-// (the zod schema is reduced to the OpenAPI subset Vertex accepts); images and
-// PDFs go in as inlineData. Tool-using steps are refused here, loudly, so the
-// caller degrades (matter chat without graph research) instead of hanging.
-// Thinking is off by default: with thinking on, a small maxOutputTokens is
-// consumed by thoughts and the JSON answer is cut off mid-object.
+import { GoogleAuth } from 'google-auth-library';
 import { createSign } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { z } from 'zod';
@@ -44,6 +38,7 @@ async function accessToken(): Promise<string> {
   const file = process.env.GOOGLE_APPLICATION_CREDENTIALS;
   if (file) {
     const key = JSON.parse(readFileSync(file, 'utf8'));
+    if (key.type === 'external_account') return federatedToken();
     const now = Math.floor(Date.now() / 1000);
     const head = b64url(JSON.stringify({ alg: 'RS256', typ: 'JWT' }));
     const claim = b64url(JSON.stringify({
@@ -246,4 +241,12 @@ export async function callGemini(call: Call, requestHash: string) {
     }
   }
   throw last;
+}
+
+// SDK handles IMDSv2, federation, impersonation and token refresh.
+const federation = new GoogleAuth({ scopes: ['https://www.googleapis.com/auth/cloud-platform'] });
+async function federatedToken() {
+  const token = await federation.getAccessToken();
+  if (!token) throw new Error('Google federation did not return an access token');
+  return token;
 }

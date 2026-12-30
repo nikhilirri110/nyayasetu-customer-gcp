@@ -45,6 +45,7 @@ describe('resolveCitation', () => {
 describe('parseDueDate', () => {
   it('parses a concrete date to ISO', () => {
     expect(parseDueDate('August 8, 2024')).toBe('2024-08-08');
+    expect(parseDueDate('2024-08-08')).toBe('2024-08-08');
   });
   it('keeps a fuzzy phrase verbatim', () => {
     expect(parseDueDate('within 2 years')).toBe('within 2 years');

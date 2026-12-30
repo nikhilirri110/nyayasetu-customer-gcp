@@ -1,5 +1,98 @@
 # Type 3 in the customer's own GCP project
 
+## Client-managed runtime identity
+
+New customer-owned GCP onboarding in the console uses a client-managed VM
+service account. The client retains control of IAM. Terraform creates the VM,
+disk and firewall rules, and uses the existing secret and runtime account.
+It does not create service accounts, change IAM policies or enable APIs in this
+mode. Existing records without a runtime account retain the original behavior
+described below. Do not switch an existing record by editing its metadata.
+
+Before verification, the client administrator should:
+
+1. Enable Compute Engine, Secret Manager, IAM, IAM Credentials, Service Usage,
+   Cloud Resource Manager and Vertex AI APIs. Approve the network, firewall
+   and public IP configuration used by the Terraform module.
+2. Create `ns-deployer@PROJECT_ID.iam.gserviceaccount.com`. Set its description
+   to `Nyaya Setu deployment identity (authorised region REGION, zone ZONE)`
+   using the approved placement. Grant the worker
+   `ns-type3-worker@main-i59jif.iam.gserviceaccount.com` Service Account Token
+   Creator on **ns-deployer only**.
+3. Grant ns-deployer the Compute and lookup permissions needed by the module
+   and Service Usage get/list and project get. It needs service account get on
+   itself and the runtime account. Grant Service Account User on the runtime
+   account to ns-deployer so it can attach the account to the VM. No project IAM
+   write permission is needed.
+4. Create a separate runtime service account and grant it Vertex AI User
+   (`roles/aiplatform.user`) on the project.
+5. Create the secret named `FIRM_ADDRESS-base-env`, where FIRM_ADDRESS is the
+   console's firm address. Grant the runtime account Secret Manager Secret
+   Accessor on this secret. Grant ns-deployer secret metadata get, version get
+   and version add on this secret. The worker uploads the configured environment
+   if no enabled latest version exists. The client can also populate it first.
+6. Enter the project, approved region and zone, and runtime account email in
+   the console. Verify GCP access before building.
+
+Verification tests the deployment identity on the project, runtime account and
+secret. It checks that the runtime account exists and is enabled. It cannot
+prove the runtime account's Vertex AI or secret access without additional
+access, so the client must verify those grants. Runtime access is exercised
+during application startup.
+
+Destroy removes Terraform-owned compute resources and leaves the client-owned
+secret and runtime account in place. Apply client retention and deletion
+policies to those resources separately.
+
+### Environment file upload
+
+Upload the approved customer `.env` (up to 64 KiB) before clicking **Verify GCP
+access**, or use a configuration already stored for the customer. The console
+creates `ns-customer-PROJECT_ID-base-env` in the operator's source project.
+It never overwrites an existing source or merges missing values from the
+operator's main environment. **Remove file** clears the browser selection, not
+the saved secret. A successful upload refreshes an existing access check, or
+prompts you to verify. Resolve any errors before building.
+
+If the client's `FIRM_ADDRESS-base-env` has an enabled latest version, the
+worker checks its metadata and uses that version unchanged. No central source
+secret is required in that case, and a newly uploaded central source is not
+copied. Otherwise the worker needs permission to read the customer source and
+add a version in the client project. Upload and access verification check
+configuration availability, not every provider credential. Missing values
+are not inherited; app defaults apply where defined, and required credentials
+or model settings may fail startup or individual features.
+
+### Email or download the customer setup guide
+
+In **Onboard a firm**, select **Its own VM → GCP → Customer-owned GCP**.
+Enter the firm name and address, project ID, separate client-managed VM account,
+region/zone, machine size and disk. Enter the authorized customer's GCP
+administrator email and select **Email setup document**. **Download setup
+document** works without email. The personalized Word guide lists the seven
+required APIs, the two service accounts, scoped permissions and the existing
+firm environment secret. It does not direct the new client-managed deployment
+to the legacy setup script or ask for IAM policy writes.
+
+Email acceptance does not verify access or start provisioning. The customer
+administrator must complete setup; **Verify GCP access** must still confirm all
+required APIs and permission groups before the build may begin.
+
+The console uses the existing PocketBase SMTP mailer and bounce/complaint
+suppression list. Set the existing `SMTP_HOST`, `SMTP_PORT`, `SMTP_USERNAME`,
+`SMTP_PASSWORD`, `SMTP_TLS` and `SMTP_SENDER_ADDRESS` as appropriate for the
+provider. Rebuild and deploy **both** the console app and PocketBase images
+together; the new attachment endpoint fails closed on older mail hooks.
+Set `TYPE3_WORKER_SERVICE_ACCOUNT_EMAIL` to the actual Terraform worker identity
+if different from the documented default. The guide never contains credentials
+or environment secret contents. The first-admin invitation is unchanged.
+
+Test with an operator-controlled mailbox before customer use. SMTP acceptance
+does not guarantee inbox delivery. If sending fails, retry or download the
+document and send it through your approved channel.
+
+## Legacy deployment model
+
 Type 3 already gives one firm a dedicated VM. This document covers the second
 option on the same form: the VM can live in the **customer's** Google Cloud
 project instead of the Nyaya Setu project. Google bills the customer. They keep

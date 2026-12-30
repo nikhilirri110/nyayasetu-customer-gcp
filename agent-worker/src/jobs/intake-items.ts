@@ -86,15 +86,30 @@ export function parseDueDate(raw: string | undefined): string {
   if (!raw) return '';
   const trimmed = raw.trim();
   if (!trimmed) return '';
+  const isoDate = /^(\d{4})-(\d{2})-(\d{2})$/.exec(trimmed);
+  if (isoDate) {
+    const [, y, m, d] = isoDate;
+    const parsedDate = new Date(Date.UTC(Number(y), Number(m) - 1, Number(d)));
+    if (
+      parsedDate.getUTCFullYear() === Number(y) &&
+      parsedDate.getUTCMonth() === Number(m) - 1 &&
+      parsedDate.getUTCDate() === Number(d) &&
+      Number(y) >= 2020 &&
+      Number(y) <= 2100
+    ) return trimmed;
+  }
   const t = Date.parse(trimmed);
   if (Number.isNaN(t)) return trimmed; // keep "next month" / "within 2 years" as-is
   const parsed = new Date(t);
   // V8 parses year-less phrases like "March 5" as 2001 — an implausible year
   // means the phrase didn't really carry one, so keep it verbatim rather than
   // render a filing deadline as decades overdue.
-  const year = parsed.getUTCFullYear();
+  // Freeform dates are parsed in local time; retain the written calendar day.
+  const year = parsed.getFullYear();
   if (year < 2020 || year > 2100) return trimmed;
-  return parsed.toISOString().slice(0, 10);
+  const month = String(parsed.getMonth() + 1).padStart(2, '0');
+  const day = String(parsed.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
 }
 
 /**

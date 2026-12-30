@@ -4,6 +4,12 @@ variable "project_id" {
   description = "GCP project ID: the Nyaya Setu project, or the customer's own project"
 }
 
+variable "runtime_service_account_email" {
+  type        = string
+  default     = ""
+  description = "Client-managed VM identity, used by the customer-managed module."
+}
+
 variable "deployment_ownership" {
   type        = string
   default     = "nyayasetu"

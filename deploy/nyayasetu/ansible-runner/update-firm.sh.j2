@@ -1,0 +1,111 @@
+set -Eeuo pipefail
+umask 077
+NS_HOME=/opt/nyayasetu
+NS_SRC="$NS_HOME/src"
+RELEASE_SHA='{{ firm.release_sha }}'
+FIRM_SUB='{{ firm.sub }}'
+FIRM_URL='{{ firm.firm_url }}'
+CLOUD='{{ firm.provider }}'
+REQUIRE_VOICE='{{ firm.require_voice | ternary("true", "false") }}'
+# Both transports run as root. Serialize updates on the actual VM, even if a
+# controller restarts or an SSM command is still completing.
+exec 9>"$NS_HOME/.type3-update.lock"
+flock -n 9 || { echo 'update_already_running'; exit 19; }
+if [[ "$CLOUD" == gcp ]]; then
+  [[ -f "$NS_HOME/.gcp-adc" ]] || exit 20
+else
+  [[ -f "$NS_HOME/.aws-customer" || -f "$NS_HOME/.aws-wif" ]] || exit 20
+fi
+record="$NS_HOME/deployment-result.txt"
+[[ -s "$record" ]] || exit 21
+[[ "$(awk -F= '$1=="firm_slug" {print $2}' "$record")" == "$FIRM_SUB" ]] || exit 22
+[[ "$(awk -F= '$1=="url" {print $2}' "$record")" == "$FIRM_URL" ]] || exit 23
+[[ -d "$NS_SRC/.git" ]] || exit 24
+[[ -z "$(git -C "$NS_SRC" status --porcelain --untracked-files=no)" ]] || exit 25
+# Do not send build logs, configuration, or secret values to IAP/SSM output.
+exec 3>&1 4>&2
+exec >"$NS_HOME/type3-update.log" 2>&1
+export NS_HOME NS_TRAEFIK=councilgpt-traefik-1
+export NS_DOMAIN_ROOT="${FIRM_URL#https://$FIRM_SUB.}"
+env_file="$NS_HOME/firms/$FIRM_SUB/.env"
+get_env() { sed -n "s/^$1=//p" "$env_file" | tail -1; }
+current_version="$(get_env NS_VERSION)"
+[[ "$current_version" =~ ^[a-f0-9]{7,40}$ ]] || exit 27
+if [[ "$current_version" != "$RELEASE_SHA" && "$current_version" != "${APPROVED_FROM:-}" ]]; then
+  echo update_version_changed >&3
+  exit 28
+fi
+original_checkout="$(git -C "$NS_SRC" rev-parse HEAD)"
+[[ "$original_checkout" =~ ^[a-f0-9]{40}$ ]] || exit 27
+upgrade_started=false
+health() {
+  local expected="$1"
+  for _ in $(seq 1 24); do
+    if curl -fsS --max-time 15 "$FIRM_URL/api/version" | jq -e --arg sha "$expected" '.commit == $sha' >/dev/null; then
+      if [[ "$REQUIRE_VOICE" == false && "$(awk -F= '$1=="voice" {print $2}' "$record")" == disabled ]]; then return 0; fi
+      if curl -fsS --max-time 15 "$FIRM_URL/voice/healthz" | jq -e '.ok == true and .credentials == "ok"' >/dev/null; then return 0; fi
+    fi
+    sleep 5
+  done
+  return 1
+}
+rollback_if_needed() {
+  rc=$?
+  trap - ERR
+  set +e
+  # Never restore an older backup from an unrelated upgrade attempt.
+  if [[ "$upgrade_started" == true && "$(get_env NS_VERSION)" == "$RELEASE_SHA" && "$(get_env PREVIOUS_VERSION)" == "$current_version" && "$(get_env PRE_UPGRADE_BACKUP)" == type3-local:* ]]; then
+    if bash "$NS_SRC/deploy/nyayasetu/ns" rollback "$FIRM_SUB" && health "$current_version"; then
+      printf '%s\n' update_failed_rolled_back >&3
+    else
+      printf '%s\n' update_failed_rollback_incomplete >&3
+      exit "$rc"
+    fi
+  fi
+  if [[ "$(get_env NS_VERSION)" != "$RELEASE_SHA" ]]; then
+    git -C "$NS_SRC" checkout --detach "$original_checkout"
+    printf '%s\n' "$current_version" > "$NS_SRC/.ns-version"
+  fi
+  printf '%s\n' update_failed >&3
+  exit "$rc"
+}
+trap rollback_if_needed ERR
+git -C "$NS_SRC" fetch --force --depth 1 origin "$RELEASE_SHA"
+test "$(git -C "$NS_SRC" rev-parse FETCH_HEAD)" = "$RELEASE_SHA"
+git -C "$NS_SRC" checkout --detach "$RELEASE_SHA"
+printf '%s\n' "$RELEASE_SHA" > "$NS_SRC/.ns-version"
+if [[ "$current_version" == "$RELEASE_SHA" ]]; then
+  health "$RELEASE_SHA"
+else
+  # Reuse a complete local build only if all five immutable IDs still match.
+  manifest="$NS_HOME/.type3-images-$RELEASE_SHA"
+  image_ids() {
+    local component
+    for component in app engine voice pocketbase provisioner; do
+      docker image inspect "nyayasetu-$component:$RELEASE_SHA" | jq -er '.[0].Id | select(test("^sha256:[a-f0-9]{64}$"))' || return 1
+    done
+  }
+  if [[ -n "${RELEASE_IMAGES:-}" ]]; then
+    read -ra refs <<< "$RELEASE_IMAGES"
+    components=(app engine voice pocketbase provisioner)
+    test -n "${refs[4]:-}" && test -z "${refs[5]:-}" || exit 29
+    for ref in "${refs[@]}"; do
+      docker pull "$ref"
+      test "$(docker image inspect "$ref" | jq -er '.[0].Config.Labels["org.opencontainers.image.revision"]')" = "$RELEASE_SHA"
+    done
+    for i in "${!components[@]}"; do
+      docker tag "${refs[$i]}" "nyayasetu-${components[$i]}:$RELEASE_SHA"
+    done
+    image_ids > "$manifest.tmp"
+    mv "$manifest.tmp" "$manifest"
+    grep -Fxq "$RELEASE_SHA" "$NS_HOME/versions" || echo "$RELEASE_SHA" >> "$NS_HOME/versions"
+  elif [[ ! -s "$manifest" ]] || ! ids="$(image_ids)" || [[ "$ids" != "$(cat "$manifest")" ]]; then
+    bash "$NS_SRC/deploy/nyayasetu/ns" build
+    image_ids > "$manifest.tmp"
+    mv "$manifest.tmp" "$manifest"
+  fi
+  upgrade_started=true
+  bash "$NS_SRC/deploy/nyayasetu/ns" upgrade "$FIRM_SUB" "$RELEASE_SHA"
+  health "$RELEASE_SHA"
+fi
+printf '%s\n' update_healthy >&3

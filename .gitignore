@@ -198,3 +198,4 @@ benchmarking/graph-bench/docket/
 
 # Phone app local backend (os-mobile/tool/dev-backend.sh): binary, data, logs, env
 os-mobile/.dev/
+.terraform/

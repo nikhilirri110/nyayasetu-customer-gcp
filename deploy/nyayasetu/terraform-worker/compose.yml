@@ -15,6 +15,8 @@ services:
     tmpfs:
       - /tmp:rw,exec,nosuid,size=1g
     environment:
+      NS_MAIL_ROOT: ${NS_MAIL_ROOT:-}
+      NS_MAIL_DOMAIN: ${CONSOLE_DOMAIN:-}
       TYPE3_LISTEN_HOST: 0.0.0.0
       TYPE3_LISTEN_PORT: 8798
       TYPE3_PB_URL: http://pocketbase:8090
@@ -25,6 +27,13 @@ services:
       TYPE3_TF_STATE_BUCKET: ${TYPE3_TF_STATE_BUCKET:?}
       TYPE3_LETSENCRYPT_EMAIL: ${TYPE3_LETSENCRYPT_EMAIL:?}
       TYPE3_SOURCE_BASE_ENV_SECRET: ${TYPE3_SOURCE_BASE_ENV_SECRET:-}
+      TYPE3_AWS_FULL_ENV_ACCOUNT: ${TYPE3_AWS_FULL_ENV_ACCOUNT:-}
+      TYPE3_AWS_AI_MODE: ${TYPE3_AWS_AI_MODE:-}
+      TYPE3_AWS_AI_POOL: ${TYPE3_AWS_AI_POOL:-}
+      TYPE3_AWS_AI_EMAIL: ${TYPE3_AWS_AI_EMAIL:-}
+      TYPE3_AWS_AI_ENV: ${TYPE3_AWS_AI_ENV:-}
+      TYPE3_AWS_BROKER_ROLE_ARN: ${TYPE3_AWS_BROKER_ROLE_ARN:-}
+      TYPE3_AWS_SOURCE_PROJECT: ${TYPE3_AWS_SOURCE_PROJECT:-}
       TYPE3_GIT_REF: ${TYPE3_GIT_REF:-main}
       TYPE3_MAX_ATTEMPTS: ${TYPE3_MAX_ATTEMPTS:-3}
     networks: [ns-console-type3]
@@ -34,6 +43,33 @@ services:
       interval: 30s
       timeout: 5s
       retries: 3
+
+  ansible-update-runner:
+    build:
+      context: ../../..
+      dockerfile: deploy/nyayasetu/ansible-runner/Dockerfile
+    image: nyayasetu-ansible-update-runner:local
+    init: true
+    read_only: true
+    user: "10002:10002"
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    pids_limit: 128
+    mem_limit: 768m
+    tmpfs:
+      - /tmp:rw,nosuid,size=512m
+    environment:
+      TYPE3_PB_URL: http://pocketbase:8090
+      TYPE3_PB_ADMIN_EMAIL: ${PB_ADMIN_EMAIL:?}
+      TYPE3_PB_ADMIN_PASSWORD: ${PB_ADMIN_PASSWORD:?}
+      TYPE3_AWS_UPDATE_CONCURRENCY: ${TYPE3_AWS_UPDATE_CONCURRENCY:-2}
+      TYPE3_IMAGE_MANIFEST_DIR: ${TYPE3_IMAGE_MANIFEST_DIR:-}
+      TYPE3_AWS_BROKER_ROLE_ARN: ${TYPE3_AWS_BROKER_ROLE_ARN:-}
+      TYPE3_UPDATE_POLL_MS: ${TYPE3_UPDATE_POLL_MS:-5000}
+    volumes:
+      - ${TYPE3_MANIFEST_HOST_DIR:-./release-manifests}:/releases:ro
+    networks: [ns-console-type3]
+    restart: unless-stopped
 
 networks:
   ns-console-type3:

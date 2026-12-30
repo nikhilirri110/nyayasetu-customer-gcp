@@ -2,7 +2,7 @@
 import { HANGUP_XML, REJECT_XML, phoneConfig, plivoRequest, xml } from './server';
 
 export function plivoWebhook(fn: (params: Record<string, string>, id: string) => Promise<Response>, refuse: 'reject' | 'hangup' | 'empty' = 'reject') {
-  return async (req: Request, ctx?: { params?: Promise<{ id?: string }> }) => {
+  return async (req: Request, ctx: { params: Promise<{ id?: string }> }) => {
     const refusal = (status: number) => (refuse === 'empty' ? new Response(null, { status }) : xml(refuse === 'reject' ? REJECT_XML : HANGUP_XML, status));
     if (!phoneConfig().enabled) return refusal(503);
     const params = await plivoRequest(req);

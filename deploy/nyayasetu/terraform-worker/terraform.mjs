@@ -1,4 +1,4 @@
-import { checkSource, customerSource, checkResources, diagnostic } from './preflight.mjs';
+import { checkCustomerEnvironment, customerSource, checkResources, diagnostic } from './preflight.mjs';
 import { stageReader, verifyAbsent, purgeState } from './lifecycle.mjs';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
@@ -6,7 +6,7 @@ import { chmod, cp, mkdtemp, mkdir, readdir, rm, writeFile } from 'node:fs/promi
 import { isIP } from 'node:net';
 import path from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
-import { TYPE3_PROJECT_ID, TYPE3_REGION, TYPE3_ZONE, firmOwnership, type3StatePrefix } from './config.mjs';
+import { TYPE3_PROJECT_ID, TYPE3_REGION, TYPE3_ZONE, firmOwnership, type3StatePrefix, validRuntimeIdentity } from './config.mjs';
 import { impersonatingTokenProvider, isServiceAccountEmail } from './gcp-auth.mjs';
 
 const execFileAsync = promisify(execFile);
@@ -28,9 +28,11 @@ export function deploymentTarget(firm) {
     throw new Error('firm_job_mismatch');
   }
   const serviceAccountEmail = ownership === 'customer' ? String(firm.customer_service_account_email || '') : '';
+  const runtimeServiceAccountEmail = ownership === 'customer' ? String(firm.customer_runtime_service_account_email || '') : '';
   if (
     ownership === 'customer'
-    && (projectId === TYPE3_PROJECT_ID || !projectId || !isServiceAccountEmail(serviceAccountEmail))
+    && (projectId === TYPE3_PROJECT_ID || !projectId || !isServiceAccountEmail(serviceAccountEmail) ||
+      (runtimeServiceAccountEmail && (!validRuntimeIdentity(runtimeServiceAccountEmail, projectId) || runtimeServiceAccountEmail === serviceAccountEmail)))
   ) {
     throw new Error('firm_job_mismatch');
   }
@@ -40,6 +42,7 @@ export function deploymentTarget(firm) {
     region: firm.gcp_region || TYPE3_REGION,
     zone: firm.gcp_zone || TYPE3_ZONE,
     serviceAccountEmail,
+    runtimeServiceAccountEmail,
   };
 }
 
@@ -77,7 +80,7 @@ export function createTerraformExecutor({
 
       if (operation === 'apply' && target.ownership === 'customer') {
         await onPhase('init', 'source_check');
-        await checkSource(secretManager, target.projectId);
+        await checkCustomerEnvironment(secretManager, { ...target, firmSlug: firm.sub });
       }
       return this.runTerraform(operation, firm, statePrefix, signal, {
         terraformRoot,
@@ -124,6 +127,9 @@ export function createTerraformExecutor({
         }
         for (const file of SOURCE_FILES) {
           await cp(path.join(terraformRoot, file), path.join(workspace, file));
+        }
+        if (target.runtimeServiceAccountEmail) {
+          await cp(path.join(terraformRoot, 'customer-managed.tf.tmpl'), path.join(workspace, 'main.tf'));
         }
         await mkdir(path.join(workspace, 'scripts'));
         await cp(
@@ -177,13 +183,15 @@ export function createTerraformExecutor({
           const snapshot = await runCommand('terraform', ['state', 'pull'], common);
           await resourceCheck(snapshot.stdout, target, firm, signal);
           await onPhase('plan');
-          await runCommand('terraform', [
-            'apply', '-auto-approve', '-input=false', '-no-color', '-lock-timeout=5m',
-            '-target=google_secret_manager_secret_iam_member.base_env_access',
-            '-target=google_secret_manager_secret_iam_member.worker_base_env_adder',
-            '-target=google_secret_manager_secret_iam_member.worker_base_env_viewer',
-            '-var=create_firm_vm=false',
-          ], common);
+          if (!target.runtimeServiceAccountEmail) {
+            await runCommand('terraform', [
+              'apply', '-auto-approve', '-input=false', '-no-color', '-lock-timeout=5m',
+              '-target=google_secret_manager_secret_iam_member.base_env_access',
+              '-target=google_secret_manager_secret_iam_member.worker_base_env_adder',
+              '-target=google_secret_manager_secret_iam_member.worker_base_env_viewer',
+              '-var=create_firm_vm=false',
+            ], common);
+          }
 
           await onPhase('secret_upload');
           const secretId = TARGET_SECRET_ID(firm.sub);
@@ -267,19 +275,23 @@ export async function waitForApplicationHealth(firmUrl, signal, options = {}) {
       ? AbortSignal.any([signal, AbortSignal.timeout(requestTimeoutMs)])
       : AbortSignal.timeout(requestTimeoutMs);
     if (!appReady) {
+      let stage;
       try {
         const response = await fetchImpl(`${firmUrl}/api/version`, { signal: requestSignal });
-        appReady = response.status === 200;
+        appReady = response.status === 200 && !options.awsStage;
+        if (options.awsStage && response.status === 200) stage = (await response.json()).awsStage;
       } catch {
         if (signal?.aborted) throw new Error('lease_lost');
       }
+      if (stage && options.awsStage) appReady = await options.awsStage(stage);
     }
     if (appReady) {
+      if (options.requireVoice === false) return;
       try {
         const response = await fetchImpl(`${firmUrl}/voice/healthz`, { signal: requestSignal });
         if (response.status === 200) {
           const body = await response.json().catch(() => ({}));
-          if (body?.credentials === 'ok') return;
+          if (body?.credentials === 'ok' && body.ok !== false && body.ready !== false) return;
           voice = 'missing';
         }
       } catch {
@@ -321,6 +333,7 @@ function terraformVariables(firm, letsencryptEmail, workerServiceAccountEmail, g
     ssh_iap_only: true,
     deployment_ownership: target.ownership,
     impersonate_service_account: target.serviceAccountEmail,
+    runtime_service_account_email: target.runtimeServiceAccountEmail || '',
     grant_vm_aiplatform_role: true,
   };
 }

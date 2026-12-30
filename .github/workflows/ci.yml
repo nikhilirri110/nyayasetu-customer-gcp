@@ -1,12 +1,13 @@
 name: CI
 
-# Checks for the core branch (v5-matter-os) and for PRs into it or into a
-# site branch. Nothing here deploys; see deploy-sites.yml.
+# Check the core and combined AWS/GCP branches and PRs into release branches.
+# Nothing here deploys; see deploy-sites.yml.
 on:
   push:
-    branches: [v5-matter-os]
+    branches: [v5-matter-os, feature/aws-customer-owned-gcp, main]
   pull_request:
-    branches: [v5-matter-os, matter-os-in, matter-os-us]
+    branches: [v5-matter-os, matter-os-in, matter-os-us, feature/aws-customer-owned-gcp, main]
+  workflow_dispatch:
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -26,10 +27,14 @@ jobs:
             package-lock.json
             engine/package-lock.json
             agent-worker/package-lock.json
-      - run: npm install --legacy-peer-deps --no-audit --no-fund
+            voice/package-lock.json
+            browser/package-lock.json
+      - run: npm ci --legacy-peer-deps --no-audit --no-fund
       # The tests also cover engine/ and agent-worker/, which have their own packages.
       - run: npm ci --prefix engine --no-audit --no-fund
       - run: npm ci --prefix agent-worker --no-audit --no-fund
+      - run: npm ci --prefix voice --no-audit --no-fund
+      - run: npm ci --prefix browser --no-audit --no-fund
       - name: Environment schema covers docker-compose.prod.yml
         run: node scripts/check-env-coverage.mjs
       - name: Type check
@@ -40,6 +45,16 @@ jobs:
       # the engine's TypeScript 5 (installed above) for typescript-eslint.
       - name: Lint
         run: npm run lint
+      - name: Provisioner shell tests (no cloud calls)
+        run: bash deploy/nyayasetu/test/ns.test.sh
+      - name: Production application build
+        run: npm run build
+        env:
+          COUNTRY_CODE: IN
+          NEXT_PUBLIC_OS_PB_URL: /pb
+          NEXT_PUBLIC_DEMO_MODE: "0"
+          VOICE_UPSTREAM: http://voice:8790
+          NEXT_TELEMETRY_DISABLED: "1"
       # Known vulnerabilities in what ships (production dependencies). Reported,
       # never blocking: Dependabot opens the fixes (.github/dependabot.yml).
       - name: npm audit (report only)
@@ -49,3 +64,26 @@ jobs:
             echo "== $dir"
             npm audit --prefix "$dir" --omit=dev --audit-level=high || true
           done
+
+  terraform-worker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      # Building validates both locked providers as the worker UID, with the
+      # backend disabled. This job neither authenticates nor provisions VMs.
+      - name: Validate AWS and GCP worker image
+        run: docker build --file deploy/nyayasetu/terraform-worker/Dockerfile --tag nyayasetu-terraform-worker:ci .
+
+
+  ansible-updates:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test update targets and mocked AWS transport
+        run: python3 -m unittest discover -s deploy/nyayasetu/ansible-runner/tests -v
+      - name: Build Ansible runner
+        run: docker build -f deploy/nyayasetu/ansible-runner/Dockerfile -t nyayasetu-ansible-test .
+      - name: Validate Ansible syntax
+        run: docker run --rm --entrypoint ansible-playbook nyayasetu-ansible-test -i localhost, /srv/ansible/update-type3-gcp.yml --syntax-check

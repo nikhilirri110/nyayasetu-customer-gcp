@@ -1,0 +1,80 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: >
+  Optional customer authorization for Nyaya Setu application updates on ONE existing
+  EC2 instance. Run Command executes as root; review the scope before creating.
+Parameters:
+  CustomerAccount:
+    Type: String
+    AllowedPattern: '[0-9]{12}'
+  DeploymentRegion:
+    Type: String
+    AllowedPattern: '[a-z]{2}-[a-z]+-[0-9]'
+  FirmId:
+    Type: String
+    AllowedPattern: '[a-z0-9]{15}'
+  InstanceId:
+    Type: AWS::EC2::Instance::Id
+  DeploymentRoleName:
+    Type: String
+    AllowedPattern: '[A-Za-z0-9+=,.@_-]{1,64}'
+    Description: Existing deployment IAM role NAME, not ARN.
+Rules:
+  CorrectAccountAndRegion:
+    Assertions:
+      - Assert: !Equals [!Ref CustomerAccount, !Ref 'AWS::AccountId']
+        AssertDescription: Switch to the customer account.
+      - Assert: !Equals [!Ref DeploymentRegion, !Ref 'AWS::Region']
+        AssertDescription: Switch to the customer deployment region.
+Resources:
+  AgentAccess:
+    Type: AWS::IAM::Policy
+    Properties:
+      PolicyName: !Sub 'NyayaSetuUpdateAgent-${FirmId}'
+      Roles: [!Sub 'ns-${FirmId}-vm']
+      PolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Action:
+              - ssm:UpdateInstanceInformation
+              - ssmmessages:CreateControlChannel
+              - ssmmessages:CreateDataChannel
+              - ssmmessages:OpenControlChannel
+              - ssmmessages:OpenDataChannel
+              - ec2messages:AcknowledgeMessage
+              - ec2messages:DeleteMessage
+              - ec2messages:FailMessage
+              - ec2messages:GetEndpoint
+              - ec2messages:GetMessages
+              - ec2messages:SendReply
+            Resource: '*'
+            Condition:
+              StringEquals:
+                aws:RequestedRegion: !Ref DeploymentRegion
+  UpdateAccess:
+    Type: AWS::IAM::Policy
+    Properties:
+      PolicyName: !Sub 'NyayaSetuUpdate-${FirmId}'
+      Roles: [!Ref DeploymentRoleName]
+      PolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Action: ssm:SendCommand
+            Resource: !Sub 'arn:aws:ssm:${DeploymentRegion}::document/AWS-RunShellScript'
+          - Effect: Allow
+            Action: ssm:SendCommand
+            Resource: !Sub 'arn:aws:ec2:${DeploymentRegion}:${AWS::AccountId}:instance/${InstanceId}'
+            Condition:
+              StringEquals:
+                ssm:resourceTag/FirmId: !Ref FirmId
+                ssm:resourceTag/Application: nyayasetu
+          - Effect: Allow
+            Action: ssm:GetCommandInvocation
+            Resource: '*'
+            Condition:
+              StringEquals:
+                aws:RequestedRegion: !Ref DeploymentRegion
+Outputs:
+  ApprovedInstance:
+    Value: !Ref InstanceId
