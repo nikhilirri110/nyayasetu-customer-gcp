@@ -132,6 +132,9 @@ cmd_provision() {
   saved_env="$(cat "$firm_file")" || die "cannot read firm .env"
   for n in "ns-$sub-int" "ns-$sub-edge"; do docker network inspect "$n" >/dev/null 2>&1 || docker network create "$n" >/dev/null; done
   compose_firm "$sub" up -d || { echo "{\"sub\":\"$sub\",\"error\":\"containers did not start\"}"; return 1; }
+  if [ -f "$NS_HOME/.aws-wif" ] || [ -f "$NS_HOME/.aws-customer" ]; then
+    if declare -F report_stage >/dev/null; then report_stage containers; fi
+  fi
   cmd_attach >/dev/null
   wait_healthy "ns-$sub-pb" 600 || { echo "{\"sub\":\"$sub\",\"error\":\"database did not start\"}"; return 1; }
   wait_app "$sub" 600 || { echo "{\"sub\":\"$sub\",\"error\":\"app did not start\"}"; return 1; }

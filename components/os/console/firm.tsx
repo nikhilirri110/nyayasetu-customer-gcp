@@ -56,14 +56,16 @@ const RECOVERY: Record<string, string> = {
   terraform_permission_denied: 'Check the effective permissions and IAM conditions in the selected project.',
   resource_conflict: 'A resource name is already in use. Verify ownership and state before retrying.',
 };
+const BUILD_STEPS = ['image_app', 'image_engine', 'image_voice', 'image_pocketbase', 'image_provisioner'];
+const AFTER_BUILD = ['provision', 'containers', 'admin', 'ai_check', 'voice_check', 'finished'];
 const STAGES: Record<string, string> = {
   source_check: 'Checking customer configuration access',
   resource_check: 'Checking existing VM and firewall ownership',
   docker: 'Installing Docker', checkout: 'Downloading the release', proxy: 'Starting Traefik',
-  build: 'Preparing Docker images', image_app: 'Building image 1 of 5 ? Application',
-  image_engine: 'Building image 2 of 5 ? Engine', image_voice: 'Building image 3 of 5 ? Voice',
-  image_pocketbase: 'Building image 4 of 5 ? PocketBase', image_provisioner: 'Building image 5 of 5 ? Provisioner',
-  provision: 'Starting firm containers', admin: 'Setting up the administrator and license',
+  build: 'Preparing Docker images', image_app: 'Building image 1 of 5 — Application',
+  image_engine: 'Building image 2 of 5 — Engine', image_voice: 'Building image 3 of 5 — Voice',
+  image_pocketbase: 'Building image 4 of 5 — PocketBase', image_provisioner: 'Building image 5 of 5 — Provisioner',
+  provision: 'Starting firm containers', containers: 'Containers started, checking database and app health', admin: 'App running, setting up the administrator and license',
   ai_check: 'Testing Gemini on the new VM', voice_check: 'Checking voice credentials', finished: 'Checking public application and voice endpoints',
   failed: 'Startup reported an error. Check the firm VM startup log.',
   verify_cleanup: 'Checking for remaining cloud resources', purge_state: 'Removing Terraform state versions',
@@ -121,6 +123,10 @@ export function ConsoleFirm({ sub }: { sub: string }) {
   const failed = !inFlight && (job?.status === 'failed' || f.status === 'failed');
   const stage = job?.stage && job.status === 'running' && Object.hasOwn(STAGES, job.stage)
     ? STAGES[job.stage] : undefined;
+  // A cached Docker build can finish between polls. The next sequential
+  // stage confirms all preceding builds completed.
+  const buildStep = spec.aws && stage && job?.stage
+    ? (AFTER_BUILD.includes(job.stage) ? BUILD_STEPS.length : BUILD_STEPS.indexOf(job.stage)) : -1;
   const address = t3 && f.firm_url ? f.firm_url.replace(/^https?:\/\//, '') : `${f.sub}.${DOMAIN_ROOT}`;
 
   return (
@@ -143,6 +149,13 @@ export function ConsoleFirm({ sub }: { sub: string }) {
           <div className="flex items-center gap-3">
             {failed ? <span className="font-medium">{deleting ? 'Removal failed' : 'Deployment failed'}</span> : <><Loader2 className="size-4 animate-spin" /><span className="font-medium" role="status">{stage || (job ? PHASES[job.phase] || job.phase : 'Waiting for the worker')}</span></>}
           </div>
+          {buildStep > 0 && (
+            <ul className="space-y-1 text-xs text-muted-foreground" aria-label="Completed Docker images">
+              {BUILD_STEPS.slice(0, buildStep).map((key) => (
+                <li key={key}>{STAGES[key].replace('Building image', 'Built image')}</li>
+              ))}
+            </ul>
+          )}
           {job && (
             <p className="text-muted-foreground">
               {spec.aws && 'AWS EC2 · '}{spec.machine}, {spec.disk} in {spec.location} · attempt {job.attempt || 1} of {job.max_attempts} · {job.status}

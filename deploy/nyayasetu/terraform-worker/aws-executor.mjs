@@ -1,3 +1,4 @@
+import { awsProgress } from './aws-progress.mjs';
 import { adoptDirectUpload } from './aws-customer-env.mjs';
 import { mailSettings } from './aws-mail.mjs';
 import { execFile } from 'node:child_process';
@@ -212,16 +213,10 @@ export function createAwsExecutor({ config, secretManager, checkHealth = waitFor
         || url !== 'https://' + firm.sub + '.' + ip.replaceAll('.','-') + '.sslip.io') throw new Error('terraform_outputs_invalid');
       if (operation === 'apply') {
         await onPhase('readiness');
-        let previous;
-        await checkHealth(url, signal, (identity || customerMode) ? { requireVoice: voiceEnabled, awsStage: async stage => {
-          if (stage === 'ai_failed') throw new Error('aws_ai_failed');
-          if (stage === 'failed') throw new Error('aws_startup_failed');
-          if (stage !== previous && ['provision','admin','ai_check','voice_check','finished'].includes(stage)) {
-            await onPhase('readiness', stage);
-            previous = stage;
-          }
-          return stage === 'finished';
-        } } : {});
+        await checkHealth(url, signal, {
+          requireVoice: voiceEnabled,
+          ...awsProgress(url, signal, onPhase, !!identity || customerMode),
+        });
       }
       return { outputs: { instance_name: instance, external_ip: ip, firm_url: url } };
     } catch (e) {

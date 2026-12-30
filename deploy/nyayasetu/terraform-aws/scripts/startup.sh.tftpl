@@ -3,11 +3,38 @@ set -Eeuo pipefail
 exec > >(tee -a /var/log/nyayasetu-startup.log) 2>&1
 install -d -m 755 /opt/nyayasetu/startup-status
 report_stage() {
+  case "$1" in
+    docker|checkout|proxy|build|image_app|image_engine|image_voice|image_pocketbase|image_provisioner|provision|containers|admin|ai_check|voice_check|finished|failed|ai_failed) ;;
+    *) return 0 ;;
+  esac
   echo "stage=$1"
   printf '%s\n' "$1" > /opt/nyayasetu/startup-status/stage.tmp
   chmod 644 /opt/nyayasetu/startup-status/stage.tmp
   mv /opt/nyayasetu/startup-status/stage.tmp /opt/nyayasetu/startup-status/stage
+  # The app does not exist while its image builds. Serve only a fixed code
+  # through Traefik's internal ping service, independent of app readiness.
+  local dir=/opt/nyayasetu/traefik/routes
+  [ -d "$dir" ] && [ -n "$${FIRM_DOMAIN:-}" ] || return 0
+  if [ "$1" = finished ]; then rm -f "$dir/progress.yml"; return 0; fi
+  cat > "$dir/progress.tmp" <<STATUS
+http:
+  routers:
+    startup:
+      rule: "Host(\`$FIRM_DOMAIN\`) && Path(\`/ping\`)"
+      entryPoints: [websecure]
+      service: ping@internal
+      middlewares: [startup]
+      tls: {certResolver: le}
+  middlewares:
+    startup:
+      headers:
+        customResponseHeaders:
+          X-Ns-Stage: "$1"
+          Cache-Control: "no-store"
+STATUS
+  mv "$dir/progress.tmp" "$dir/progress.yml"
 }
+export -f report_stage
 trap 'report_stage failed; echo "Startup failed at line $LINENO"' ERR
 decode_value() { printf '%s' "$1" | base64 --decode; }
 FIRM_SLUG="$(decode_value '${firm_slug_b64}')"
@@ -87,20 +114,6 @@ systemctl enable --now docker
 
 mkdir -p "$NS_HOME/src" "$NS_HOME/firms" "$NS_HOME/backups" "$NS_HOME/traefik"
 
-report_stage checkout
-# Clone or update the Nyaya Setu repository.
-if [ -d "$NS_HOME/src/.git" ]; then
-  git -C "$NS_HOME/src" fetch --depth 1 origin "$GIT_REF"
-  git -C "$NS_HOME/src" checkout -f FETCH_HEAD
-else
-  git clone --depth 1 --branch "$GIT_REF" "$GIT_REPO" "$NS_HOME/src"
-fi
-
-# Keep the source version explicit and consistent across all five images.
-VERSION="$(git -C "$NS_HOME/src" rev-parse --short=12 HEAD)"
-printf '%s\n' "$VERSION" > "$NS_HOME/src/.ns-version"
-
-
 export NS_HOME
 export NS_TRAEFIK=councilgpt-traefik-1
 export NS_DOMAIN_ROOT="$(printf '%s' "$PUBLIC_IP" | tr '.' '-').sslip.io"
@@ -110,8 +123,10 @@ export NS_DOMAIN_ROOT="$(printf '%s' "$PUBLIC_IP" | tr '.' '-').sslip.io"
 mkdir -p "$NS_HOME/traefik/letsencrypt"
 touch "$NS_HOME/traefik/letsencrypt/acme.json"
 chmod 600 "$NS_HOME/traefik/letsencrypt/acme.json"
-FIRM_DOMAIN="$FIRM_SLUG.$NS_DOMAIN_ROOT"
-cat > "$NS_HOME/traefik/dynamic.yml" <<ROUTES
+export FIRM_DOMAIN="$FIRM_SLUG.$NS_DOMAIN_ROOT"
+mkdir -p "$NS_HOME/traefik/routes"
+report_stage proxy
+cat > "$NS_HOME/traefik/routes/dynamic.yml" <<ROUTES
 http:
   routers:
     firm-app:
@@ -143,16 +158,17 @@ http:
         contentTypeNosniff: true
         referrerPolicy: strict-origin-when-cross-origin
 ROUTES
-chmod 644 "$NS_HOME/traefik/dynamic.yml"
+chmod 644 "$NS_HOME/traefik/routes/dynamic.yml"
 
 docker rm -f councilgpt-traefik-1 >/dev/null 2>&1 || true
 
 docker run -d --name councilgpt-traefik-1 --restart unless-stopped \
   -p 80:80 -p 443:443 \
   -v "$NS_HOME/traefik/letsencrypt:/letsencrypt" \
-  -v "$NS_HOME/traefik/dynamic.yml:/etc/traefik/dynamic.yml:ro" \
+  -v "$NS_HOME/traefik/routes:/etc/traefik/routes:ro" \
   traefik:v3.6 \
-  --providers.file.filename=/etc/traefik/dynamic.yml \
+  --ping.manualrouting=true \
+  --providers.file.directory=/etc/traefik/routes \
   --providers.file.watch=true \
   --entrypoints.web.address=:80 \
   --entrypoints.websecure.address=:443 \
@@ -160,6 +176,20 @@ docker run -d --name councilgpt-traefik-1 --restart unless-stopped \
   --certificatesresolvers.le.acme.httpchallenge.entrypoint=web \
   --certificatesresolvers.le.acme.email="$LE_EMAIL" \
   --certificatesresolvers.le.acme.storage=/letsencrypt/acme.json
+
+report_stage checkout
+# Clone or update the Nyaya Setu repository.
+if [ -d "$NS_HOME/src/.git" ]; then
+  git -C "$NS_HOME/src" fetch --depth 1 origin "$GIT_REF"
+  git -C "$NS_HOME/src" checkout -f FETCH_HEAD
+else
+  git clone --depth 1 --branch "$GIT_REF" "$GIT_REPO" "$NS_HOME/src"
+fi
+
+# Keep the source version explicit and consistent across all five images.
+VERSION="$(git -C "$NS_HOME/src" rev-parse --short=12 HEAD)"
+printf '%s\n' "$VERSION" > "$NS_HOME/src/.ns-version"
+
 
 # Build the real Nyaya Setu images and provision the firm.
 cd "$NS_HOME/src/deploy/nyayasetu"
