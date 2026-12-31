@@ -2,6 +2,24 @@ import { TYPE3_PROJECT_ID } from './config.mjs';
 import { applicationDefaultToken, impersonatingTokenProvider } from './gcp-auth.mjs';
 import { validateDestroyState } from './lifecycle.mjs';
 
+// Never export the operator's base.env. Only copy single-line model identifiers
+// and locations. Vertex uses the customer's attached service account.
+export async function centralDefaults(manager, source, project) {
+  if (!source) throw Error('customer_source_missing');
+  const raw = await manager.readSource(source);
+  try {
+    const values = new Map();
+    for (const line of raw.toString('utf8').split(/\r?\n/)) {
+      const field = /^(?:export +)?(LLM_PROVIDER|MODEL_(?:CHAT|FAST|PLANNER|DRAFTING|COUNCIL|REVIEW|READER|COUNCIL_ALT)|GEMINI_LOCATION|VOICE_GCP_LOCATION|VOICE_LIVE_MODEL)=(["']?)([A-Za-z0-9._-]{1,128})\2$/.exec(line.trim());
+      if (field) values.set(field[1],field[3]);
+    }
+    if (values.get('LLM_PROVIDER') !== 'gemini' || !values.has('MODEL_CHAT')) throw Error('customer_source_invalid');
+    values.set('GCP_PROJECT',project);
+    values.set('GEMINI_PROJECT',project);
+    return Buffer.from([...values].map(([k,v]) => k+'='+v+'\n').join(''));
+  } finally { raw.fill(0); }
+}
+
 export function customerSource(projectId) {
   if (!/^[a-z][a-z0-9-]{4,28}[a-z0-9]$/.test(projectId) || projectId === TYPE3_PROJECT_ID)
     throw new Error('invalid_customer_project_id');
@@ -29,32 +47,42 @@ export async function checkSource(manager, projectId) {
 
 // A client-managed target may already contain its own configuration. Check
 // version metadata with the customer deployer, not the environment payload.
-export async function checkCustomerEnvironment(manager, target) {
+export async function checkCustomerEnvironment(manager, target, defaults) {
   if (target.runtimeServiceAccountEmail) {
     if (!/^[a-z][a-z0-9-]{1,30}[a-z0-9]$/.test(target.firmSlug || '') ||
         target.serviceAccountEmail !== 'ns-deployer@' + target.projectId + '.iam.gserviceaccount.com')
       throw new Error('invalid_customer_target');
     try {
       const customer = manager.withTokenProvider(impersonatingTokenProvider(target.serviceAccountEmail));
-      if (await customer.hasEnabledVersion(target.projectId, target.firmSlug + '-base-env')) return 'target';
+      const secret = target.firmSlug + '-base-env';
+      const enabled = defaults === undefined ? await customer.hasEnabledVersion(target.projectId, secret)
+        : await customer.hasEnabledVersion(target.projectId, secret, true);
+      if (enabled) return 'target';
     } catch { throw new Error('customer_target_secret_unavailable'); }
+    if (defaults !== undefined) {
+      const filtered = await centralDefaults(manager, defaults, target.projectId);
+      filtered.fill(0);
+      return 'central';
+    }
   }
   await checkSource(manager, target.projectId);
   return 'source';
 }
 
-export async function verifyCustomerSource(report, manager, target) {
+export async function verifyCustomerSource(report, manager, target, defaults) {
   if (!report.ok) return report;
   try {
-    const source = await checkCustomerEnvironment(manager, target);
+    const source = await checkCustomerEnvironment(manager, target, defaults);
     report.checks.push({ id: 'source', label: 'Customer configuration', ok: true, detail: source === 'target'
-      ? 'The customer VM secret has an enabled version. It will be used unchanged; the uploaded source is not copied.'
+      ? 'The latest firm configuration will be used unchanged.'
+      : source === 'central' ? 'No firm configuration found. Approved central Gemini model and voice defaults will be used with the customer project.'
       : 'Worker can read the customer source configuration. It will be copied if the VM secret has no enabled version.' });
   } catch (error) {
     report.ok = false;
     report.checks.push({ id: 'source', label: 'Customer configuration', ok: false,
       detail: error.message === 'customer_target_secret_unavailable'
-        ? 'Cannot check the VM secret version. Confirm the customer deployer has Secret Manager version get permission.'
+        ? 'Cannot check the VM secret version. Check for a disabled version and confirm the deployer has version get permission.'
+        : target.runtimeServiceAccountEmail ? 'Upload a firm .env or check the central source secret, LLM_PROVIDER=gemini and MODEL_CHAT.'
         : error.message + ': check ' + customerSource(target.projectId) + ' and the central worker access grant.' });
   }
   return report;

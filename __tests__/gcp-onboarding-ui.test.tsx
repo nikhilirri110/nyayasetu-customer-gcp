@@ -99,6 +99,24 @@ describe('customer GCP guide controls', () => {
     return report;
   }
 
+  it('requires confirmation before replacing a firm secret and verifies the new version', async () => {
+    const report = await prepareFirstUpload();
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValueOnce(false).mockReturnValueOnce(true);
+    try {
+      api.mockResolvedValueOnce({ confirmVersion: '4' });
+      await click(button('Upload environment'));
+      expect(button('Build its VM').disabled).toBe(true);
+      expect(mount.textContent).toContain('No change made');
+      api.mockResolvedValueOnce({ confirmVersion: '4' }).mockResolvedValueOnce({ ok: true }).mockResolvedValueOnce(report);
+      await click(button('Upload environment'));
+      expect(api).toHaveBeenCalledWith('/type3/customer-env', { json: expect.objectContaining({
+        customer: expect.objectContaining({projectId: 'example-law-prod', firmSlug: expect.any(String)}),
+        replaceVersion: '4',
+      }) });
+      expect(button('Build its VM').disabled).toBe(false);
+    } finally { confirm.mockRestore(); }
+  });
+
   it('verifies a first GCP upload automatically and waits for the checks before enabling deployment', async () => {
     const report = await prepareFirstUpload();
     let finish!: (value: typeof report) => void;

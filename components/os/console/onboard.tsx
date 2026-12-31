@@ -117,7 +117,7 @@ export function ConsoleOnboard() {
   const [uploadMessage, setUploadMessage] = React.useState('');
   const customerId = cloud === 'aws' ? aws.accountId : projectId;
   const awsDirect = cloud === 'aws' && (!aws.roleArn || aws.roleArn.includes(':role/NyayaSetuDirect-'));
-  const customerKey = cloud + ':' + customerId + (awsDirect ? ':' + aws.region + ':' + aws.externalId : '');
+  const customerKey = cloud + ':' + customerId + (cloud === 'gcp' ? ':' + sub : '') + (awsDirect ? ':' + aws.region + ':' + aws.externalId : '');
   const customerDeployment = where === 'type3' && (cloud === 'aws' || ownership === 'customer');
   // An upload to AWS must wait for the customer-authorized role and verification.
   const directUploadReady = !awsDirect || (verification === 'Access verified' && !request &&
@@ -145,6 +145,7 @@ export function ConsoleOnboard() {
   const [envPhase, setEnvPhase] = React.useState<'upload' | 'verify' | null>(null);
   const uploadEnv = async () => {
     if (!envFile || !customerIdValid || !customerDeployment || !directUploadReady || !uploadModeReady || locked) return;
+    if (cloud === 'gcp' && gcpInputIssue) { setUploadMessage(gcpInputIssue); return; }
     if (envFile.size > 65536 || !envFile.size) { setUploadMessage('Choose a non-empty file up to 64 KB.'); return; }
     const destination = customerKey;
     const recheck = cloud === 'gcp' ? !gcpInputIssue : !!aws.roleArn && !!aws.vpcId && !!aws.subnetId && !request;
@@ -155,7 +156,16 @@ export function ConsoleOnboard() {
       bytes = new Uint8Array(await envFile.arrayBuffer());
       let binary = '';
       for (const byte of bytes) binary += String.fromCharCode(byte);
-      const result = await consoleApi('/type3/customer-env', { json: { cloud, id: customerId, ...(awsDirect ? { approval: aws.externalId } : {}), data: btoa(binary) } });
+      const json = { cloud, id: customerId, ...(cloud === 'gcp' ? { customer } : {}),
+        ...(awsDirect ? { approval: aws.externalId } : {}), data: btoa(binary) };
+      let result = await consoleApi('/type3/customer-env', { json });
+      if (cloud === 'gcp' && result?.confirmVersion) {
+        if (!window.confirm(`Add a new version of ${sub}-base-env in ${projectId}? The uploaded file will replace version ${result.confirmVersion} as the latest configuration immediately. Older versions will be retained.`)) {
+          setUploadMessage('No change made. Remove the selected file and verify access to keep the current configuration.');
+          return;
+        }
+        result = await consoleApi('/type3/customer-env', { json: { ...json, replaceVersion: result.confirmVersion } });
+      }
       if (result?.ok !== true) throw new Error('The worker did not confirm the upload.');
       setUploadedFor(destination);
       setUploadMessage('Environment saved securely.');
@@ -362,14 +372,14 @@ export function ConsoleOnboard() {
   };
   const directCustomerMode = awsDirect && effectiveMode !== "managed";
   const environmentUpload = customerDeployment && <div className="space-y-3 rounded-lg border p-3">
-    <Field label={directCustomerMode ? "Customer environment file (required)" : "Customer environment file (optional)"} hint={directCustomerMode ? (effectiveMode === 'managed_google' ? 'Upload your own complete application .env. Voice uses managed Google authentication; you do not need to upload a Google credential or change your text-model provider.' : 'After AWS access verification, upload your approved .env directly to AWS. Your model and integration settings are used unchanged. No operator settings are inherited.') : awsDirect ? 'After AWS authorization and access verification, upload directly to the customerÃ¢â‚¬â„¢s AWS Secrets Manager. Managed Google AI settings are retained. Leave empty for managed defaults.' : 'Upload a customer-specific .env file (up to 64 KB), or use an existing customer secret. Missing values are not inherited from the main console.'}>
+    <Field label={directCustomerMode ? "Customer environment file (required)" : "Customer environment file (optional)"} hint={cloud === 'gcp' ? 'Upload a complete firm .env (up to 64 KiB), or leave this blank and select Verify GCP access.' : directCustomerMode ? (effectiveMode === 'managed_google' ? 'Upload your own complete application .env. Voice uses managed Google authentication; you do not need to upload a Google credential or change your text-model provider.' : 'After AWS access verification, upload your approved .env directly to AWS. Your model and integration settings are used unchanged. No operator settings are inherited.') : awsDirect ? 'After AWS authorization and access verification, upload directly to the customerÃ¢â‚¬â„¢s AWS Secrets Manager. Managed Google AI settings are retained. Leave empty for managed defaults.' : 'Upload a customer-specific .env file (up to 64 KB), or use an existing customer secret. Missing values are not inherited from the main console.'}>
       <Input ref={envInput} key={customerKey} disabled={locked || !directUploadReady || !uploadModeReady} type="file" accept=".env,.txt,text/plain" onChange={e => {
         setEnvFile(e.target.files?.[0] || null); setUploadedFor(''); setUploadMessage('');
       }} />
     </Field>
-    {cloud === 'gcp' && <p className="text-xs text-muted-foreground">If the firmÃ¢â‚¬â„¢s secret in the customer project already has an enabled version, it is used instead of the uploaded source.</p>}
+    {cloud === 'gcp' && <p className="text-xs text-muted-foreground">Without an upload, the existing firm secret takes priority. If empty, the worker uses central Gemini model and voice defaults with the customer’s Google identity. Operator credentials are excluded. Uploads save immediately to this firm’s secret.</p>}
     {envFile && <div className="flex flex-wrap gap-2">
-      <Button type="button" disabled={locked || !directUploadReady || !uploadModeReady || !customerIdValid || uploadedFor === customerKey} onClick={uploadEnv}>
+      <Button type="button" disabled={locked || !directUploadReady || !uploadModeReady || !customerIdValid || (cloud === 'gcp' && !!gcpInputIssue) || uploadedFor === customerKey} onClick={uploadEnv}>
         {busy && <Loader2 className="animate-spin" />}Upload environment
       </Button>
       <Button type="button" variant="outline" disabled={locked} onClick={clearEnvFile}>Remove file</Button>

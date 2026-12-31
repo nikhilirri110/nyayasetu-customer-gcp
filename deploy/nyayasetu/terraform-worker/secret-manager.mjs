@@ -32,13 +32,21 @@ export class GcpSecretManager {
     return payload;
   }
 
-  async hasEnabledVersion(projectId, secretId) {
+  async hasEnabledVersion(projectId, secretId, protectDisabled = false) {
+    const version = await this.latestVersion(projectId, secretId, false);
+    if (protectDisabled && version && !version.enabled) throw Error('secret_version_missing');
+    return version?.enabled === true;
+  }
+
+  async latestVersion(projectId, secretId, requireNumber = true) {
     const name = `projects/${encodeURIComponent(projectId)}/secrets/${encodeURIComponent(secretId)}/versions/latest`;
     const response = await this.request(`https://secretmanager.googleapis.com/v1/${name}`);
-    if (response.status === 404) return false;
+    if (response.status === 404) return undefined;
     if (!response.ok) throw new Error(`secret_version_http_${response.status}`);
     const version = await response.json();
-    return version.state === 'ENABLED';
+    const number = version.name?.split('/').pop();
+    if (requireNumber && !/^[0-9]+$/.test(number || '')) throw Error('invalid_secret_version');
+    return { number, enabled: version.state === 'ENABLED' };
   }
 
   async addVersion(projectId, secretId, payload) {

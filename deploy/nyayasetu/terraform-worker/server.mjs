@@ -1,3 +1,4 @@
+import { uploadFirmEnv } from './gcp-firm-env.mjs';
 import { verifyCustomerSource } from './preflight.mjs';
 import { createServer } from 'node:http';
 import { pathToFileURL } from 'node:url';
@@ -30,7 +31,7 @@ export function createWorkerApi({ worker, signingKey, verifier = createProjectAc
 
     let body;
     try {
-      body = await readBody(request, request.method === 'POST' && ['/customer-env','/customer-env/aws-direct'].includes(url.pathname) && !url.search ? 90000 : MAX_BODY_BYTES);
+      body = await readBody(request, request.method === 'POST' && ['/customer-env','/customer-env/aws-direct','/customer-env/gcp-firm'].includes(url.pathname) && !url.search ? 90000 : MAX_BODY_BYTES);
     } catch (error) {
       return send(error.message === 'body_too_large' ? 413 : 400, { error: 'invalid_request' });
     }
@@ -40,9 +41,10 @@ export function createWorkerApi({ worker, signingKey, verifier = createProjectAc
       return send(401, { error: 'unauthorized' });
     }
 
-    if (request.method === 'POST' && ['/customer-env','/customer-env/aws-direct'].includes(url.pathname) && !url.search) {
+    if (request.method === 'POST' && ['/customer-env','/customer-env/aws-direct','/customer-env/gcp-firm'].includes(url.pathname) && !url.search) {
       try {
         const payload = JSON.parse(body);
+        if (url.pathname === '/customer-env/gcp-firm') return send(200, await verifier.uploadFirm(payload));
         const direct = url.pathname === '/customer-env/aws-direct';
         if (direct ? payload?.cloud !== 'aws' || !payload?.approval || !payload?.target
           : payload?.approval !== undefined || payload?.target !== undefined)
@@ -154,13 +156,14 @@ async function start() {
   });
   const access = createProjectAccessVerifier();
   const verifier = {
+    async uploadFirm(payload) { return uploadFirmEnv(payload, secretManager, access); },
     async uploadEnv(payload) { return uploadCustomerEnv(payload, config, secretManager); },
     async discoverAws(target) { return discoverAws(target, config); },
     async verifyAws(target, aiMode) {
       return verifyAwsAccess(target, config, secretManager, aiMode);
     },
     async verify(target) {
-      return verifyCustomerSource(await access.verify(target), secretManager, target);
+      return verifyCustomerSource(await access.verify(target), secretManager, target, config.sourceBaseEnvSecret);
     },
   };
   const server = createServer(createWorkerApi({ worker, signingKey: config.signingKey, verifier }));

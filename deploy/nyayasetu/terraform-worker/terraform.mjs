@@ -1,4 +1,4 @@
-import { checkCustomerEnvironment, customerSource, checkResources, diagnostic } from './preflight.mjs';
+import { centralDefaults, checkCustomerEnvironment, customerSource, checkResources, diagnostic } from './preflight.mjs';
 import { stageReader, verifyAbsent, purgeState } from './lifecycle.mjs';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
@@ -80,7 +80,7 @@ export function createTerraformExecutor({
 
       if (operation === 'apply' && target.ownership === 'customer') {
         await onPhase('init', 'source_check');
-        await checkCustomerEnvironment(secretManager, { ...target, firmSlug: firm.sub });
+        await checkCustomerEnvironment(secretManager, { ...target, firmSlug: firm.sub }, sourceBaseEnvSecret);
       }
       return this.runTerraform(operation, firm, statePrefix, signal, {
         terraformRoot,
@@ -200,18 +200,20 @@ export function createTerraformExecutor({
           const manager = target.ownership === 'customer'
             ? secretManager.withTokenProvider(impersonatingTokenProvider(target.serviceAccountEmail))
             : secretManager;
-          if (!await manager.hasEnabledVersion(target.projectId, secretId)) {
+          if (!await manager.hasEnabledVersion(target.projectId, secretId, !!target.runtimeServiceAccountEmail)) {
             const source = target.ownership === 'customer'
               ? customerSource(target.projectId)
               : sourceBaseEnvSecret;
-            const payload = await secretManager.readSource(source);
+            const payload = target.ownership === 'customer' && target.runtimeServiceAccountEmail
+              ? await centralDefaults(secretManager, sourceBaseEnvSecret, target.projectId)
+              : await secretManager.readSource(source);
             try {
               await manager.addVersion(target.projectId, secretId, payload);
             } finally {
               payload.fill(0);
             }
           }
-          if (!await manager.hasEnabledVersion(target.projectId, secretId)) {
+          if (!await manager.hasEnabledVersion(target.projectId, secretId, !!target.runtimeServiceAccountEmail)) {
             throw new Error('secret_version_missing');
           }
 
